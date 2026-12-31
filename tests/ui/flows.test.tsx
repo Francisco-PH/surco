@@ -303,6 +303,36 @@ describe('calendario, estadísticas y logros', () => {
   })
 })
 
+describe('notas y reflexión', () => {
+  it('nota del hábito, de un registro y del día aparecen en el diario', async () => {
+    await boot('2026-03-10')
+    const id = A.addHabit(draft({ name: 'Leer' }))
+    const { user } = await open(`habito/${id}/historial`)
+    await press(user, 'Agregar una nota sobre este hábito')
+    await user.type(screen.getByRole('textbox'), 'Mejor en papel')
+    await press(user, 'Guardar')
+    await visit('hoy')
+    await press(user, 'Escribe una línea sobre este día')
+    await user.type(screen.getByRole('textbox'), 'Día tranquilo')
+    await press(user, 'Guardar')
+    await press(user, /^Abrir registro de Leer/)
+    await user.type(screen.getByLabelText('Nota'), 'Capítulo tres')
+    await user.keyboard('{Escape}')
+    await settle()
+    await visit('diario')
+    for (const x of ['Mejor en papel', 'Día tranquilo', 'Capítulo tres']) expect(document.body).toHaveTextContent(x)
+    expect([...state().memory.notes.values()].map((n) => n.kind).sort()).toEqual(['day', 'entry', 'habit'])
+  })
+  it('la reflexión del resumen queda ligada a su periodo', async () => {
+    await boot('2026-03-10')
+    A.addHabit(draft({ name: 'Leer', start: '2026-03-01' }))
+    const { user } = await open('resumen/semana/2026-03-04')
+    await user.type(screen.getByRole('textbox'), 'Bajar la meta')
+    await press(user, 'Guardar reflexión')
+    expect([...state().memory.notes.values()][0]).toMatchObject({ kind: 'review', ref: 'week:2026-03-02' })
+  })
+})
+
 describe('ajustes y datos', () => {
   it('modo oscuro, claro y por sistema', async () => {
     await boot('2026-03-10')

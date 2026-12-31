@@ -8,7 +8,7 @@ import { fmtDate, fmtNumber } from '@/i18n/format'
 import { achievementText, milestoneTitle, sealLabel, trackAmount } from '@/i18n/progress'
 import { useApp } from '@/state/store'
 import { Seal } from '../charts/Seal'
-import { shareMilestone } from '../charts/shareCard'
+import { shareCard } from '../charts/shareCard'
 import { GoalCard, GoalSheet } from '../habit/GoalSheet'
 import { MilestoneSheet } from '../habit/Journey'
 import { lastVersion, useDatasets, useSettings } from '../hooks'
@@ -189,7 +189,7 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
                 type="button"
                 className="btn primary"
                 onClick={() =>
-                  void shareMilestone({
+                  void shareCard({
                     habit: 'Surco',
                     title: achievementText(open.id).title,
                     date: fmtDate(open.reachedOn!),

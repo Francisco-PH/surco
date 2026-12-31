@@ -1,5 +1,7 @@
 import { furrow, rosette, sealLayers } from './geometry'
+import { t } from '@/i18n'
 import { deliver, type Delivery } from '@/platform/files'
+import { toast } from '@/state/store'
 
 export interface CardData {
   habit: string
@@ -84,11 +86,15 @@ async function draw(c: CardData): Promise<Blob | null> {
   return new Promise((r) => canvas.toBlob(r, 'image/png'))
 }
 
-export async function shareMilestone(c: CardData): Promise<Delivery | 'failed'> {
+/** Crea la tarjeta, la comparte o descarga, y cuenta qué pasó. */
+export async function shareCard(c: CardData): Promise<void> {
+  let result: Delivery | 'failed' = 'failed'
   try {
     const blob = await draw(c)
-    return blob ? await deliver(blob, 'surco-logro.png') : 'failed'
+    if (blob) result = await deliver(blob, 'surco-logro.png')
   } catch {
-    return 'failed'
+    /* se avisa abajo */
   }
+  if (result === 'downloaded') toast(t('Tarjeta guardada en tus descargas'))
+  if (result === 'failed') toast(t('No se pudo crear la tarjeta en este navegador'), { tone: 'error' })
 }

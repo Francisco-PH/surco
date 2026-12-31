@@ -7,9 +7,9 @@ import type { Timeline } from '@/domain/timeline'
 import { t, tn } from '@/i18n'
 import { fmtDate, unitCount } from '@/i18n/format'
 import { milestoneTitle, sealLabel, trackAmount, trackHelp, trackName } from '@/i18n/progress'
-import { shareMilestone } from '../charts/shareCard'
+import { shareCard } from '../charts/shareCard'
 import { saveNote } from '@/state/actions'
-import { toast, useApp } from '@/state/store'
+import { useApp } from '@/state/store'
 import { wind } from '../charts/geometry'
 import { Seal } from '../charts/Seal'
 import { lastVersion } from '../hooks'
@@ -230,7 +230,7 @@ export function effortSentence(tl: Timeline, m: Milestone): string {
 }
 
 export async function share(tl: Timeline, title: string, m: Milestone, label: string) {
-  const r = await shareMilestone({
+  await shareCard({
     habit: tl.bundle.habit.name,
     title,
     date: fmtDate(m.reachedOn!),
@@ -238,6 +238,4 @@ export async function share(tl: Timeline, title: string, m: Milestone, label: st
     weight: m.weight,
     label,
   })
-  if (r === 'downloaded') toast(t('Tarjeta guardada en tus descargas'))
-  if (r === 'failed') toast(t('No se pudo crear la tarjeta en este navegador'), { tone: 'error' })
 }

@@ -3,7 +3,7 @@ import { DexieRepository, SCHEMAS } from '@/data/dexieRepository'
 import { MAX_SAFETY_COPIES } from '@/data/repository'
 import { emptySnapshot, parseBackup } from '@/domain/backup'
 import { summarize } from '@/domain/analytics'
-import { toDay } from '@/domain/dates'
+import { toDay, toISO } from '@/domain/dates'
 import { streaksOf } from '@/domain/streaks'
 import { TABLE_NAMES, type Snapshot } from '@/domain/types'
 import * as A from '@/state/actions'
@@ -16,6 +16,7 @@ import {
   settingsOf,
   snapshotNow,
   start,
+  tick,
   timerOf,
   useApp,
 } from '@/state/store'
@@ -242,6 +243,40 @@ describe('coherencia entre registros, rachas, hitos y estadísticas', () => {
     A.clearEntry(id, S().today)
     A.toggleDone(id, S().today)
     expect(S().completedDay).toBeNull()
+  })
+})
+
+describe('reloj', () => {
+  it('a medianoche cambia de día sin romper la racha ni mover registros', async () => {
+    await boot('2026-03-10')
+    const id = A.addHabit(draft({ start: '2026-03-08' }))
+    logDays(id, span('2026-03-08', '2026-03-10'))
+    at('2026-03-10', 23, 59)
+    tick()
+    expect(toISO(S().today)).toBe('2026-03-10')
+    at('2026-03-11', 0, 0)
+    tick()
+    expect(toISO(S().today)).toBe('2026-03-11')
+    expect(streaksOf(tl(id)).current).toBe(3)
+  })
+  it('cambiar de zona horaria no reescribe las fechas ya registradas', async () => {
+    await boot('2026-03-10')
+    const id = A.addHabit(draft({ start: '2026-03-08' }))
+    logDays(id, span('2026-03-08', '2026-03-10'))
+    const before = [...tl(id).bundle.entries.keys()]
+    await A.saveSettings({ timeZone: 'Asia/Tokyo' })
+    expect(toISO(S().today)).toBe('2026-03-11')
+    expect([...tl(id).bundle.entries.keys()]).toEqual(before)
+    expect(streaksOf(tl(id)).current).toBe(3)
+  })
+  it('si el reloj retrocede, los registros quedan y nada falla', async () => {
+    await boot('2026-03-10')
+    const id = A.addHabit(draft({ start: '2026-03-08' }))
+    logDays(id, span('2026-03-08', '2026-03-10'))
+    at('2026-03-09')
+    tick()
+    expect(tl(id).bundle.entries.size).toBe(3)
+    expect(streaksOf(tl(id)).current).toBeGreaterThan(0)
   })
 })
 

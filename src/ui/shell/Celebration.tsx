@@ -10,7 +10,7 @@ import { haptic } from '@/platform/haptics'
 import { closeCelebration, settingsOf, useApp, type Celebration as Event } from '@/state/store'
 import type { Memory } from '@/state/memory'
 import { Seal } from '../charts/Seal'
-import { shareMilestone } from '../charts/shareCard'
+import { shareCard } from '../charts/shareCard'
 import { FieldArt } from '../charts/FieldArt'
 import { effortSentence } from '../habit/Journey'
 import { lastVersion, useDatasets } from '../hooks'
@@ -116,7 +116,7 @@ export function Celebration() {
               type="button"
               className="btn"
               onClick={() =>
-                void shareMilestone({
+                void shareCard({
                   habit: view.subject,
                   title: view.title,
                   date: fmtDate(event.reachedOn),

@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { rate, series } from '@/domain/analytics'
 import { isISODate, toDay, toISO, weekday } from '@/domain/dates'
@@ -20,6 +20,7 @@ import { saveNote } from '@/state/actions'
 import { toast, useApp } from '@/state/store'
 import { Columns } from '../charts'
 import { FieldArt } from '../charts/FieldArt'
+import { shareCard } from '../charts/shareCard'
 import { Seal } from '../charts/Seal'
 import { lastVersion, useDatasets, useSettings, useToday } from '../hooks'
 import { Empty, Section, Segmented, Stat } from '../kit'
@@ -70,6 +71,25 @@ export function RecapScreen({ kind: raw, date }: { kind?: string | undefined; da
           <ArrowLeft size={21} aria-hidden />
         </button>
         <h1>{t('Resumen')}</h1>
+        {s.rate !== null && (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t('Compartir resumen')}
+            onClick={() =>
+              void shareCard({
+                habit: t('{a} de {b} objetivos cumplidos', { a: s.tally.done, b: s.tally.eligible }),
+                title: heading,
+                date: title,
+                n: s.tally.done,
+                weight: kind === 'year' ? 3 : kind === 'month' ? 2 : 1,
+                label: fmtPct(s.rate),
+              })
+            }
+          >
+            <Share2 size={20} aria-hidden />
+          </button>
+        )}
       </header>
       <Segmented<RecapKind>
         label={t('Periodo del resumen')}

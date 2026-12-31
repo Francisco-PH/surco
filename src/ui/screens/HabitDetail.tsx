@@ -52,6 +52,7 @@ import { HabitIcon } from '../icons'
 import { Confirm, Empty, Section, Segmented, Sheet, Stat } from '../kit'
 import { back, go } from '../router'
 import { VacationSheet } from './Habits'
+import { DayNote } from './Today'
 
 type Tab = 'resumen' | 'recorrido' | 'calendario' | 'historial'
 const TABS: Tab[] = ['resumen', 'recorrido', 'calendario', 'historial']
@@ -528,7 +529,11 @@ function HistoryTab({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPick
   const unit = lastVersion(tl.bundle).goal.unit
   const rows = [...entries.values()].sort((a, b) => (a.date < b.date ? 1 : -1))
   const own = [...notes.values()].filter((n) => n.habitId === habit.id).sort((a, b) => (a.date < b.date ? 1 : -1))
-  const byDate = new Map<string, HabitNote>(own.map((n) => [n.date, n]))
+  const byDate = new Map<string, HabitNote>(
+    own.filter((n) => n.kind === 'entry' || n.kind === 'break').map((n) => [n.date, n]),
+  )
+  const general = own.filter((n) => n.kind === 'habit')
+  const [writing, setWriting] = useState<HabitNote | 'new' | null>(null)
   const top = [...s.runs].sort((a, b) => b.length - a.length).slice(0, 5)
   const most = tl.amounts.reduce<{ day: DayNum; value: number } | null>(
     (m, a) => (a.value > (m?.value ?? 0) ? a : m),
@@ -613,7 +618,35 @@ function HistoryTab({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPick
             })}
           </p>
         )}
+        <h2>{t('Notas del hábito')}</h2>
+        {general.length > 0 && (
+          <ul className="list">
+            {general.map((n) => (
+              <li key={n.id}>
+                <button type="button" className="link-row" onClick={() => setWriting(n)}>
+                  <span className="grow">
+                    <span className="title">{n.text}</span>
+                    <span className="hint">{fmtDate(toDay(n.date))}</span>
+                  </span>
+                  <Pencil size={17} className="chev" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button type="button" className="note-line" onClick={() => setWriting('new')}>
+          <Plus size={18} aria-hidden />
+          <span className="grow muted">{t('Agregar una nota sobre este hábito')}</span>
+        </button>
       </Section>
+      {writing && (
+        <DayNote
+          day={writing === 'new' ? today : toDay(writing.date)}
+          note={writing === 'new' ? undefined : writing}
+          habitId={habit.id}
+          onClose={() => setWriting(null)}
+        />
+      )}
     </div>
   )
 }

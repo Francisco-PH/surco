@@ -487,26 +487,36 @@ function TodayInsight({ all }: { all: ReturnType<typeof useDatasets>['all'] }) {
   )
 }
 
+/** Nota de un día o, con `habitId`, una nota general de ese hábito. */
 export function DayNote({
   day,
   note,
+  habitId = null,
   onClose,
 }: {
   day: DayNum
   note: { id: string; text: string } | undefined
+  habitId?: string | null
   onClose: () => void
 }) {
   const [text, setText] = useState(note?.text ?? '')
   return (
     <Sheet
-      title={t('Nota del día')}
+      title={habitId ? t('Nota del hábito') : t('Nota del día')}
       onClose={onClose}
       footer={
         <button
           type="button"
           className="btn primary"
           onClick={() => {
-            saveNote({ ...(note && { id: note.id }), kind: 'day', habitId: null, date: toISO(day), ref: null, text })
+            saveNote({
+              ...(note && { id: note.id }),
+              kind: habitId ? 'habit' : 'day',
+              habitId,
+              date: toISO(day),
+              ref: null,
+              text,
+            })
             onClose()
           }}
         >
@@ -522,7 +532,7 @@ export function DayNote({
           value={text}
           maxLength={5000}
           onChange={(e) => setText(e.target.value)}
-          placeholder={t('¿Qué funcionó? ¿Qué cambiarías?')}
+          placeholder={habitId ? t('Ideas, ajustes o lo que vas aprendiendo') : t('¿Qué funcionó? ¿Qué cambiarías?')}
         />
       </div>
     </Sheet>
