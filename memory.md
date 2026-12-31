@@ -4,7 +4,7 @@ Estado vivo. Actualízala al terminar cada sesión: corrige lo que cambió, no a
 
 ## Estado actual
 
-- **Versión 2.0.0, 31 de diciembre de 2026.** Interfaz nueva en estilo retro con personajes ([decisión 007](docs/architecture/decisions/007-estilo-retro.md)); mismas funciones, reglas y datos que la 1.0.0. La persona dueña pidió subirla y publicarla en https://francisco-ph.github.io/surco/.
+- **Versión 2.0.1, 31 de diciembre de 2026.** Interfaz nueva en estilo retro con personajes ([decisión 007](docs/architecture/decisions/007-estilo-retro.md)); mismas funciones, reglas y datos que la 1.0.0. La persona dueña pidió subirla y publicarla en https://francisco-ph.github.io/surco/.
 - `npm run validate` pasa completo: 164 pruebas en 16 archivos, tipos, reglas, formato, arquitectura, contraste, documentos y compilación.
 - La acción Validar corre Playwright en Chromium y WebKit con cada `push`: todo pasa. **No se ha probado en un teléfono real.** Es el pendiente principal.
 

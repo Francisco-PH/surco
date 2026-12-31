@@ -2,6 +2,11 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [2.0.1] - 2026-12-31
+
+### Corregido
+- Las estrellas de la escena nocturna ya no forman hileras ni quedan detrás del título.
+
 ## [2.0.0] - 2026-12-31
 
 Interfaz nueva, en estilo de videojuego de los noventa. Los datos y las reglas no cambian.

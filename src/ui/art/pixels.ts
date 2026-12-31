@@ -37,7 +37,39 @@ export const RIDGES = {
     .map(([dx = 0, h = 0]) => saguaro(M + dx, Math.round(near(M + dx)), h))
     .join(''),
 }
-export const STARS = Array.from({ length: 34 }, (_, i) => [(i * 67 + 9) % LAND.w, 3 + ((i * 29) % 25)] as const)
+/**
+ * Estrellas, medidas desde el centro. Las 30 columnas junto al centro quedan detrás del título en pantallas
+ * angostas: solo salen en las anchas. A la izquierda no hay, porque ahí siempre va el texto.
+ */
+export const NARROW = M + 30
+export const STARS = [
+  [-19, 7],
+  [-11, 22],
+  [-3, 13],
+  [6, 4],
+  [13, 26],
+  [22, 16],
+  [31, 24],
+  [39, 27],
+  [47, 21],
+  [46, 5],
+  [55, 12],
+  [61, 27],
+  [68, 4],
+  [77, 19],
+  [83, 9],
+  [94, 25],
+  [99, 14],
+  [109, 6],
+  [116, 21],
+  [127, 11],
+  [139, 24],
+  [146, 5],
+  [158, 17],
+  [171, 9],
+  [183, 23],
+  [192, 13],
+].map(([dx = 0, y = 0]) => [M + dx, y] as const)
 
 export type Hour = 'alba' | 'dia' | 'tarde' | 'noche'
 export function hourOf(minutes: number): Hour {

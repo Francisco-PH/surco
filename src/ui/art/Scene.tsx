@@ -1,6 +1,6 @@
 import { memo, type ReactNode } from 'react'
 import { rowOf, type Look } from './cast'
-import { hourOf, LAND, RIDGES, STARS, sunAt } from './pixels'
+import { hourOf, LAND, NARROW, RIDGES, STARS, sunAt } from './pixels'
 import { Sprite } from './Sprite'
 
 /** Paisaje del desierto. Cambia con la hora; en modo oscuro siempre es de noche. */
@@ -11,7 +11,14 @@ const Land = memo(function Land({ minutes }: { minutes: number }) {
     <svg className="land" viewBox={`0 0 ${LAND.w} ${LAND.h}`} shapeRendering="crispEdges" aria-hidden>
       <g className="stars">
         {STARS.map(([sx, sy], i) => (
-          <rect key={i} x={sx} y={sy} width="1" height="1" className={i % 3 ? undefined : 'tw'} />
+          <rect
+            key={i}
+            x={sx}
+            y={sy}
+            width="1"
+            height="1"
+            className={`${i % 3 ? '' : 'tw'}${sx < NARROW ? ' wide' : ''}`}
+          />
         ))}
       </g>
       <path className="moon" d={`M${mid + 34} 6h6v1h2v2h1v6h-1v2h-2v1h-6v-1h3v-2h1v-6h-1v-2h-3z`} />

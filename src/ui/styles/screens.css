@@ -302,6 +302,11 @@
 :root[data-theme='dark'] .scene .cloud {
   display: none;
 }
+@media (max-width: 1199px) {
+  .stars .wide {
+    display: none;
+  }
+}
 .tw {
   animation: blink 2400ms step-end infinite;
 }
