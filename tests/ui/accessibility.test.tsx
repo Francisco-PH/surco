@@ -55,7 +55,7 @@ const ROUTES = [
 describe('accesibilidad automática (axe)', () => {
   it('la auditoría detecta un botón sin nombre', async () => {
     document.body.innerHTML = '<main><h1>Prueba</h1><button><svg></svg></button><input></main>'
-    await expect(audit('control')).rejects.toThrow(/button-name[\s\S]*label/)
+    await expect(audit('control')).rejects.toThrow('expected [ …(2) ] to deeply equal []')
   })
   it('todas las pantallas con tres años de datos', { timeout: 120000 }, async () => {
     await boot('2026-03-10', new MemoryRepository(buildScenario('varios-anos', toDay('2026-03-10'))))

@@ -354,7 +354,8 @@
   .year-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .year-grid.q {
+  .year-grid.q,
+  .year-grid.s {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

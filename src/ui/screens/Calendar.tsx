@@ -564,7 +564,7 @@ function MonthMinis({
   const cells = useCells(ds)
   const single = ds.timelines.length === 1 ? ds.timelines[0]!.bundle.habit.color : undefined
   return (
-    <div className={`year-grid${quarter ? ' q' : ''}`} data-color={single}>
+    <div className={`year-grid${quarter ? ' q' : months.length === 6 ? ' s' : ''}`} data-color={single}>
       {months.map((m) => {
         const r = rate(series(ds, m, 'month', weekStart)[0]!.tally)
         return (
@@ -861,7 +861,7 @@ export function Comparison({ a, b }: { a: Summary; b: Summary }) {
               : t('El periodo B está {n} por debajo del A.', { n: fmtPoints(a.rate! - b.rate!).replace('+', '') })
           : t('Falta información en alguno de los periodos para compararlos con justicia.')}
       </p>
-      <table>
+      <table className="fit">
         <thead>
           <tr>
             <th scope="col">{t('Medida')}</th>

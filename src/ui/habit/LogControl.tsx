@@ -31,6 +31,12 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
         <Pause size={18} aria-hidden />
       </button>
     )
+  if (info.state === 'paused')
+    return (
+      <span className="log off">
+        <Pause size={18} aria-hidden />
+      </span>
+    )
   if (done)
     return (
       <button

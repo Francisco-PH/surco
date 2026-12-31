@@ -425,6 +425,9 @@
   top: 2px;
   left: 2px;
 }
+.log.off {
+  color: var(--ink-3);
+}
 .log:active {
   transform: scale(0.88);
 }

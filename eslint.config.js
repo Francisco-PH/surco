@@ -37,7 +37,7 @@ export default ts.config(
     rules: { 'no-restricted-syntax': ['error', LITERAL_TEXT, LITERAL_ARIA] },
   },
   {
-    files: ['tests/**', 'tools/**', 'e2e/**'],
+    files: ['tests/**', 'tools/**', 'e2e/**', '*.config.ts'],
     rules: { 'no-console': 'off', '@typescript-eslint/no-dynamic-delete': 'off' },
   },
   {
@@ -45,10 +45,18 @@ export default ts.config(
     languageOptions: {
       sourceType: 'script',
       globals: Object.fromEntries(
-        ['self', 'caches', 'fetch', 'URL', 'Request', 'document', 'localStorage', 'matchMedia', 'window', '__FILES__'].map((g) => [
-          g,
-          'readonly',
-        ]),
+        [
+          'self',
+          'caches',
+          'fetch',
+          'URL',
+          'Request',
+          'document',
+          'localStorage',
+          'matchMedia',
+          'window',
+          '__FILES__',
+        ].map((g) => [g, 'readonly']),
       ),
     },
   },

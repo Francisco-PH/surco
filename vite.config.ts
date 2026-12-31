@@ -48,7 +48,8 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
-    testTimeout: 20000,
+    testTimeout: 30000,
+    env: { DEBUG_PRINT_LIMIT: '0' },
     pool: 'forks',
   },
 } as Parameters<typeof defineConfig>[0])

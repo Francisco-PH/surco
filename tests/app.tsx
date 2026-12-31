@@ -38,11 +38,16 @@ export const draft = (p: Partial<HabitDraft> & { start?: string } = {}): HabitDr
 })
 
 /** Deja que terminen cargas diferidas, efectos y guardados. */
-export const settle = (ms = 30) =>
-  act(async () => {
-    await new Promise((r) => setTimeout(r, ms))
-    await flush()
-  })
+export async function settle(ms = 30) {
+  const wait = (n: number) =>
+    act(async () => {
+      await new Promise((r) => setTimeout(r, n))
+      await flush()
+    })
+  await wait(ms)
+  // Las pantallas se cargan por partes: espera a que desaparezca el esqueleto.
+  for (let i = 0; i < 200 && document.querySelector('.skeleton, .splash'); i++) await wait(25)
+}
 /** Monta la app completa en una ruta. */
 export async function open(route: string) {
   setupRouter('memory', route)
