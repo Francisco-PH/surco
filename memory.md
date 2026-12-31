@@ -4,14 +4,14 @@ Estado vivo. Actualízala al terminar cada sesión: corrige lo que cambió, no a
 
 ## Estado actual
 
-- **Versión 1.0.0, 31 de diciembre de 2026.** Funcionalidad completa. Sin publicar y sin remoto de git.
-- `npm run validate` pasa completo: 155 pruebas en 15 archivos, tipos, reglas, formato, arquitectura, contraste, documentos y compilación.
-- **No se ha abierto en un navegador ni en un teléfono reales.** El entorno de construcción no tenía navegador. Es el pendiente principal.
+- **Versión 1.0.0, 31 de diciembre de 2026.** Funcionalidad completa. Publicada en https://francisco-ph.github.io/surco/ con la aprobación de la persona dueña.
+- `npm run validate` pasa completo: 157 pruebas en 15 archivos, tipos, reglas, formato, arquitectura, contraste, documentos y compilación.
+- La acción Validar corre Playwright en Chromium y WebKit con cada `push`: todo pasa. **No se ha probado en un teléfono real.** Es el pendiente principal.
 
 ## Próximos pasos
 
-1. [Verificar en navegador y dispositivos](docs/plans/active/verificacion-en-dispositivos.md). Requiere publicar o usar una computadora con navegador.
-2. Publicar si la persona dueña lo aprueba: [deployment](docs/development/deployment.md). No publicar, crear repositorio ni subir código sin su autorización.
+1. [Verificar en un teléfono y con Lighthouse](docs/plans/active/verificacion-en-dispositivos.md).
+2. Publicar cambios es manual (acción Publicar) y requiere el visto bueno de la persona dueña: [deployment](docs/development/deployment.md).
 3. Con uso real, revisar los umbrales de festejos y observaciones.
 
 ## Implementado

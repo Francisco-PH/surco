@@ -21,4 +21,4 @@
 
 ## Lo que estas pruebas no ven
 
-happy-dom no pinta. Desbordes, contraste real, animaciones, gestos y service worker en un navegador de verdad dependen de Playwright y de un teléfono. `npm run layout` da una imagen aproximada para revisar maquetación donde no hay navegador.
+happy-dom no pinta. Desbordes, contraste real, animaciones, gestos y service worker en un navegador de verdad dependen de Playwright, que corre en GitHub con cada `push`, y de un teléfono. `npm run layout` da una imagen aproximada para revisar maquetación donde no hay navegador.

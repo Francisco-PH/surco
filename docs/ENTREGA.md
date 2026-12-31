@@ -52,24 +52,29 @@ El índice está al final de [AGENTS.md](../AGENTS.md).
 
 ## 13. Pruebas y resultados reales
 
-Ejecutadas el 31 de diciembre de 2026 en Linux, Node 22, sin navegador.
+Ejecutadas el 31 de diciembre de 2026: las primeras en Linux con Node 22; las de navegador, en GitHub Actions con Chromium y WebKit reales.
 
 | Comprobación | Resultado |
 | --- | --- |
-| Pruebas de dominio, integración, interfaz, accesibilidad y PWA | 155 de 155 |
+| Pruebas de dominio, integración, interfaz, accesibilidad y PWA | 157 de 157 |
 | Tipos, reglas, formato, capas, documentos | Sin errores |
-| Contraste | 114 pares cumplen AA, claro y oscuro |
+| Contraste | 118 pares cumplen AA, claro y oscuro |
 | axe-core (WCAG 2.2 A y AA) | 35 rutas con tres años de datos, más bienvenida y pantallas vacías: sin infracciones. Contraste y tamaño de toque no se evalúan ahí |
+| Flujos en navegador (Playwright) | 32 pasan en Android (Chromium), iPhone (WebKit) y escritorio; 4 se omiten a propósito. En WebKit no se simula la falta de red |
+| Pantallas en navegador | 12 rutas en siete tamaños, claro y oscuro: sin desbordes ni infracciones de axe, contraste incluido |
+| Sin conexión en Chromium | Abre, registra, crea hábitos y conserva los datos |
+| Medición en Chromium, en el servidor de pruebas | LCP 0.16 a 0.33 s, CLS 0, del toque al repintado 11 a 12 ms. En un teléfono será más lento |
 | Compilación | Correcta; 143.5 kB de arranque con gzip; 34 archivos guardados sin conexión |
 | Rachas contra un cálculo independiente | 400 historias aleatorias idénticas |
 | 30 hábitos y cinco años | Calcular todo: unos 200 ms. Registrar y repintar: unos 60 ms, en happy-dom |
 | Revisión visual | Imágenes aproximadas (WeasyPrint) de las pantallas principales a 360, 390, 430, 768, 1280, 1440 y 1920 px, claro y oscuro en varias. Se corrigieron más de quince detalles |
 
-**No comprobado.** El entorno no permitía instalar un navegador: el intento de descargar Chromium falló. Por eso falta:
+**Lo que encontró el navegador real.** La app abría en blanco sin conexión en servidores que envían `Vary: Origin`; un cambio hecho justo antes de cerrar podía perderse; un tono del calendario tenía poco contraste y el aviso de hito tapaba botones en teléfonos. Todo está corregido.
 
-- Ejecutar las 61 pruebas de Playwright en Chromium y WebKit. Están escritas, pasan la revisión de tipos y Playwright las reconoce.
-- Lighthouse, LCP, CLS e INP.
-- Instalación, uso sin conexión, vibración, compartir y calendario en un iPhone o Android reales.
+**No comprobado.**
+
+- Lighthouse e INP sobre la versión publicada.
+- Instalación, uso sin conexión, vibración, compartir y calendario en un iPhone o Android reales. WebKit de pruebas no es Safari de iPhone.
 - Fluidez de animaciones y gestos, y lectores de pantalla.
 
 Cómo hacerlo: [plan de verificación](plans/active/verificacion-en-dispositivos.md). Detalle por requisito: [acceptance-criteria](testing/acceptance-criteria.md).
@@ -88,7 +93,7 @@ iPhone: Safari, Compartir, Agregar a inicio. Android: menú de Chrome, Instalar 
 
 ## 17. Publicar
 
-Cuatro pasos para GitHub Pages en [deployment](development/deployment.md). También sirve cualquier servidor de archivos estáticos.
+Publicada en https://francisco-ph.github.io/surco/. Para actualizarla: Actions, **Publicar**, Run workflow. Detalle en [deployment](development/deployment.md). También sirve cualquier servidor de archivos estáticos.
 
 ## 18. Límites conocidos
 

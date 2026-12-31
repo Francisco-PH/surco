@@ -1,6 +1,6 @@
 # Criterios de aceptación
 
-Estado al 31 de diciembre de 2026, versión 1.0.0. **A**: prueba automática que pasa. **V**: revisión visual sobre imágenes aproximadas, sin navegador. **N**: escrito, falta ejecutarlo en navegador o dispositivo real.
+Estado al 31 de diciembre de 2026, versión 1.0.0. **A**: prueba automática que pasa. **B**: prueba que pasa en Chromium o WebKit reales (GitHub Actions). **V**: revisión visual sobre imágenes aproximadas. **N**: falta en un dispositivo real.
 
 ## Casos críticos
 
@@ -20,7 +20,7 @@ Estado al 31 de diciembre de 2026, versión 1.0.0. **A**: prueba automática que
 | Recargar no duplica logros | A | `integration/persistence` |
 | La información sobrevive a cerrar y abrir | A | `integration/persistence`, `ui/flows` |
 | Exportar e importar conserva el estado exacto | A | `integration/persistence`, `ui/flows` |
-| Se puede registrar sin conexión | A, N | Sin red la escritura es local y `pwa/service-worker` prueba la apertura; falta el navegador real (`e2e/flujos`) |
+| Se puede registrar sin conexión | A, B | `pwa/service-worker` y `e2e/flujos` en Chromium; falta en un iPhone |
 
 ## Definition of Done
 
@@ -30,14 +30,15 @@ Estado al 31 de diciembre de 2026, versión 1.0.0. **A**: prueba automática que
 | Registros y configuraciones persisten | A |
 | Calendario con siete temporalidades, gráficas con datos reales, filtros, cifras coherentes entre pantallas | A |
 | Exportar e importar; errores gestionados (archivo dañado, guardado fallido, base que no abre) | A |
-| Modo claro y oscuro | A, V |
-| Sin conexión e instalable | A en entorno simulado, N en navegador |
-| Responsive en los siete tamaños pedidos | V; medición de desbordes en N |
+| Modo claro y oscuro | A, B |
+| Sin conexión e instalable | A, B en Chromium; N la instalación en teléfono |
+| Responsive en los siete tamaños pedidos | B: sin desbordes en `e2e/pantallas` |
 | Experiencia móvil refinada | V, N en teléfono |
 | Estados vacíos diseñados | V, A |
 | Sin botones sin función ni textos provisionales | A: cada control de las pantallas revisadas tiene nombre y los flujos lo usan |
-| Pruebas y compilación correctas | A |
-| Lighthouse, LCP, CLS, INP | N, sin medir |
+| Pruebas y compilación correctas | A, B |
+| LCP y CLS | B: `e2e/rendimiento`, en Chromium |
+| Lighthouse, INP | N, sin medir |
 | `AGENTS.md`, `memory.md` y documentos al día; otro agente puede continuar | A (`check:docs`) y revisión |
 
 ## Cómo cerrar los N

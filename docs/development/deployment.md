@@ -2,7 +2,7 @@
 
 `npm run build` deja en `dist/` archivos estáticos. Sirven en la raíz de un dominio o en una subcarpeta, sin configurar rutas. Requisito: HTTPS.
 
-Se publica en GitHub Pages desde el repositorio `surco`.
+Está publicada en https://francisco-ph.github.io/surco/ desde el repositorio `Francisco-PH/surco`. Para actualizarla basta el paso 4.
 
 ## GitHub Pages
 
