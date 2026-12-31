@@ -16,7 +16,16 @@ import { HABIT_ICONS, HabitIcon } from '../icons'
 import { Badge, Field, Segmented, Sheet, Switch } from '../kit'
 import { back, go } from '../router'
 
-const COLOR_NAMES = { petroleo: 'Petróleo', barro: 'Barro', anil: 'Añil', maiz: 'Maíz', nopal: 'Nopal', jamaica: 'Jamaica', bugambilia: 'Bugambilia', grana: 'Grana' }
+const COLOR_NAMES = {
+  petroleo: 'Petróleo',
+  barro: 'Barro',
+  anil: 'Añil',
+  maiz: 'Maíz',
+  nopal: 'Nopal',
+  jamaica: 'Jamaica',
+  bugambilia: 'Bugambilia',
+  grana: 'Grana',
+}
 
 export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | 'template'; id?: string | undefined }) {
   const today = useToday()
@@ -34,7 +43,9 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
   const [d, setD] = useState(initial)
   const [target, setTarget] = useState(String(initial.goal.target))
   const [reminders, setReminders] = useState<ReminderDraft[]>(() =>
-    mode === 'edit' && b ? [...memory.reminders.values()].filter((r) => r.habitId === id).sort((a, c) => a.time.localeCompare(c.time)) : [],
+    mode === 'edit' && b
+      ? [...memory.reminders.values()].filter((r) => r.habitId === id).sort((a, c) => a.time.localeCompare(c.time))
+      : [],
   )
   const [tried, setTried] = useState(false)
   const [more, setMore] = useState(mode === 'edit')
@@ -47,10 +58,17 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
   if (mode === 'edit' && !b) return null
 
   const setKind = (kind: HabitKind) => {
-    const preset = { check: [1, ''], quantity: [8, 'vasos'], duration: [15, 'min'], limit: [0, 'veces'] }[kind] as [number, string]
+    const preset = { check: [1, ''], quantity: [8, 'vasos'], duration: [15, 'min'], limit: [0, 'veces'] }[kind] as [
+      number,
+      string,
+    ]
     setTarget(String(preset[0]))
     const period = d.schedule.type === 'weekly' || d.schedule.type === 'monthly'
-    patch({ kind, goal: { target: preset[0], unit: preset[1], taper: null }, ...(kind === 'limit' && period ? { schedule: { type: 'daily' } } : {}) })
+    patch({
+      kind,
+      goal: { target: preset[0], unit: preset[1], taper: null },
+      ...(kind === 'limit' && period ? { schedule: { type: 'daily' } } : {}),
+    })
   }
   const setGoalNumber = (s: string) => {
     setTarget(s)
@@ -62,14 +80,18 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
     if (Object.keys(errors).length) {
       const inMore = ['startDate', 'endDate', 'preferredTime'].some((k) => k in errors)
       if (inMore) setMore(true)
-      setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"], .error')?.scrollIntoView?.({ block: 'center' }))
+      setTimeout(() =>
+        document.querySelector<HTMLElement>('[aria-invalid="true"], .error')?.scrollIntoView?.({ block: 'center' }),
+      )
       return
     }
     const target = editing ? (updateHabit(b.habit.id, d), b.habit.id) : addHabit(d)
     saveReminders(target, reminders)
     if (editing) back(`habito/${target}`)
     else {
-      toast(t('{name} ya está en tu día', { name: d.name.trim() }), { action: { label: t('Ver'), run: () => go(`habito/${target}`) } })
+      toast(t('{name} ya está en tu día', { name: d.name.trim() }), {
+        action: { label: t('Ver'), run: () => go(`habito/${target}`) },
+      })
       go('hoy', { replace: true })
     }
   }
@@ -104,12 +126,28 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
         }}
       >
         <div className="name-row" data-color={d.color}>
-          <button type="button" className="icon-pick" onClick={() => setPicker(true)} aria-label={t('Cambiar icono y color')}>
+          <button
+            type="button"
+            className="icon-pick"
+            onClick={() => setPicker(true)}
+            aria-label={t('Cambiar icono y color')}
+          >
             <Badge icon={d.icon} color={d.color} size={56} />
           </button>
           <div className="grow">
             <Field label={t('Nombre')} error={err('name')}>
-              {(p) => <input {...p} className="input big" value={d.name} maxLength={80} autoComplete="off" enterKeyHint="done" placeholder={t('Leer antes de dormir')} onChange={(e) => patch({ name: e.target.value })} />}
+              {(p) => (
+                <input
+                  {...p}
+                  className="input big"
+                  value={d.name}
+                  maxLength={80}
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  placeholder={t('Leer antes de dormir')}
+                  onChange={(e) => patch({ name: e.target.value })}
+                />
+              )}
             </Field>
           </div>
         </div>
@@ -121,7 +159,13 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
             </span>
             <div className="kinds" role="radiogroup" aria-labelledby="kind-l">
               {kinds.map((k) => (
-                <button key={k.value} type="button" role="radio" aria-checked={d.kind === k.value} onClick={() => setKind(k.value)}>
+                <button
+                  key={k.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={d.kind === k.value}
+                  onClick={() => setKind(k.value)}
+                >
                   <b>{k.title}</b>
                   <span>{k.note}</span>
                 </button>
@@ -129,27 +173,58 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
             </div>
           </div>
         ) : (
-          <p className="hint">{t('Los cambios de meta o frecuencia valen a partir de hoy. Tu historial anterior se conserva tal como fue.')}</p>
+          <p className="hint">
+            {t(
+              'Los cambios de meta o frecuencia valen a partir de hoy. Tu historial anterior se conserva tal como fue.',
+            )}
+          </p>
         )}
 
         {d.kind === 'check' ? (
           <div className="field">
             <span className="label">{t('Veces al día')}</span>
-            <Stepper value={d.goal.target || 1} min={1} max={20} onChange={(n) => patch({ goal: { ...d.goal, target: n, unit: n > 1 && !d.goal.unit ? 'veces' : d.goal.unit } })} text={d.goal.target > 1 ? t('{n} veces al día', { n: d.goal.target }) : t('Una vez al día')} />
+            <Stepper
+              value={d.goal.target || 1}
+              min={1}
+              max={20}
+              onChange={(n) =>
+                patch({ goal: { ...d.goal, target: n, unit: n > 1 && !d.goal.unit ? 'veces' : d.goal.unit } })
+              }
+              text={d.goal.target > 1 ? t('{n} veces al día', { n: d.goal.target }) : t('Una vez al día')}
+            />
           </div>
         ) : (
           <div className={d.kind === 'duration' ? '' : 'pair'}>
-            <Field label={d.kind === 'limit' ? t('Máximo por día') : totalQuota ? t('Meta del periodo') : t('Meta por día')} error={err('goal')} {...(d.kind === 'limit' && { hint: t('Cero significa abstinencia') })}>
+            <Field
+              label={d.kind === 'limit' ? t('Máximo por día') : totalQuota ? t('Meta del periodo') : t('Meta por día')}
+              error={err('goal')}
+              {...(d.kind === 'limit' && { hint: t('Cero significa abstinencia') })}
+            >
               {(p) => (
                 <span className="inline">
-                  <input {...p} className="input" inputMode="decimal" value={target} onChange={(e) => setGoalNumber(e.target.value)} />
+                  <input
+                    {...p}
+                    className="input"
+                    inputMode="decimal"
+                    value={target}
+                    onChange={(e) => setGoalNumber(e.target.value)}
+                  />
                   {d.kind === 'duration' && <span className="muted">{t('minutos')}</span>}
                 </span>
               )}
             </Field>
             {d.kind !== 'duration' && (
               <Field label={t('Unidad')}>
-                {(p) => <input {...p} className="input" value={d.goal.unit} maxLength={24} placeholder={t('vasos')} onChange={(e) => patch({ goal: { ...d.goal, unit: e.target.value } })} />}
+                {(p) => (
+                  <input
+                    {...p}
+                    className="input"
+                    value={d.goal.unit}
+                    maxLength={24}
+                    placeholder={t('vasos')}
+                    onChange={(e) => patch({ goal: { ...d.goal, unit: e.target.value } })}
+                  />
+                )}
               </Field>
             )}
           </div>
@@ -160,7 +235,14 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
               on={!!d.goal.taper}
               label={t('Reducir poco a poco')}
               hint={t('El límite baja solo hasta donde tú decidas')}
-              onChange={(on) => patch({ goal: { ...d.goal, taper: on ? { step: Math.max(1, Math.round(d.goal.target / 10)), everyDays: 7, floor: 0 } : null } })}
+              onChange={(on) =>
+                patch({
+                  goal: {
+                    ...d.goal,
+                    taper: on ? { step: Math.max(1, Math.round(d.goal.target / 10)), everyDays: 7, floor: 0 } : null,
+                  },
+                })
+              }
             />
             {d.goal.taper && (
               <div className="taper">
@@ -172,7 +254,18 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
                   ] as const
                 ).map(([k, l]) => (
                   <Field key={k} label={l}>
-                    {(p) => <input {...p} type="number" min={0} className="input" value={d.goal.taper![k]} onChange={(e) => patch({ goal: { ...d.goal, taper: { ...d.goal.taper!, [k]: +e.target.value } } })} />}
+                    {(p) => (
+                      <input
+                        {...p}
+                        type="number"
+                        min={0}
+                        className="input"
+                        value={d.goal.taper![k]}
+                        onChange={(e) =>
+                          patch({ goal: { ...d.goal, taper: { ...d.goal.taper!, [k]: +e.target.value } } })
+                        }
+                      />
+                    )}
                   </Field>
                 ))}
               </div>
@@ -180,9 +273,20 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
           </div>
         )}
 
-        <ScheduleField value={d.schedule} kind={d.kind} onChange={(schedule) => patch({ schedule })} error={err('schedule')} />
+        <ScheduleField
+          value={d.schedule}
+          kind={d.kind}
+          onChange={(schedule) => patch({ schedule })}
+          error={err('schedule')}
+        />
 
-        <button type="button" className="disclosure" aria-expanded={more} aria-controls="more" onClick={() => setMore(!more)}>
+        <button
+          type="button"
+          className="disclosure"
+          aria-expanded={more}
+          aria-controls="more"
+          onClick={() => setMore(!more)}
+        >
           <span className="grow">
             <b>{t('Más opciones')}</b>
             <span className="hint">{t('Señal, motivación, categoría, horario, recordatorios y fechas')}</span>
@@ -192,17 +296,48 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
         {more && (
           <div id="more" className="form">
             <Field label={t('¿Después de qué lo harás?')} hint={t('Unirlo a algo que ya haces facilita recordarlo.')}>
-              {(p) => <input {...p} className="input" value={d.cue} maxLength={120} placeholder={t('Después de servirme el café')} onChange={(e) => patch({ cue: e.target.value })} />}
+              {(p) => (
+                <input
+                  {...p}
+                  className="input"
+                  value={d.cue}
+                  maxLength={120}
+                  placeholder={t('Después de servirme el café')}
+                  onChange={(e) => patch({ cue: e.target.value })}
+                />
+              )}
             </Field>
             <Field label={t('¿Por qué te importa?')}>
-              {(p) => <textarea {...p} className="input" value={d.motivation} maxLength={400} placeholder={t('Quiero llegar con energía al final del día')} onChange={(e) => patch({ motivation: e.target.value })} />}
+              {(p) => (
+                <textarea
+                  {...p}
+                  className="input"
+                  value={d.motivation}
+                  maxLength={400}
+                  placeholder={t('Quiero llegar con energía al final del día')}
+                  onChange={(e) => patch({ motivation: e.target.value })}
+                />
+              )}
             </Field>
             <Field label={t('Descripción')}>
-              {(p) => <textarea {...p} className="input" value={d.description} maxLength={400} onChange={(e) => patch({ description: e.target.value })} />}
+              {(p) => (
+                <textarea
+                  {...p}
+                  className="input"
+                  value={d.description}
+                  maxLength={400}
+                  onChange={(e) => patch({ description: e.target.value })}
+                />
+              )}
             </Field>
             <Field label={t('Categoría')}>
               {(p) => (
-                <select {...p} className="input" value={d.categoryId ?? ''} onChange={(e) => patch({ categoryId: e.target.value || null })}>
+                <select
+                  {...p}
+                  className="input"
+                  value={d.categoryId ?? ''}
+                  onChange={(e) => patch({ categoryId: e.target.value || null })}
+                >
                   <option value="">{t('Sin categoría')}</option>
                   {cats.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -227,12 +362,29 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
               />
             </div>
             <Field label={t('Hora preferida')} error={err('preferredTime')}>
-              {(p) => <input {...p} type="time" className="input" value={d.preferredTime ?? ''} onChange={(e) => patch({ preferredTime: e.target.value || null })} />}
+              {(p) => (
+                <input
+                  {...p}
+                  type="time"
+                  className="input"
+                  value={d.preferredTime ?? ''}
+                  onChange={(e) => patch({ preferredTime: e.target.value || null })}
+                />
+              )}
             </Field>
             <ReminderFields list={reminders} onChange={setReminders} suggested={d.preferredTime} />
             <div className="field">
               <span className="label">{t('Prioridad')}</span>
-              <Segmented label={t('Prioridad')} value={d.priority} onChange={(priority) => patch({ priority })} options={[{ value: 1, label: t('Alta') }, { value: 2, label: t('Normal') }, { value: 3, label: t('Baja') }]} />
+              <Segmented
+                label={t('Prioridad')}
+                value={d.priority}
+                onChange={(priority) => patch({ priority })}
+                options={[
+                  { value: 1, label: t('Alta') },
+                  { value: 2, label: t('Normal') },
+                  { value: 3, label: t('Baja') },
+                ]}
+              />
             </div>
             <div className="field">
               <span className="label">{t('Dificultad')}</span>
@@ -240,18 +392,42 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
                 label={t('Dificultad')}
                 value={d.difficulty ?? 0}
                 onChange={(n) => patch({ difficulty: n === 0 ? null : (n as 1 | 2 | 3) })}
-                options={[{ value: 0, label: t('Sin definir'), short: '–' }, { value: 1, label: t('Fácil') }, { value: 2, label: t('Media') }, { value: 3, label: t('Difícil') }]}
+                options={[
+                  { value: 0, label: t('Sin definir'), short: '–' },
+                  { value: 1, label: t('Fácil') },
+                  { value: 2, label: t('Media') },
+                  { value: 3, label: t('Difícil') },
+                ]}
               />
             </div>
             <div className="pair">
               <Field label={t('Inicio')} error={err('startDate')}>
-                {(p) => <input {...p} type="date" className="input" value={d.startDate} onChange={(e) => patch({ startDate: e.target.value })} />}
+                {(p) => (
+                  <input
+                    {...p}
+                    type="date"
+                    className="input"
+                    value={d.startDate}
+                    onChange={(e) => patch({ startDate: e.target.value })}
+                  />
+                )}
               </Field>
               <Field label={t('Fin')} optional={t('(opcional)')} error={err('endDate')}>
-                {(p) => <input {...p} type="date" className="input" value={d.endDate ?? ''} min={d.startDate} onChange={(e) => patch({ endDate: e.target.value || null })} />}
+                {(p) => (
+                  <input
+                    {...p}
+                    type="date"
+                    className="input"
+                    value={d.endDate ?? ''}
+                    min={d.startDate}
+                    onChange={(e) => patch({ endDate: e.target.value || null })}
+                  />
+                )}
               </Field>
             </div>
-            <p className="hint">{t('Si ya lo venías haciendo, adelanta el inicio y registra los días anteriores desde el calendario.')}</p>
+            <p className="hint">
+              {t('Si ya lo venías haciendo, adelanta el inicio y registra los días anteriores desde el calendario.')}
+            </p>
           </div>
         )}
         <div className="form-foot">
@@ -268,12 +444,27 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
         <Sheet title={t('Icono y color')} onClose={() => setPicker(false)}>
           <div className="swatches" role="radiogroup" aria-label={t('Color')}>
             {COLORS.map((c) => (
-              <button key={c} type="button" role="radio" aria-checked={d.color === c} data-color={c} aria-label={t(COLOR_NAMES[c])} onClick={() => patch({ color: c })} />
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={d.color === c}
+                data-color={c}
+                aria-label={t(COLOR_NAMES[c])}
+                onClick={() => patch({ color: c })}
+              />
             ))}
           </div>
           <div className="icons" role="radiogroup" aria-label={t('Icono')} data-color={d.color}>
             {Object.entries(HABIT_ICONS).map(([k, [, label]]) => (
-              <button key={k} type="button" role="radio" aria-checked={d.icon === k} aria-label={t(label)} onClick={() => patch({ icon: k })}>
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={d.icon === k}
+                aria-label={t(label)}
+                onClick={() => patch({ icon: k })}
+              >
                 <HabitIcon name={k} size={22} />
               </button>
             ))}

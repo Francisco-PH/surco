@@ -24,9 +24,7 @@ export function dayToCivil(n: DayNum): Civil {
   const z = n + 719468
   const era = Math.floor(z / 146097)
   const doe = z - era * 146097
-  const yoe = Math.floor(
-    (doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365,
-  )
+  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365)
   const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100))
   const mp = Math.floor((5 * doy + 2) / 153)
   const d = doy - Math.floor((153 * mp + 2) / 5) + 1
@@ -45,8 +43,7 @@ export function toISO(n: DayNum): ISODate {
   }
   return s
 }
-export const toDay = (iso: ISODate): DayNum =>
-  civilToDay(+iso.slice(0, 4), +iso.slice(5, 7), +iso.slice(8, 10))
+export const toDay = (iso: ISODate): DayNum => civilToDay(+iso.slice(0, 4), +iso.slice(5, 7), +iso.slice(8, 10))
 
 export function isISODate(s: unknown): s is ISODate {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
@@ -62,8 +59,7 @@ export const daysInYear = (y: number) => (isLeap(y) ? 366 : 365)
 /** ISO: 1 = lunes … 7 = domingo. */
 export const weekday = (n: DayNum): number => ((((n + 3) % 7) + 7) % 7) + 1
 
-export const startOfWeek = (n: DayNum, weekStart: 1 | 7): DayNum =>
-  n - ((weekday(n) - weekStart + 7) % 7)
+export const startOfWeek = (n: DayNum, weekStart: 1 | 7): DayNum => n - ((weekday(n) - weekStart + 7) % 7)
 export const startOfMonth = (n: DayNum): DayNum => n - dayToCivil(n).d + 1
 export function endOfMonth(n: DayNum): DayNum {
   const c = dayToCivil(n)
@@ -105,8 +101,7 @@ function zoneFmt(tz: string): Intl.DateTimeFormat {
   return f
 }
 export const deviceTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-export const resolveZone = (tz: string): string =>
-  tz === 'auto' || !isTimeZone(tz) ? deviceTimeZone() : tz
+export const resolveZone = (tz: string): string => (tz === 'auto' || !isTimeZone(tz) ? deviceTimeZone() : tz)
 export function isTimeZone(tz: string): boolean {
   try {
     zoneFmt(tz)

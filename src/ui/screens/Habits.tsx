@@ -30,7 +30,11 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
   const groups = [...cats.values()]
     .sort((a, b) => a.order - b.order)
     .map((c) => ({ id: c.id, name: c.name, items: list.filter((tl) => tl.bundle.habit.categoryId === c.id) }))
-    .concat({ id: 'none', name: t('Sin categoría'), items: list.filter((tl) => !cats.has(tl.bundle.habit.categoryId ?? '')) })
+    .concat({
+      id: 'none',
+      name: t('Sin categoría'),
+      items: list.filter((tl) => !cats.has(tl.bundle.habit.categoryId ?? '')),
+    })
     .filter((g) => g.items.length)
 
   return (
@@ -38,11 +42,21 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
       <header className="topbar">
         <h1>{t('Hábitos')}</h1>
         {active.timelines.length > 1 && (
-          <button type="button" className="icon-btn" onClick={() => setReorder(true)} aria-label={t('Reordenar hábitos')}>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setReorder(true)}
+            aria-label={t('Reordenar hábitos')}
+          >
             <ArrowDownUp size={20} aria-hidden />
           </button>
         )}
-        <button type="button" className="icon-btn" onClick={() => go('biblioteca')} aria-label={t('Biblioteca de hábitos')}>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => go('biblioteca')}
+          aria-label={t('Biblioteca de hábitos')}
+        >
           <BookOpen size={20} aria-hidden />
         </button>
         <button type="button" className="btn primary sm" onClick={() => go('nuevo')}>
@@ -62,7 +76,14 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
         />
       )}
       {!list.length && tab === 'active' && (
-        <Empty title={active.timelines.length ? t('Todo está en pausa') : t('Todavía no hay hábitos')} body={active.timelines.length ? t('Reanuda uno cuando estés listo. Tus rachas te esperan.') : t('Crea uno a tu medida o parte de una sugerencia.')}>
+        <Empty
+          title={active.timelines.length ? t('Todo está en pausa') : t('Todavía no hay hábitos')}
+          body={
+            active.timelines.length
+              ? t('Reanuda uno cuando estés listo. Tus rachas te esperan.')
+              : t('Crea uno a tu medida o parte de una sugerencia.')
+          }
+        >
           <button type="button" className="btn primary" onClick={() => go('nuevo')}>
             {t('Crear hábito')}
           </button>
@@ -71,7 +92,9 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
           </button>
         </Empty>
       )}
-      {!list.length && tab !== 'active' && <p className="quiet-line">{tab === 'paused' ? t('Ningún hábito en pausa.') : t('Ningún hábito archivado.')}</p>}
+      {!list.length && tab !== 'active' && (
+        <p className="quiet-line">{tab === 'paused' ? t('Ningún hábito en pausa.') : t('Ningún hábito archivado.')}</p>
+      )}
       <div className="library">
         {groups.map((g) => (
           <section key={g.id} className="section">
@@ -125,7 +148,9 @@ function Item({ tl, today }: { tl: Timeline; today: number }) {
         ) : (
           <span className="item-end num">
             <b>{fmtPct(r)}</b>
-            <span className="hint">{s.current > 0 ? t('racha {x}', { x: unitCount(s.unit, s.current) }) : t('30 días')}</span>
+            <span className="hint">
+              {s.current > 0 ? t('racha {x}', { x: unitCount(s.unit, s.current) }) : t('30 días')}
+            </span>
           </span>
         )}
       </button>
@@ -157,11 +182,17 @@ export function VacationSheet({ ids, onClose }: { ids: string[]; onClose: () => 
         </button>
       }
     >
-      <p className="muted">{t('Los días en pausa no cuentan como incumplidos y tus rachas continúan donde se quedaron.')}</p>
+      <p className="muted">
+        {t('Los días en pausa no cuentan como incumplidos y tus rachas continúan donde se quedaron.')}
+      </p>
       <div className="pair">
-        <Field label={t('Desde')}>{(p) => <input {...p} type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} />}</Field>
+        <Field label={t('Desde')}>
+          {(p) => <input {...p} type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} />}
+        </Field>
         <Field label={t('Hasta')} optional={t('(opcional)')} error={bad ? t('Debe ser posterior al inicio.') : null}>
-          {(p) => <input {...p} type="date" className="input" value={to} min={from} onChange={(e) => setTo(e.target.value)} />}
+          {(p) => (
+            <input {...p} type="date" className="input" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+          )}
         </Field>
       </div>
     </Sheet>

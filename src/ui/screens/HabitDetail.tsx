@@ -1,4 +1,17 @@
-import { Archive, ArchiveRestore, ArrowLeft, ChevronLeft, ChevronRight, Copy, EllipsisVertical, Pause, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  EllipsisVertical,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { byWeekday, cumulative, rate, series, summarize, tallyHabit, type Range } from '@/domain/analytics'
 import { addMonths, startOfMonth, toDay } from '@/domain/dates'
@@ -8,7 +21,21 @@ import { streaksOf } from '@/domain/streaks'
 import { dayInfo, type Timeline } from '@/domain/timeline'
 import type { DayNum, HabitNote } from '@/domain/types'
 import { t, tn } from '@/i18n'
-import { cap, describeGoal, describeSchedule, fmtAmount, fmtClock, fmtDate, fmtMinutes, fmtNumber, fmtPct, fmtRelative, monthYear, unitCount, WEEKDAY_SHORT } from '@/i18n/format'
+import {
+  cap,
+  describeGoal,
+  describeSchedule,
+  fmtAmount,
+  fmtClock,
+  fmtDate,
+  fmtMinutes,
+  fmtNumber,
+  fmtPct,
+  fmtRelative,
+  monthYear,
+  unitCount,
+  WEEKDAY_SHORT,
+} from '@/i18n/format'
 import { milestoneTitle, stateName } from '@/i18n/progress'
 import { archiveHabit, deleteHabit, resumeHabit, unarchiveHabit } from '@/state/actions'
 import { useApp } from '@/state/store'
@@ -70,7 +97,13 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
           <button type="button" className="icon-btn" onClick={() => go(`editar/${id}`)} aria-label={t('Editar hábito')}>
             <Pencil size={19} aria-hidden />
           </button>
-          <button type="button" className="icon-btn" onClick={() => setMenu(true)} aria-label={t('Más acciones')} aria-haspopup="dialog">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setMenu(true)}
+            aria-label={t('Más acciones')}
+            aria-haspopup="dialog"
+          >
             <EllipsisVertical size={20} aria-hidden />
           </button>
         </div>
@@ -85,7 +118,11 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
             </p>
           </div>
         </div>
-        <FieldArt stretch items={[{ id, progress: s.best ? Math.min(1, s.current / s.best) : 0, streak: Math.max(s.current, 6) }]} label={t('Racha actual frente a tu mejor racha: {a} de {b}', { a: s.current, b: s.best })} />
+        <FieldArt
+          stretch
+          items={[{ id, progress: s.best ? Math.min(1, s.current / s.best) : 0, streak: Math.max(s.current, 6) }]}
+          label={t('Racha actual frente a tu mejor racha: {a} de {b}', { a: s.current, b: s.best })}
+        />
         <dl className="detail-figures">
           <div>
             <dt>{t('Racha actual')}</dt>
@@ -105,7 +142,9 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
       {habit.archivedOn ? (
         <div className="notice">
           <Archive size={18} aria-hidden />
-          <span className="grow">{t('Archivado desde el {d}. Su historial se conserva.', { d: fmtDate(toDay(habit.archivedOn)) })}</span>
+          <span className="grow">
+            {t('Archivado desde el {d}. Su historial se conserva.', { d: fmtDate(toDay(habit.archivedOn)) })}
+          </span>
           <button type="button" className="btn sm" onClick={() => unarchiveHabit(id)}>
             {t('Restaurar')}
           </button>
@@ -113,7 +152,9 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
       ) : pause ? (
         <div className="notice">
           <Pause size={18} aria-hidden />
-          <span className="grow">{pause.to ? t('En pausa hasta el {d}', { d: fmtDate(toDay(pause.to)) }) : t('En pausa')}</span>
+          <span className="grow">
+            {pause.to ? t('En pausa hasta el {d}', { d: fmtDate(toDay(pause.to)) }) : t('En pausa')}
+          </span>
           <button type="button" className="btn sm" onClick={() => resumeHabit(id)}>
             {t('Reanudar')}
           </button>
@@ -150,20 +191,51 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
       {menu && (
         <Sheet title={habit.name} onClose={() => setMenu(false)}>
           <div className="list">
-            <Action icon={<Pencil size={19} aria-hidden />} label={t('Editar')} onClick={act(() => go(`editar/${id}`))} />
-            <Action icon={<Copy size={19} aria-hidden />} label={t('Duplicar')} onClick={act(() => go(`duplicar/${id}`))} />
+            <Action
+              icon={<Pencil size={19} aria-hidden />}
+              label={t('Editar')}
+              onClick={act(() => go(`editar/${id}`))}
+            />
+            <Action
+              icon={<Copy size={19} aria-hidden />}
+              label={t('Duplicar')}
+              onClick={act(() => go(`duplicar/${id}`))}
+            />
             {!habit.archivedOn &&
               (pause ? (
-                <Action icon={<Play size={19} aria-hidden />} label={t('Reanudar')} onClick={act(() => resumeHabit(id))} />
+                <Action
+                  icon={<Play size={19} aria-hidden />}
+                  label={t('Reanudar')}
+                  onClick={act(() => resumeHabit(id))}
+                />
               ) : (
-                <Action icon={<Pause size={19} aria-hidden />} label={t('Pausar')} note={t('No cuenta como incumplido')} onClick={act(() => setPausing(true))} />
+                <Action
+                  icon={<Pause size={19} aria-hidden />}
+                  label={t('Pausar')}
+                  note={t('No cuenta como incumplido')}
+                  onClick={act(() => setPausing(true))}
+                />
               ))}
             {habit.archivedOn ? (
-              <Action icon={<ArchiveRestore size={19} aria-hidden />} label={t('Restaurar')} onClick={act(() => unarchiveHabit(id))} />
+              <Action
+                icon={<ArchiveRestore size={19} aria-hidden />}
+                label={t('Restaurar')}
+                onClick={act(() => unarchiveHabit(id))}
+              />
             ) : (
-              <Action icon={<Archive size={19} aria-hidden />} label={t('Archivar')} note={t('Sale de tu día y conserva su historial')} onClick={act(() => archiveHabit(id))} />
+              <Action
+                icon={<Archive size={19} aria-hidden />}
+                label={t('Archivar')}
+                note={t('Sale de tu día y conserva su historial')}
+                onClick={act(() => archiveHabit(id))}
+              />
             )}
-            <Action icon={<Trash2 size={19} aria-hidden />} label={t('Eliminar')} danger onClick={act(() => setConfirm(true))} />
+            <Action
+              icon={<Trash2 size={19} aria-hidden />}
+              label={t('Eliminar')}
+              danger
+              onClick={act(() => setConfirm(true))}
+            />
           </div>
         </Sheet>
       )}
@@ -180,7 +252,13 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
           }}
           body={
             <>
-              <p>{tn(tl.bundle.entries.size, 'Se borrará {n} registro con sus notas, metas y recordatorios.', 'Se borrarán {n} registros con sus notas, metas y recordatorios.')}</p>
+              <p>
+                {tn(
+                  tl.bundle.entries.size,
+                  'Se borrará {n} registro con sus notas, metas y recordatorios.',
+                  'Se borrarán {n} registros con sus notas, metas y recordatorios.',
+                )}
+              </p>
               <p>{t('Si solo quieres dejar de verlo, archívalo: así conservas tu historial.')}</p>
             </>
           }
@@ -189,7 +267,19 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
     </div>
   )
 }
-function Action({ icon, label, note, onClick, danger }: { icon: React.ReactNode; label: string; note?: string; onClick: () => void; danger?: boolean }) {
+function Action({
+  icon,
+  label,
+  note,
+  onClick,
+  danger,
+}: {
+  icon: React.ReactNode
+  label: string
+  note?: string
+  onClick: () => void
+  danger?: boolean
+}) {
   return (
     <button type="button" className={`link-row${danger ? ' bad-text' : ''}`} onClick={onClick}>
       {icon}
@@ -208,11 +298,17 @@ function Overview({ tl, today, started }: { tl: Timeline; today: DayNum; started
   const ds = useMemo(() => ({ today, timelines: [tl] }), [tl, today])
   const from = tl.obligations[0]?.start ?? today
   const long = today - from > 45
-  const range: Range = { from: Math.max(from, long ? addMonths(today, -6) + 1 : today - 29), to: today }
-  const points = useMemo(() => series(ds, range, long ? 'week' : 'day', weekStart), [ds, range.from, range.to, long, weekStart]) // eslint-disable-line react-hooks/exhaustive-deps
+  const range = useMemo<Range>(
+    () => ({ from: Math.max(from, long ? addMonths(today, -6) + 1 : today - 29), to: today }),
+    [from, long, today],
+  )
+  const points = useMemo(() => series(ds, range, long ? 'week' : 'day', weekStart), [ds, range, long, weekStart])
   const wd = useMemo(() => byWeekday(ds, { from: -1e9, to: today }), [ds, today])
   const best = Math.max(...wd.map((x) => (x.eligible >= 3 ? rate(x)! : -1)))
-  const sum = useMemo(() => summarize(ds, { from: today - 29, to: today }, { from: today - 59, to: today - 30 }), [ds, today])
+  const sum = useMemo(
+    () => summarize(ds, { from: today - 29, to: today }, { from: today - 59, to: today - 30 }),
+    [ds, today],
+  )
   const { milestone, track } = nearestMilestone(tl)
   const unit = lastVersion(tl.bundle).goal.unit
   const total = tl.amounts.reduce((a, x) => a + x.value, 0)
@@ -223,19 +319,45 @@ function Overview({ tl, today, started }: { tl: Timeline; today: DayNum; started
     return (
       <>
         {habit.motivation && <blockquote className="motive">{habit.motivation}</blockquote>}
-        <Empty title={t('Todo empieza con el primero')} body={habit.cue ? t('Tu señal: {c}.', { c: habit.cue }) : t('En cuanto registres, aquí verás cómo evoluciona.')} />
+        <Empty
+          title={t('Todo empieza con el primero')}
+          body={
+            habit.cue ? t('Tu señal: {c}.', { c: habit.cue }) : t('En cuanto registres, aquí verás cómo evoluciona.')
+          }
+        />
       </>
     )
   return (
     <>
       {habit.motivation && <blockquote className="motive">{habit.motivation}</blockquote>}
       <dl className="stats panel">
-        <Stat label={t('Últimos 30 días')} value={fmtPct(sum.rate)} note={sum.tally.eligible ? t('{a} de {b}', { a: sum.tally.done, b: sum.tally.eligible }) : undefined} />
+        <Stat
+          label={t('Últimos 30 días')}
+          value={fmtPct(sum.rate)}
+          note={sum.tally.eligible ? t('{a} de {b}', { a: sum.tally.done, b: sum.tally.eligible }) : undefined}
+        />
         <Stat label={t('Días cumplidos')} value={fmtNumber(tl.successDays.length)} />
-        {volume && <Stat label={habit.kind === 'duration' ? t('Tiempo invertido') : t('Total acumulado')} value={fmtAmount(habit.kind, Math.round(total * 100) / 100, unit)} />}
-        <Stat label={t('Días desde el inicio')} value={fmtNumber(Math.max(0, today - started + 1))} note={fmtDate(started)} />
-        <Stat label={t('Último cumplimiento')} value={s.lastDone === null ? '—' : cap(fmtRelative(s.lastDone, today))} />
-        <Stat label={t('Para tu récord')} value={s.best === 0 ? '—' : s.current > 0 && s.current === s.best ? t('En récord') : unitCount(s.unit, s.toRecord)} />
+        {volume && (
+          <Stat
+            label={habit.kind === 'duration' ? t('Tiempo invertido') : t('Total acumulado')}
+            value={fmtAmount(habit.kind, Math.round(total * 100) / 100, unit)}
+          />
+        )}
+        <Stat
+          label={t('Días desde el inicio')}
+          value={fmtNumber(Math.max(0, today - started + 1))}
+          note={fmtDate(started)}
+        />
+        <Stat
+          label={t('Último cumplimiento')}
+          value={s.lastDone === null ? '—' : cap(fmtRelative(s.lastDone, today))}
+        />
+        <Stat
+          label={t('Para tu récord')}
+          value={
+            s.best === 0 ? '—' : s.current > 0 && s.current === s.best ? t('En récord') : unitCount(s.unit, s.toRecord)
+          }
+        />
       </dl>
       <button type="button" className="insight" onClick={() => go(`habito/${habit.id}/recorrido`)}>
         <span className="grow">
@@ -249,27 +371,56 @@ function Overview({ tl, today, started }: { tl: Timeline; today: DayNum; started
       <div className="split">
         <Section title={long ? t('Evolución en seis meses') : t('Evolución reciente')}>
           <div className="panel">
-            <LineChart label={t('Cumplimiento de {h}', { h: habit.name })} points={points.map((p) => ({ label: fmtDate(p.from, 'short'), value: p.rate, average: p.average }))} averageName={long ? t('Promedio de 4 semanas') : t('Promedio de 7 días')} />
+            <LineChart
+              label={t('Cumplimiento de {h}', { h: habit.name })}
+              points={points.map((p) => ({ label: fmtDate(p.from, 'short'), value: p.rate, average: p.average }))}
+              averageName={long ? t('Promedio de 4 semanas') : t('Promedio de 7 días')}
+            />
           </div>
         </Section>
         {dailyKind && best >= 0 && (
           <Section title={t('Por día de la semana')}>
             <div className="panel">
-              <Columns label={t('Cumplimiento por día de la semana')} items={wd.map((x, i) => ({ key: String(i), label: cap(WEEKDAY_SHORT[i]!), value: rate(x), highlight: x.eligible >= 3 && rate(x) === best }))} />
+              <Columns
+                label={t('Cumplimiento por día de la semana')}
+                items={wd.map((x, i) => ({
+                  key: String(i),
+                  label: cap(WEEKDAY_SHORT[i]!),
+                  value: rate(x),
+                  highlight: x.eligible >= 3 && rate(x) === best,
+                }))}
+              />
             </div>
           </Section>
         )}
         {cum.length > 1 && (
           <Section title={habit.kind === 'duration' ? t('Tiempo acumulado') : t('Cantidad acumulada')}>
             <div className="panel">
-              <LineChart area label={t('Acumulado de {h}', { h: habit.name })} valueName={t('Acumulado')} max={cum.at(-1)!.total} format={(x) => (x === null ? '—' : habit.kind === 'duration' ? fmtMinutes(x) : compact(x))} points={cum.map((p) => ({ label: fmtDate(p.day, 'short'), value: p.total }))} />
+              <LineChart
+                area
+                label={t('Acumulado de {h}', { h: habit.name })}
+                valueName={t('Acumulado')}
+                max={cum.at(-1)!.total}
+                format={(x) => (x === null ? '—' : habit.kind === 'duration' ? fmtMinutes(x) : compact(x))}
+                points={cum.map((p) => ({ label: fmtDate(p.day, 'short'), value: p.total }))}
+              />
             </div>
           </Section>
         )}
         {s.runs.length > 1 && (
           <Section title={t('Tus rachas en el tiempo')}>
             <div className="panel">
-              <Columns label={t('Longitud de las últimas rachas')} max={s.best} format={(x) => fmtNumber(x ?? 0)} items={s.runs.slice(-10).map((r, i) => ({ key: String(i), label: fmtDate(r.start, 'short').replace(' ', '\u00a0'), value: r.length, highlight: r.length === s.best }))} />
+              <Columns
+                label={t('Longitud de las últimas rachas')}
+                max={s.best}
+                format={(x) => fmtNumber(x ?? 0)}
+                items={s.runs.slice(-10).map((r, i) => ({
+                  key: String(i),
+                  label: fmtDate(r.start, 'short').replace(' ', '\u00a0'),
+                  value: r.length,
+                  highlight: r.length === s.best,
+                }))}
+              />
             </div>
           </Section>
         )}
@@ -277,7 +428,8 @@ function Overview({ tl, today, started }: { tl: Timeline; today: DayNum; started
     </>
   )
 }
-const compact = (x: number) => new Intl.NumberFormat('es-MX', { notation: x >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(x)
+const compact = (x: number) =>
+  new Intl.NumberFormat('es-MX', { notation: x >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(x)
 function thin<T>(list: T[], max: number): T[] {
   if (list.length <= max) return list
   return Array.from({ length: max }, (_, i) => list[Math.round((i * (list.length - 1)) / (max - 1))]!)
@@ -286,7 +438,9 @@ function thin<T>(list: T[], max: number): T[] {
 function Path({ tl }: { tl: Timeline }) {
   const goals = useApp((s) => s.memory.goals)
   const [edit, setEdit] = useState<string | null>(null)
-  const mine = [...goals.values()].filter((g) => g.habitId === tl.bundle.habit.id).sort((a, b) => a.createdAt - b.createdAt)
+  const mine = [...goals.values()]
+    .filter((g) => g.habitId === tl.bundle.habit.id)
+    .sort((a, b) => a.createdAt - b.createdAt)
   return (
     <div className="split wide-first">
       <Journey tl={tl} />
@@ -305,7 +459,9 @@ function Path({ tl }: { tl: Timeline }) {
             ))}
           </div>
         ) : (
-          <p className="quiet-line">{t('Ponte un objetivo propio: páginas, horas, una racha o un porcentaje de constancia.')}</p>
+          <p className="quiet-line">
+            {t('Ponte un objetivo propio: páginas, horas, una racha o un porcentaje de constancia.')}
+          </p>
         )}
       </Section>
       {edit && <GoalSheet tl={tl} goal={edit === 'new' ? undefined : goals.get(edit)} onClose={() => setEdit(null)} />}
@@ -327,11 +483,21 @@ function OwnCalendar({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPic
       <div className="split">
         <div className="stack-s">
           <div className="period">
-            <button type="button" className="icon-btn" onClick={() => setMonth(addMonths(month, -1))} aria-label={t('Mes anterior')}>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setMonth(addMonths(month, -1))}
+              aria-label={t('Mes anterior')}
+            >
               <ChevronLeft size={21} aria-hidden />
             </button>
             <h2 aria-live="polite">{monthYear(month)}</h2>
-            <button type="button" className="icon-btn" onClick={() => setMonth(addMonths(month, 1))} aria-label={t('Mes siguiente')}>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setMonth(addMonths(month, 1))}
+              aria-label={t('Mes siguiente')}
+            >
               <ChevronRight size={21} aria-hidden />
             </button>
           </div>
@@ -340,7 +506,13 @@ function OwnCalendar({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPic
         </div>
         <Section title={wide ? t('Últimos doce meses') : t('Últimos cinco meses')}>
           <div className="panel">
-            <HeatStrip range={{ from: today - (wide ? 364 : 139), to: today }} cells={cells} weekStart={weekStart} onPick={pick} label={t('Mapa de actividad de {h}', { h: tl.bundle.habit.name })} />
+            <HeatStrip
+              range={{ from: today - (wide ? 364 : 139), to: today }}
+              cells={cells}
+              weekStart={weekStart}
+              onPick={pick}
+              label={t('Mapa de actividad de {h}', { h: tl.bundle.habit.name })}
+            />
           </div>
         </Section>
       </div>
@@ -358,8 +530,17 @@ function HistoryTab({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPick
   const own = [...notes.values()].filter((n) => n.habitId === habit.id).sort((a, b) => (a.date < b.date ? 1 : -1))
   const byDate = new Map<string, HabitNote>(own.map((n) => [n.date, n]))
   const top = [...s.runs].sort((a, b) => b.length - a.length).slice(0, 5)
-  const most = tl.amounts.reduce<{ day: DayNum; value: number } | null>((m, a) => (a.value > (m?.value ?? 0) ? a : m), null)
-  const reason = { missed: t('sin cumplir'), partial: t('avance parcial'), norecord: t('sin registro'), change: t('cambio de frecuencia'), ongoing: '' }
+  const most = tl.amounts.reduce<{ day: DayNum; value: number } | null>(
+    (m, a) => (a.value > (m?.value ?? 0) ? a : m),
+    null,
+  )
+  const reason = {
+    missed: t('sin cumplir'),
+    partial: t('avance parcial'),
+    norecord: t('sin registro'),
+    change: t('cambio de frecuencia'),
+    ongoing: '',
+  }
   return (
     <div className="split">
       <Section title={t('Registros')}>
@@ -379,7 +560,9 @@ function HistoryTab({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPick
                         {note && ` · ${note.text}`}
                       </span>
                     </span>
-                    {!e.rest && (habit.kind !== 'check' || e.value > 1) && <span className="num">{fmtAmount(habit.kind, e.value, unit)}</span>}
+                    {!e.rest && (habit.kind !== 'check' || e.value > 1) && (
+                      <span className="num">{fmtAmount(habit.kind, e.value, unit)}</span>
+                    )}
                     <ChevronRight size={18} className="chev" aria-hidden />
                   </button>
                 </li>
@@ -423,7 +606,13 @@ function HistoryTab({ tl, today, onPick }: { tl: Timeline; today: DayNum; onPick
         ) : (
           <p className="quiet-line">{t('Tu primera racha aparecerá aquí.')}</p>
         )}
-        {s.avgRecoveryDays !== null && <p className="hint">{t('Después de una interrupción tardas en promedio {n} en volver.', { n: unitCount('day', Math.max(1, Math.round(s.avgRecoveryDays))) })}</p>}
+        {s.avgRecoveryDays !== null && (
+          <p className="hint">
+            {t('Después de una interrupción tardas en promedio {n} en volver.', {
+              n: unitCount('day', Math.max(1, Math.round(s.avgRecoveryDays))),
+            })}
+          </p>
+        )}
       </Section>
     </div>
   )

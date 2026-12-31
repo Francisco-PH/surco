@@ -1,5 +1,5 @@
 /*
- * Service worker de Surco. vite.config.ts sustituye __VERSION__ y __FILES__ al compilar.
+ * Service worker de Surco. vite.config.ts escribe la versión y la lista de archivos al compilar.
  *  - Instala todos los archivos de la versión en una caché propia (o falla completa).
  *  - Sirve primero desde caché: abre igual con o sin conexión.
  *  - Una versión nueva espera a que la persona pulse "Actualizar".

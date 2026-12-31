@@ -23,7 +23,15 @@ export function DataTable({ head, rows }: { head: string[]; rows: (string | numb
           <tbody>
             {rows.map((r, i) => (
               <tr key={i}>
-                {r.map((c, k) => (k === 0 ? <th key={k} scope="row">{c}</th> : <td key={k}>{c}</td>))}
+                {r.map((c, k) =>
+                  k === 0 ? (
+                    <th key={k} scope="row">
+                      {c}
+                    </th>
+                  ) : (
+                    <td key={k}>{c}</td>
+                  ),
+                )}
               </tr>
             ))}
           </tbody>
@@ -98,8 +106,20 @@ export function LineChart({
   return (
     <figure className="chart">
       <div ref={ref} className="chart-box">
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions -- lectura con flechas */}
-        <svg width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img" aria-label={label} tabIndex={0} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
+        {}
+        <svg
+          width={width}
+          height={H}
+          viewBox={`0 0 ${width} ${H}`}
+          role="img"
+          aria-label={label}
+          tabIndex={0}
+          onPointerMove={pick}
+          onPointerDown={pick}
+          onPointerLeave={() => setAt(null)}
+          onKeyDown={key}
+          onBlur={() => setAt(null)}
+        >
           {[0, 0.5, 1].map((g) => (
             <g key={g}>
               <line x1={PAD.l} x2={width - PAD.r} y1={y(g * max)} y2={y(g * max)} className="grid" />
@@ -109,14 +129,33 @@ export function LineChart({
             </g>
           ))}
           {area && main && points.length > 1 && (
-            <path d={`${main}L${x(points.length - 1)} ${y(0)}L${x(points.findIndex((p) => p.value !== null))} ${y(0)}Z`} className="area" />
+            <path
+              d={`${main}L${x(points.length - 1)} ${y(0)}L${x(points.findIndex((p) => p.value !== null))} ${y(0)}Z`}
+              className="area"
+            />
           )}
           {averageName && <path d={path((p) => p.value)} className="line-raw" />}
           <path d={main} className="line-main" />
           {(lone || points.length <= 14) &&
-            points.map((p, i) => (p.value === null ? null : <circle key={i} cx={x(i)} cy={y(p.value)} r={averageName ? 2.5 : 4} className={averageName ? 'dot-raw' : 'dot'} />))}
+            points.map((p, i) =>
+              p.value === null ? null : (
+                <circle
+                  key={i}
+                  cx={x(i)}
+                  cy={y(p.value)}
+                  r={averageName ? 2.5 : 4}
+                  className={averageName ? 'dot-raw' : 'dot'}
+                />
+              ),
+            )}
           {ticks.map((i) => (
-            <text key={i} x={x(i)} y={H - 6} textAnchor={points.length < 2 ? 'middle' : i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'} className="axis">
+            <text
+              key={i}
+              x={x(i)}
+              y={H - 6}
+              textAnchor={points.length < 2 ? 'middle' : i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
+              className="axis"
+            >
               {points[i]!.label}
             </text>
           ))}
@@ -171,9 +210,23 @@ export interface BarItem {
   highlight?: boolean
 }
 /** Columnas comparables con su valor escrito encima. */
-export function Columns({ items, label, format = fmtPct, max = 1 }: { items: BarItem[]; label: string; format?: (v: number | null) => string; max?: number }) {
+export function Columns({
+  items,
+  label,
+  format = fmtPct,
+  max = 1,
+}: {
+  items: BarItem[]
+  label: string
+  format?: (v: number | null) => string
+  max?: number
+}) {
   return (
-    <ul className="columns" aria-label={label} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+    <ul
+      className="columns"
+      aria-label={label}
+      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+    >
       {items.map((b) => (
         <li key={b.key} className={b.highlight ? 'hi' : undefined}>
           <span className="val num">{b.value === null ? '–' : format(b.value).replace(/\s%/, '')}</span>
@@ -197,18 +250,25 @@ export function Stacked({ items, label }: { items: { key: string; label: string;
   const step = Math.max(1, Math.ceil(items.length / 8))
   return (
     <figure className="chart">
-      <ul className="stacked" aria-label={label} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <ul
+        className="stacked"
+        aria-label={label}
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      >
         {items.map((it, i) => (
           <li key={it.key}>
             <span className="col" aria-hidden>
               {it.tally.eligible > 0 &&
-                PARTS.map((p) => (it.tally[p] ? <span key={p} className={`part ${p}`} style={{ flexGrow: it.tally[p] }} /> : null))}
+                PARTS.map((p) =>
+                  it.tally[p] ? <span key={p} className={`part ${p}`} style={{ flexGrow: it.tally[p] }} /> : null,
+                )}
             </span>
             <span className="lab" aria-hidden>
               {i % step === 0 ? it.label : ''}
             </span>
             <span className="sr">
-              {it.label}: {it.tally.eligible ? PARTS.map((p) => `${partName(p)} ${it.tally[p]}`).join(', ') : t('sin obligaciones')}
+              {it.label}:{' '}
+              {it.tally.eligible ? PARTS.map((p) => `${partName(p)} ${it.tally[p]}`).join(', ') : t('sin obligaciones')}
             </span>
           </li>
         ))}
@@ -220,13 +280,28 @@ export function Stacked({ items, label }: { items: { key: string; label: string;
           </span>
         ))}
       </figcaption>
-      <DataTable head={[t('Periodo'), ...PARTS.map(partName)]} rows={items.map((i) => [i.label, ...PARTS.map((p) => i.tally[p])])} />
+      <DataTable
+        head={[t('Periodo'), ...PARTS.map(partName)]}
+        rows={items.map((i) => [i.label, ...PARTS.map((p) => i.tally[p])])}
+      />
     </figure>
   )
 }
 
 /** Comparación horizontal entre hábitos, categorías o periodos. */
-export function Rows({ items }: { items: { key: string; label: ReactNode; name: string; value: number | null; end: ReactNode; color?: string; onClick?: () => void }[] }) {
+export function Rows({
+  items,
+}: {
+  items: {
+    key: string
+    label: ReactNode
+    name: string
+    value: number | null
+    end: ReactNode
+    color?: string
+    onClick?: () => void
+  }[]
+}) {
   return (
     <ul className="hbars">
       {items.map((r) => {

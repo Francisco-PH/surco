@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, daysInYear, endOfMonth, habitDay, isISODate, isLeap, startOfWeek, toDay, toISO, weekday } from '@/domain/dates'
+import {
+  addMonths,
+  daysInYear,
+  endOfMonth,
+  habitDay,
+  isISODate,
+  isLeap,
+  startOfWeek,
+  toDay,
+  toISO,
+  weekday,
+} from '@/domain/dates'
 import { monthGrid, viewRange, weekColumns } from '@/domain/calendar'
 
 describe('calendario civil', () => {
@@ -45,7 +56,11 @@ describe('día vigente y zonas horarias', () => {
   })
   it('no salta ni repite días en los cambios de horario de verano', () => {
     for (const tz of ['America/New_York', 'Europe/Madrid', 'America/Tijuana'])
-      for (const [y, m] of [[2026, 2], [2026, 9], [2026, 10]] as const) {
+      for (const [y, m] of [
+        [2026, 2],
+        [2026, 9],
+        [2026, 10],
+      ] as const) {
         const seen = new Set<string>()
         for (let h = 0; h < 40 * 24; h++) seen.add(toISO(habitDay(Date.UTC(y, m, 1, h), tz)))
         const list = [...seen].map(toDay)
@@ -56,13 +71,22 @@ describe('día vigente y zonas horarias', () => {
 
 describe('cuadrículas', () => {
   it('el año bisiesto tiene 366 celdas y el normal 365', () => {
-    for (const [y, n] of [[2028, 366], [2027, 365]] as const) {
+    for (const [y, n] of [
+      [2028, 366],
+      [2027, 365],
+    ] as const) {
       const r = viewRange('year', toDay(`${y}-06-01`), 1)
-      expect(weekColumns(r, 1).flat().filter((d) => d !== null)).toHaveLength(n)
+      expect(
+        weekColumns(r, 1)
+          .flat()
+          .filter((d) => d !== null),
+      ).toHaveLength(n)
     }
   })
   it('cada mes contiene todos sus días una sola vez', () => {
-    const feb = monthGrid(toDay('2028-02-10'), 7).flat().filter((d) => d !== null)
+    const feb = monthGrid(toDay('2028-02-10'), 7)
+      .flat()
+      .filter((d) => d !== null)
     expect(feb).toHaveLength(29)
     expect(new Set(feb).size).toBe(29)
   })

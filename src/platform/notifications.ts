@@ -49,7 +49,10 @@ export async function notifyDue(): Promise<number> {
 /** Número de pendientes en el icono, donde el sistema lo permite. */
 export function updateBadge() {
   const s = useApp.getState()
-  const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
+  const nav = navigator as Navigator & {
+    setAppBadge?: (n?: number) => Promise<void>
+    clearAppBadge?: () => Promise<void>
+  }
   if (!nav.setAppBadge || !nav.clearAppBadge) return
   const n = settingsOf(s.memory).badge
     ? datasets(s).active.timelines.filter((tl) => tl.byDay.has(s.today) && stillDue(tl, s.today)).length

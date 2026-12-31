@@ -1,4 +1,14 @@
-import { ArrowDownUp, Bell, ChevronLeft, ChevronRight, Lightbulb, NotebookPen, Play, Plus, Settings } from 'lucide-react'
+import {
+  ArrowDownUp,
+  Bell,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+  NotebookPen,
+  Play,
+  Plus,
+  Settings,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { daysOf, intensity, isPerfect } from '@/domain/analytics'
 import { startOfWeek, toDay, toISO, weekday } from '@/domain/dates'
@@ -50,7 +60,8 @@ export function Today({ date }: { date?: string | undefined }) {
       const info = dayInfo(tl, day)
       if (info.state === 'outside') continue
       if (info.state === 'paused' || info.state === 'rest') resting.push(tl)
-      else if (goalOf(tl.bundle, day).schedule.type === 'weekly' || goalOf(tl.bundle, day).schedule.type === 'monthly') quota.push(tl)
+      else if (goalOf(tl.bundle, day).schedule.type === 'weekly' || goalOf(tl.bundle, day).schedule.type === 'monthly')
+        quota.push(tl)
       else if (info.scheduled || info.state === 'extra' || info.state === 'partial') due.push(tl)
     }
     return { due, quota, resting }
@@ -63,7 +74,9 @@ export function Today({ date }: { date?: string | undefined }) {
   const share = total ? doneCount / total : 0
   const left = due.filter((tl) => dayInfo(tl, day).state === 'pending').length
 
-  const cats = [...memory.categories.values()].sort((a, b) => a.order - b.order).filter((c) => [...due, ...quota].some((tl) => tl.bundle.habit.categoryId === c.id))
+  const cats = [...memory.categories.values()]
+    .sort((a, b) => a.order - b.order)
+    .filter((c) => [...due, ...quota].some((tl) => tl.bundle.habit.categoryId === c.id))
   const show = (tl: Timeline) => {
     if (filter === 'all') return true
     if (filter === 'pending') return !isDone(tl, day)
@@ -71,12 +84,15 @@ export function Today({ date }: { date?: string | undefined }) {
     return tl.bundle.habit.moment === filter
   }
   const moments = MOMENTS.filter((m) => due.some((tl) => tl.bundle.habit.moment === m))
-  const groups = moments.map((m) => ({ m, list: due.filter((tl) => tl.bundle.habit.moment === m && show(tl)) })).filter((g) => g.list.length)
+  const groups = moments
+    .map((m) => ({ m, list: due.filter((tl) => tl.bundle.habit.moment === m && show(tl)) }))
+    .filter((g) => g.list.length)
   const quotaShown = quota.filter(show)
 
   const name = profileOf(memory).name
   const hour = Math.floor(minutes / 60)
-  const hello = hour < 5 ? t('Buenas noches') : hour < 12 ? t('Buenos días') : hour < 19 ? t('Buenas tardes') : t('Buenas noches')
+  const hello =
+    hour < 5 ? t('Buenas noches') : hour < 12 ? t('Buenos días') : hour < 19 ? t('Buenas tardes') : t('Buenas noches')
   const none = active.timelines.length === 0
 
   const headline = none
@@ -92,7 +108,8 @@ export function Today({ date }: { date?: string | undefined }) {
             : t('{a} de {b} cumplidos', { a: doneCount, b: total })
 
   const overdue = day === today ? dueReminders(active.timelines, [...memory.reminders.values()], today, minutes) : []
-  const yesterdayOpen = day === today ? active.timelines.filter((tl) => dayInfo(tl, today - 1).state === 'norecord') : []
+  const yesterdayOpen =
+    day === today ? active.timelines.filter((tl) => dayInfo(tl, today - 1).state === 'norecord') : []
   const running = timerOf(memory)
   const dayNote = [...memory.notes.values()].find((n) => n.kind === 'day' && n.date === toISO(day))
 
@@ -104,7 +121,12 @@ export function Today({ date }: { date?: string | undefined }) {
             <h1>{day === today ? (name ? `${hello}, ${name}` : hello) : cap(fmtRelative(day, today))}</h1>
             <p>{cap(fmtDate(day, 'full'))}</p>
           </div>
-          <button type="button" className="icon-btn only-mobile" onClick={() => go('ajustes')} aria-label={t('Ajustes')}>
+          <button
+            type="button"
+            className="icon-btn only-mobile"
+            onClick={() => go('ajustes')}
+            aria-label={t('Ajustes')}
+          >
             <Settings size={21} aria-hidden />
           </button>
         </div>
@@ -118,24 +140,39 @@ export function Today({ date }: { date?: string | undefined }) {
             )}
             <p className="hero-line">
               <strong>{headline}</strong>
-              {!none && day <= today && total > 0 && left > 0 && <span>{t('{a} de {b} cumplidos', { a: doneCount, b: total })}</span>}
-              {!none && total > 0 && left === 0 && doneCount === total && <span>{tn(total, '{n} hábito cumplido', '{n} hábitos cumplidos')}</span>}
+              {!none && day <= today && total > 0 && left > 0 && (
+                <span>{t('{a} de {b} cumplidos', { a: doneCount, b: total })}</span>
+              )}
+              {!none && total > 0 && left === 0 && doneCount === total && (
+                <span>{tn(total, '{n} hábito cumplido', '{n} hábitos cumplidos')}</span>
+              )}
             </p>
           </div>
           <FieldArt
             items={(items.length ? items : [1, 2, 3, 4, 5]).map((tl, i) =>
               typeof tl === 'number'
                 ? { id: String(i), progress: 0, streak: 1 }
-                : { id: tl.bundle.habit.id, progress: isDone(tl, day) ? 1 : dayInfo(tl, day).progress, streak: streaksOf(tl).current },
+                : {
+                    id: tl.bundle.habit.id,
+                    progress: isDone(tl, day) ? 1 : dayInfo(tl, day).progress,
+                    streak: streaksOf(tl).current,
+                  },
             )}
-            label={none ? t('Campo vacío, listo para tu primer hábito') : t('Un surco por hábito: {a} de {b} completos', { a: doneCount, b: total })}
+            label={
+              none
+                ? t('Campo vacío, listo para tu primer hábito')
+                : t('Un surco por hábito: {a} de {b} completos', { a: doneCount, b: total })
+            }
           />
         </div>
         {settings.homeWeek && <WeekStrip day={day} today={today} onPick={setDay} weekStart={settings.weekStart} />}
       </header>
 
       {none ? (
-        <Empty title={t('Empieza con un solo hábito')} body={t('Pequeño y concreto. Podrás sumar más cuando este ya sea parte de tu día.')}>
+        <Empty
+          title={t('Empieza con un solo hábito')}
+          body={t('Pequeño y concreto. Podrás sumar más cuando este ya sea parte de tu día.')}
+        >
           <button type="button" className="btn primary" onClick={() => go('nuevo')}>
             <Plus size={18} aria-hidden /> {t('Crear hábito')}
           </button>
@@ -165,12 +202,21 @@ export function Today({ date }: { date?: string | undefined }) {
                     ))}
                   {cats.length > 1 &&
                     cats.map((c) => (
-                      <Chip key={c.id} on={filter === `cat:${c.id}`} onClick={() => setFilter(filter === `cat:${c.id}` ? 'all' : `cat:${c.id}`)}>
+                      <Chip
+                        key={c.id}
+                        on={filter === `cat:${c.id}`}
+                        onClick={() => setFilter(filter === `cat:${c.id}` ? 'all' : `cat:${c.id}`)}
+                      >
                         {c.name}
                       </Chip>
                     ))}
                 </div>
-                <button type="button" className="icon-btn" onClick={() => setReorder(true)} aria-label={t('Reordenar hábitos')}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setReorder(true)}
+                  aria-label={t('Reordenar hábitos')}
+                >
                   <ArrowDownUp size={19} aria-hidden />
                 </button>
               </div>
@@ -179,7 +225,9 @@ export function Today({ date }: { date?: string | undefined }) {
             {running?.habitId && day === today && (
               <button type="button" className="notice" onClick={() => go(`enfoque/${running.habitId}`)}>
                 <Play size={18} aria-hidden />
-                <span className="grow">{t('Temporizador en curso: {name}', { name: memory.habits.get(running.habitId)?.name ?? '' })}</span>
+                <span className="grow">
+                  {t('Temporizador en curso: {name}', { name: memory.habits.get(running.habitId)?.name ?? '' })}
+                </span>
                 <ChevronRight size={18} aria-hidden />
               </button>
             )}
@@ -188,7 +236,10 @@ export function Today({ date }: { date?: string | undefined }) {
                 <Bell size={18} aria-hidden />
                 <span className="grow">
                   {overdue.length === 1
-                    ? t('{name} era a las {h}', { name: overdue[0]!.timeline.bundle.habit.name, h: fmtClock(overdue[0]!.reminder.time) })
+                    ? t('{name} era a las {h}', {
+                        name: overdue[0]!.timeline.bundle.habit.name,
+                        h: fmtClock(overdue[0]!.reminder.time),
+                      })
                     : t('{n} recordatorios de hoy siguen pendientes', { n: overdue.length })}
                 </span>
                 <ChevronRight size={18} aria-hidden />
@@ -197,7 +248,13 @@ export function Today({ date }: { date?: string | undefined }) {
             {yesterdayOpen.length > 0 && (
               <button type="button" className="notice" onClick={() => setDay(today - 1)}>
                 <NotebookPen size={18} aria-hidden />
-                <span className="grow">{tn(yesterdayOpen.length, 'Ayer quedó {n} hábito sin registrar', 'Ayer quedaron {n} hábitos sin registrar')}</span>
+                <span className="grow">
+                  {tn(
+                    yesterdayOpen.length,
+                    'Ayer quedó {n} hábito sin registrar',
+                    'Ayer quedaron {n} hábitos sin registrar',
+                  )}
+                </span>
                 <ChevronRight size={18} aria-hidden />
               </button>
             )}
@@ -233,7 +290,11 @@ export function Today({ date }: { date?: string | undefined }) {
                   ))}
                 </ul>
                 {day === today && quotaShown.some((tl) => tight(tl, today)) && (
-                  <p className="hint pad">{t('Para completar {name} necesitas todos los días que quedan.', { name: quotaShown.find((tl) => tight(tl, today))!.bundle.habit.name })}</p>
+                  <p className="hint pad">
+                    {t('Para completar {name} necesitas todos los días que quedan.', {
+                      name: quotaShown.find((tl) => tight(tl, today))!.bundle.habit.name,
+                    })}
+                  </p>
                 )}
               </section>
             )}
@@ -263,7 +324,9 @@ export function Today({ date }: { date?: string | undefined }) {
             {day <= today && (
               <button type="button" className="note-line" onClick={() => setNoting(true)}>
                 <NotebookPen size={18} aria-hidden />
-                <span className={dayNote ? 'grow' : 'grow muted'}>{dayNote?.text ?? t('Escribe una línea sobre este día')}</span>
+                <span className={dayNote ? 'grow' : 'grow muted'}>
+                  {dayNote?.text ?? t('Escribe una línea sobre este día')}
+                </span>
               </button>
             )}
           </div>
@@ -274,7 +337,9 @@ export function Today({ date }: { date?: string | undefined }) {
             {!profileOf(memory).tips.includes('surco') && (
               <div className="tip-card">
                 <p>
-                  {t('Cada línea del campo es un hábito. Se llena de dorado con tu avance de hoy y se hace más gruesa mientras tu racha crece.')}
+                  {t(
+                    'Cada línea del campo es un hábito. Se llena de dorado con tu avance de hoy y se hace más gruesa mientras tu racha crece.',
+                  )}
                 </p>
                 <button type="button" className="btn sm" onClick={() => dismissTip('surco')}>
                   {t('Entendido')}
@@ -303,7 +368,17 @@ function tight(tl: Timeline, today: DayNum) {
   return q.target - q.value >= q.end - today + 1 - doneToday && q.target - q.value > 0 && q.end - today < 4
 }
 
-function WeekStrip({ day, today, onPick, weekStart }: { day: DayNum; today: DayNum; onPick: (d: DayNum) => void; weekStart: 1 | 7 }) {
+function WeekStrip({
+  day,
+  today,
+  onPick,
+  weekStart,
+}: {
+  day: DayNum
+  today: DayNum
+  onPick: (d: DayNum) => void
+  weekStart: 1 | 7
+}) {
   const { active } = useDatasets()
   const days = daysOf(active)
   const from = startOfWeek(day, weekStart)
@@ -372,11 +447,18 @@ function NextMilestones({ timelines }: { timelines: Timeline[] }) {
           return (
             <li key={h.id}>
               <button type="button" onClick={() => go(`habito/${h.id}/recorrido`)}>
-                <Seal n={milestone.threshold} weight={milestone.weight} reached={false} size={54} label={sealLabel(track, milestone.threshold)} />
+                <Seal
+                  n={milestone.threshold}
+                  weight={milestone.weight}
+                  reached={false}
+                  size={54}
+                  label={sealLabel(track, milestone.threshold)}
+                />
                 <span className="grow">
                   <span className="habit-name">{h.name}</span>
                   <span className="hint">
-                    {milestoneTitle(track, milestone.threshold, unit)} · {t('faltan {x}', { x: trackAmount(track, left, unit) })}
+                    {milestoneTitle(track, milestone.threshold, unit)} ·{' '}
+                    {t('faltan {x}', { x: trackAmount(track, left, unit) })}
                     {est !== null && `, ${t('hacia el {d}', { d: fmtDate(est, 'short') })}`}
                   </span>
                   <span className="bar gold" aria-hidden>
@@ -405,7 +487,15 @@ function TodayInsight({ all }: { all: ReturnType<typeof useDatasets>['all'] }) {
   )
 }
 
-export function DayNote({ day, note, onClose }: { day: DayNum; note: { id: string; text: string } | undefined; onClose: () => void }) {
+export function DayNote({
+  day,
+  note,
+  onClose,
+}: {
+  day: DayNum
+  note: { id: string; text: string } | undefined
+  onClose: () => void
+}) {
   const [text, setText] = useState(note?.text ?? '')
   return (
     <Sheet
@@ -426,7 +516,14 @@ export function DayNote({ day, note, onClose }: { day: DayNum; note: { id: strin
     >
       <div className="field">
         <label htmlFor="day-note">{cap(fmtDate(day, 'full'))}</label>
-        <textarea id="day-note" className="input tall" value={text} maxLength={5000} onChange={(e) => setText(e.target.value)} placeholder={t('¿Qué funcionó? ¿Qué cambiarías?')} />
+        <textarea
+          id="day-note"
+          className="input tall"
+          value={text}
+          maxLength={5000}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t('¿Qué funcionó? ¿Qué cambiarías?')}
+        />
       </div>
     </Sheet>
   )

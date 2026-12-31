@@ -92,8 +92,7 @@ const NO_SETTINGS = defaultSettings(0)
 const NO_PROFILE = defaultProfile(0)
 export const settingsOf = (m: Memory): UserSettings =>
   (m.meta.get('settings') as UserSettings | undefined) ?? NO_SETTINGS
-export const profileOf = (m: Memory): UserProfile =>
-  (m.meta.get('profile') as UserProfile | undefined) ?? NO_PROFILE
+export const profileOf = (m: Memory): UserProfile => (m.meta.get('profile') as UserProfile | undefined) ?? NO_PROFILE
 export const timerOf = (m: Memory) => m.meta.get('timer') as TimerState | undefined
 export const backupMetaOf = (m: Memory) => m.meta.get('backup') as BackupMetadata | undefined
 

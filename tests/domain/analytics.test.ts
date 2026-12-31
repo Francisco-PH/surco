@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { byWeekday, dataset, daysOf, intensity, isPerfect, previousRange, rate, resolveRange, series, summarize, tallyHabit } from '@/domain/analytics'
+import {
+  byWeekday,
+  dataset,
+  daysOf,
+  intensity,
+  isPerfect,
+  previousRange,
+  rate,
+  resolveRange,
+  series,
+  summarize,
+  tallyHabit,
+} from '@/domain/analytics'
 import { toISO } from '@/domain/dates'
 import { insightsOf } from '@/domain/insights'
 import { recapOf } from '@/domain/recap'
@@ -12,7 +24,13 @@ const R = (from: string, to: string) => ({ from: D(from), to: D(to) })
 
 describe('cumplimiento', () => {
   it('excluye lo futuro, lo previo al inicio, pausas, descansos, no programados y lo abierto', () => {
-    const b = bundle({ start: '2026-01-05', schedule: { type: 'weekdays', days: [1, 2, 3, 4, 5], everyWeeks: 1, anchor: '2026-01-05' }, pauses: [['2026-01-12', '2026-01-13']], log: ['2026-01-05', '2026-01-06', '2026-01-07'], rest: ['2026-01-08'] })
+    const b = bundle({
+      start: '2026-01-05',
+      schedule: { type: 'weekdays', days: [1, 2, 3, 4, 5], everyWeeks: 1, anchor: '2026-01-05' },
+      pauses: [['2026-01-12', '2026-01-13']],
+      log: ['2026-01-05', '2026-01-06', '2026-01-07'],
+      rest: ['2026-01-08'],
+    })
     // Vencidas: 5, 6, 7, 9 y 14 de enero. El 15 sigue abierto.
     const t = tallyHabit(timelineOf(b, D('2026-01-15')), R('2025-12-01', '2026-12-31'))
     expect(t).toMatchObject({ eligible: 5, done: 3, missed: 2 })
@@ -24,20 +42,40 @@ describe('cumplimiento', () => {
     expect(Object.values(s).some((v) => typeof v === 'number' && !Number.isFinite(v))).toBe(false)
   })
   it('hoy cuenta en cuanto se cumple', () => {
-    const at = (log: string[]) => rate(tallyHabit(timelineOf(bundle({ start: '2026-01-01', log }), D('2026-01-02')), R('2026-01-01', '2026-01-02')))
+    const at = (log: string[]) =>
+      rate(tallyHabit(timelineOf(bundle({ start: '2026-01-01', log }), D('2026-01-02')), R('2026-01-01', '2026-01-02')))
     expect(at(['2026-01-01'])).toBe(1)
     expect(at(['2026-01-01', '2026-01-02'])).toBe(1)
     expect(at([])).toBe(0)
   })
   it('lo parcial no cuenta como cumplido, pero se conserva como avance', () => {
-    const t = tallyHabit(timelineOf(bundle({ start: '2026-01-01', kind: 'quantity', goal: { target: 10 }, log: [['2026-01-01', 5], ['2026-01-02', 10]] }), D('2026-01-03')), R('2026-01-01', '2026-01-03'))
+    const t = tallyHabit(
+      timelineOf(
+        bundle({
+          start: '2026-01-01',
+          kind: 'quantity',
+          goal: { target: 10 },
+          log: [
+            ['2026-01-01', 5],
+            ['2026-01-02', 10],
+          ],
+        }),
+        D('2026-01-03'),
+      ),
+      R('2026-01-01', '2026-01-03'),
+    )
     expect(t).toMatchObject({ eligible: 2, done: 1, partial: 1, effort: 1.5 })
   })
 })
 
 describe('agregados por día', () => {
   const a = bundle({ id: 'a', start: '2026-01-01', log: ['2026-01-01', '2026-01-02'] })
-  const q = bundle({ id: 'q', start: '2026-01-01', schedule: { type: 'weekly', measure: 'days', times: 3, weekStart: 1 }, log: ['2026-01-02'] })
+  const q = bundle({
+    id: 'q',
+    start: '2026-01-01',
+    schedule: { type: 'weekly', measure: 'days', times: 3, weekStart: 1 },
+    log: ['2026-01-02'],
+  })
   it('una sesión de cuota suma y su ausencia no resta', () => {
     const days = daysOf(dataset([a, q], D('2026-01-03')))
     expect(intensity(days.get(D('2026-01-01')))).toBe(1)
@@ -57,7 +95,10 @@ describe('periodos', () => {
     expect(iso(resolveRange('prevWeek', ds, 7))).toEqual(['2026-03-01', '2026-03-07'])
     expect(iso(resolveRange('prevMonth', ds, 1))).toEqual(['2026-02-01', '2026-02-28'])
     expect(iso(resolveRange('last12m', ds, 1))).toEqual(['2025-03-11', '2026-03-10'])
-    expect(iso(resolveRange('custom', ds, 1, { from: '2026-02-10', to: '2026-02-01' }))).toEqual(['2026-02-01', '2026-02-10'])
+    expect(iso(resolveRange('custom', ds, 1, { from: '2026-02-10', to: '2026-02-01' }))).toEqual([
+      '2026-02-01',
+      '2026-02-10',
+    ])
     expect(iso(previousRange('month', resolveRange('month', ds, 1)))).toEqual(['2026-02-01', '2026-02-10'])
     expect(iso(previousRange('prevMonth', resolveRange('prevMonth', ds, 1)))).toEqual(['2026-01-01', '2026-01-31'])
     expect(iso(previousRange('year', resolveRange('year', ds, 1)))).toEqual(['2025-01-01', '2025-03-10'])
@@ -74,7 +115,8 @@ describe('coherencia entre pantallas con un historial de varios años', () => {
     const total = summarize(ds, all, null).tally
     for (const b of ['day', 'week', 'month'] as const) {
       const pts = series(ds, all, b, 1)
-      for (const k of ['eligible', 'done', 'partial', 'missed', 'norecord'] as const) expect(pts.reduce((a, p) => a + p.tally[k], 0)).toBe(total[k])
+      for (const k of ['eligible', 'done', 'partial', 'missed', 'norecord'] as const)
+        expect(pts.reduce((a, p) => a + p.tally[k], 0)).toBe(total[k])
     }
     expect(total.done + total.partial + total.missed + total.norecord).toBe(total.eligible)
   })
@@ -93,7 +135,9 @@ describe('coherencia entre pantallas con un historial de varios años', () => {
     }
   })
   it('por día de la semana suma las obligaciones diarias', () => {
-    const n = ds.timelines.flatMap((t) => t.obligations).filter((o) => o.unit === 'day' && !['open', 'excused'].includes(o.status)).length
+    const n = ds.timelines
+      .flatMap((t) => t.obligations)
+      .filter((o) => o.unit === 'day' && !['open', 'excused'].includes(o.status)).length
     expect(byWeekday(ds, all).reduce((a, t) => a + t.eligible, 0)).toBe(n)
   })
   it('las observaciones coinciden con los datos que citan', () => {
@@ -113,7 +157,11 @@ describe('sin datos suficientes no hay conclusiones', () => {
   it('no compara ni opina con muestras pequeñas', () => {
     const ds = dataset([bundle({ start: '2026-01-01', log: ['2026-01-01'] })], D('2026-01-02'))
     expect(insightsOf(ds)).toEqual([])
-    expect(summarize(ds, R('2026-01-01', '2026-01-02'), R('2025-12-30', '2025-12-31'))).toMatchObject({ delta: null, best: null, bestWeekday: null })
+    expect(summarize(ds, R('2026-01-01', '2026-01-02'), R('2025-12-30', '2025-12-31'))).toMatchObject({
+      delta: null,
+      best: null,
+      bestWeekday: null,
+    })
   })
 })
 
@@ -131,7 +179,9 @@ describe('rendimiento con 30 hábitos y cinco años', () => {
     const next = dataset([{ ...bundles[0]! }, ...bundles.slice(1)], today)
     daysOf(next)
     const warm = performance.now() - t1
-    console.info(`[medición] ${mem.bundles.size} hábitos, ${bundles.reduce((a, b) => a + b.entries.size, 0)} registros: en frío ${cold.toFixed(0)} ms, tras un registro ${warm.toFixed(0)} ms`)
+    console.info(
+      `[medición] ${mem.bundles.size} hábitos, ${bundles.reduce((a, b) => a + b.entries.size, 0)} registros: en frío ${cold.toFixed(0)} ms, tras un registro ${warm.toFixed(0)} ms`,
+    )
     expect(cold).toBeLessThan(1500)
     expect(warm).toBeLessThan(400)
   })

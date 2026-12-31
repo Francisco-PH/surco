@@ -12,8 +12,7 @@ export type DayNum = number
 
 export type HabitKind = 'check' | 'quantity' | 'duration' | 'limit'
 export type Moment = 'any' | 'morning' | 'afternoon' | 'evening'
-export type ColorKey =
-  'anil' | 'barro' | 'petroleo' | 'maiz' | 'jamaica' | 'nopal' | 'bugambilia' | 'grana'
+export type ColorKey = 'anil' | 'barro' | 'petroleo' | 'maiz' | 'jamaica' | 'nopal' | 'bugambilia' | 'grana'
 
 export interface Doc {
   id: string

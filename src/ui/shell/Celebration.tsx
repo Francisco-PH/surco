@@ -34,13 +34,27 @@ export function describeUnlock(e: Event, ds: Dataset, m: Memory): View | null {
     const a = achievementsOf(ds, [...m.notes.values()], settingsOf(m).weekStart).find((x) => x.key === e.key)
     if (!a) return null
     const x = achievementText(e.key.slice(7) as AchievementId)
-    return { title: x.title, subject: t('Logro general'), body: x.body, next: null, n: achSeed(a), label: a.target > 1 ? fmtNumber(a.target) : '1' }
+    return {
+      title: x.title,
+      subject: t('Logro general'),
+      body: x.body,
+      next: null,
+      n: achSeed(a),
+      label: a.target > 1 ? fmtNumber(a.target) : '1',
+    }
   }
   if (e.key.startsWith('goal:')) {
     const g = m.goals.get(e.key.slice(5))
     const tl = g && ds.timelines.find((x) => x.bundle.habit.id === g.habitId)
     if (!g || !tl || goalProgress(tl, g).reachedOn === null) return null
-    return { title: g.name, subject: tl.bundle.habit.name, body: t('Te lo propusiste y lo cumpliste.'), next: t('¿Cuál será tu siguiente meta?'), n: g.target, label: fmtNumber(g.metric === 'amount' && tl.bundle.habit.kind === 'duration' ? g.target / 60 : g.target, 0) }
+    return {
+      title: g.name,
+      subject: tl.bundle.habit.name,
+      body: t('Te lo propusiste y lo cumpliste.'),
+      next: t('¿Cuál será tu siguiente meta?'),
+      n: g.target,
+      label: fmtNumber(g.metric === 'amount' && tl.bundle.habit.kind === 'duration' ? g.target / 60 : g.target, 0),
+    }
   }
   for (const tl of ds.timelines) {
     if (!e.key.startsWith(`${tl.bundle.habit.id}:`)) continue
@@ -52,7 +66,10 @@ export function describeUnlock(e: Event, ds: Dataset, m: Memory): View | null {
         title: milestoneTitle(tr, ms.threshold, unit),
         subject: tl.bundle.habit.name,
         body: ms.threshold === 1 ? t('El primero es el que abre el camino.') : effortSentence(tl, ms),
-        next: t('Lo que sigue: {m}, a {x} de distancia.', { m: milestoneTitle(tr, tr.next.threshold, unit).toLowerCase(), x: trackAmount(tr, Math.round((tr.next.threshold - tr.value) * 100) / 100, unit) }),
+        next: t('Lo que sigue: {m}, a {x} de distancia.', {
+          m: milestoneTitle(tr, tr.next.threshold, unit).toLowerCase(),
+          x: trackAmount(tr, Math.round((tr.next.threshold - tr.value) * 100) / 100, unit),
+        }),
         n: ms.threshold,
         label: sealLabel(tr, ms.threshold),
       }
@@ -94,7 +111,16 @@ export function Celebration() {
             <button
               type="button"
               className="btn"
-              onClick={() => void shareMilestone({ habit: view.subject, title: view.title, date: fmtDate(event.reachedOn), n: view.n, weight: event.weight, label: view.label })}
+              onClick={() =>
+                void shareMilestone({
+                  habit: view.subject,
+                  title: view.title,
+                  date: fmtDate(event.reachedOn),
+                  n: view.n,
+                  weight: event.weight,
+                  label: view.label,
+                })
+              }
             >
               <Share2 size={18} aria-hidden /> {t('Compartir')}
             </button>
@@ -105,14 +131,29 @@ export function Celebration() {
         }
       >
         <div className={`celebrate w${event.weight}`}>
-          <Seal n={view.n} weight={event.weight} reached animate size={event.weight === 3 ? 220 : 176} label={view.label} />
+          <Seal
+            n={view.n}
+            weight={event.weight}
+            reached
+            animate
+            size={event.weight === 3 ? 220 : 176}
+            label={view.label}
+          />
           <h3>{view.title}</h3>
           <p className="muted">
             {view.subject} · {fmtDate(event.reachedOn)}
           </p>
           <p>{view.body}</p>
           {view.next && <p className="hint">{view.next}</p>}
-          {event.more > 0 && <p className="hint">{tn(event.more, 'También alcanzaste otro logro. Está en Logros.', 'También alcanzaste otros {n} logros. Están en Logros.')}</p>}
+          {event.more > 0 && (
+            <p className="hint">
+              {tn(
+                event.more,
+                'También alcanzaste otro logro. Está en Logros.',
+                'También alcanzaste otros {n} logros. Están en Logros.',
+              )}
+            </p>
+          )}
         </div>
       </Sheet>
     )
@@ -149,9 +190,16 @@ function FullDay({ day, ds }: { day: number; ds: Dataset }) {
       }
     >
       <div className="full-day on-field">
-        <FieldArt items={items.map((tl) => ({ id: tl.bundle.habit.id, progress: 1, streak: streaksOf(tl).current }))} label={t('Todos los surcos de hoy están llenos')} />
+        <FieldArt
+          items={items.map((tl) => ({ id: tl.bundle.habit.id, progress: 1, streak: streaksOf(tl).current }))}
+          label={t('Todos los surcos de hoy están llenos')}
+        />
         <h3>{t('Campo lleno')}</h3>
-        <p>{tn(items.length, 'Cumpliste {n} hábito este {d}.', 'Cumpliste {n} hábitos este {d}.', { d: fmtDate(day, 'full') })}</p>
+        <p>
+          {tn(items.length, 'Cumpliste {n} hábito este {d}.', 'Cumpliste {n} hábitos este {d}.', {
+            d: fmtDate(day, 'full'),
+          })}
+        </p>
         {longest >= 3 && <p>{t('Tu racha más larga de hoy va en {n} días.', { n: longest })}</p>}
       </div>
     </Sheet>

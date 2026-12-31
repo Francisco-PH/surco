@@ -21,27 +21,49 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
 
   if (running)
     return (
-      <button type="button" className="log running" aria-label={t('Pausar temporizador de {name}', { name: habit.name })} onClick={pauseTimer}>
+      <button
+        type="button"
+        className="log running"
+        aria-label={t('Pausar temporizador de {name}', { name: habit.name })}
+        onClick={pauseTimer}
+      >
         <Ring value={info.progress} />
         <Pause size={18} aria-hidden />
       </button>
     )
   if (done)
     return (
-      <button type="button" className="log done" aria-pressed="true" aria-label={t('{name}: cumplido. Quitar registro', { name: habit.name })} onClick={() => toggleDone(habit.id, day)}>
+      <button
+        type="button"
+        className="log done"
+        aria-pressed="true"
+        aria-label={t('{name}: cumplido. Quitar registro', { name: habit.name })}
+        onClick={() => toggleDone(habit.id, day)}
+      >
         <Check size={22} strokeWidth={3} aria-hidden />
       </button>
     )
   if (habit.kind === 'duration' && day === today)
     return (
-      <button type="button" className="log" disabled={locked} aria-label={t('Iniciar temporizador de {name}', { name: habit.name })} onClick={() => startTimer(habit.id)}>
+      <button
+        type="button"
+        className="log"
+        disabled={locked}
+        aria-label={t('Iniciar temporizador de {name}', { name: habit.name })}
+        onClick={() => startTimer(habit.id)}
+      >
         <Ring value={info.progress} />
         <Play size={17} fill="currentColor" aria-hidden />
       </button>
     )
   // Cantidades: suma un paso. Límites con máximo: suma un consumo; cerrar el día está en la hoja.
   const step = quickStep(g.target)
-  if (habit.kind === 'quantity' || habit.kind === 'duration' || (habit.kind === 'check' && g.target > 1) || (habit.kind === 'limit' && g.target > 0))
+  if (
+    habit.kind === 'quantity' ||
+    habit.kind === 'duration' ||
+    (habit.kind === 'check' && g.target > 1) ||
+    (habit.kind === 'limit' && g.target > 0)
+  )
     return (
       <button
         type="button"
@@ -55,7 +77,14 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
       </button>
     )
   return (
-    <button type="button" className="log" disabled={locked} aria-pressed="false" aria-label={t('Marcar {name} como cumplido', { name: habit.name })} onClick={() => toggleDone(habit.id, day)}>
+    <button
+      type="button"
+      className="log"
+      disabled={locked}
+      aria-pressed="false"
+      aria-label={t('Marcar {name} como cumplido', { name: habit.name })}
+      onClick={() => toggleDone(habit.id, day)}
+    >
       <Ring value={0} />
     </button>
   )

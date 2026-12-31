@@ -38,7 +38,9 @@ export function watchInstall() {
 export async function registerServiceWorker(): Promise<void> {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
   try {
-    const reg = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+    const reg = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
+      scope: import.meta.env.BASE_URL,
+    })
     const offer = (sw: ServiceWorker) =>
       useApp.setState({
         update: () => {
@@ -53,7 +55,8 @@ export async function registerServiceWorker(): Promise<void> {
         if (sw.state === 'installed' && navigator.serviceWorker.controller) offer(sw)
       })
     })
-    const check = () => document.visibilityState === 'visible' && navigator.onLine && void reg.update().catch(() => undefined)
+    const check = () =>
+      document.visibilityState === 'visible' && navigator.onLine && void reg.update().catch(() => undefined)
     document.addEventListener('visibilitychange', check)
     navigator.serviceWorker.addEventListener('message', (e: MessageEvent) => {
       const d = e.data as { tipo?: string; ruta?: string } | null
@@ -76,4 +79,5 @@ export async function storageInfo(): Promise<StorageInfo> {
   return { usage: est?.usage ?? null, quota: est?.quota ?? null, persisted }
 }
 /** Pide que el navegador no borre los datos por falta de espacio. */
-export const requestPersistence = async (): Promise<boolean> => (await navigator.storage?.persist?.().catch(() => false)) ?? false
+export const requestPersistence = async (): Promise<boolean> =>
+  (await navigator.storage?.persist?.().catch(() => false)) ?? false

@@ -15,7 +15,9 @@ export function Library() {
   const { weekStart } = useSettings()
   const [aim, setAim] = useState<Aim | null>(null)
   const [q, setQ] = useState('')
-  const hits = LIBRARY.filter((x) => (!aim || x.aim === aim) && fold(`${x.name} ${x.category} ${x.tip}`).includes(fold(q.trim())))
+  const hits = LIBRARY.filter(
+    (x) => (!aim || x.aim === aim) && fold(`${x.name} ${x.category} ${x.tip}`).includes(fold(q.trim())),
+  )
   return (
     <div className="screen">
       <header className="topbar">
@@ -30,7 +32,12 @@ export function Library() {
       <label className="search">
         <Search size={18} aria-hidden />
         <span className="sr">{t('Buscar en la biblioteca')}</span>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Buscar: leer, agua, ahorro…')} />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t('Buscar: leer, agua, ahorro…')}
+        />
       </label>
       <div className="chips" role="group" aria-label={t('Objetivo personal')}>
         <Chip on={!aim} onClick={() => setAim(null)}>

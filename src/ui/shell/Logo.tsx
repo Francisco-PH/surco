@@ -1,3 +1,6 @@
+/** Nombre propio: no se traduce. */
+export const BRAND = 'Surco'
+
 /** Marca: tres surcos que se abren. El mismo trazo que el icono de la app. */
 export function Logo({ size = 28 }: { size?: number }) {
   return (

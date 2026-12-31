@@ -30,7 +30,16 @@ const css = readdirSync('dist/assets')
   .filter((f) => f.endsWith('.css'))
   .map((f) => readFileSync(`dist/assets/${f}`, 'utf8'))
   .join('\n')
-const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-weight', 'stroke-linecap']
+const PROPS = [
+  'fill',
+  'stroke',
+  'stroke-width',
+  'stroke-dasharray',
+  'opacity',
+  'font-size',
+  'font-weight',
+  'stroke-linecap',
+]
 
 /** Evalúa las media queries de ancho y sustituye lo que WeasyPrint no entiende. */
 function flatten(src: string, w: number, h: number): string {
@@ -91,11 +100,14 @@ for (const [w, h] of SIZES)
       render(<App />, { container: host })
       await act(async () => {
         await start(new MemoryRepository(buildScenario(s.scenario ?? 'varios-anos', TODAY)))
-        if (s.scenario !== 'nuevo' || s.route !== '') await saveSettings({ theme: s.theme ?? 'light', timeZone: 'America/Mexico_City' })
+        if (s.scenario !== 'nuevo' || s.route !== '')
+          await saveSettings({ theme: s.theme ?? 'light', timeZone: 'America/Mexico_City' })
       })
       for (let k = 0; k < 8; k++) await act(() => new Promise((r) => setTimeout(r, 25)))
       for (const sel of s.click ?? []) {
-        const el = sel.startsWith('text:') ? [...document.querySelectorAll('button,summary')].find((b) => b.textContent!.trim().startsWith(sel.slice(5))) : document.querySelector(sel)
+        const el = sel.startsWith('text:')
+          ? [...document.querySelectorAll('button,summary')].find((b) => b.textContent!.trim().startsWith(sel.slice(5)))
+          : document.querySelector(sel)
         if (!el) throw new Error(`No existe ${sel}`)
         await act(async () => {
           fireEvent.click(el)
@@ -107,14 +119,21 @@ for (const [w, h] of SIZES)
           const c = getComputedStyle(el as Element)
           for (const p of PROPS) {
             const v = c.getPropertyValue(p)
-            if (v && v !== 'auto' && !(p === 'opacity' && v === '1')) (el as Element).setAttribute(p, v === 'currentColor' || v === 'currentcolor' ? c.color : v)
+            if (v && v !== 'auto' && !(p === 'opacity' && v === '1'))
+              (el as Element).setAttribute(p, v === 'currentColor' || v === 'currentcolor' ? c.color : v)
           }
-          for (const p of ['fill', 'stroke']) if (/currentcolor/i.test((el as Element).getAttribute(p) ?? '')) (el as Element).setAttribute(p, c.color)
+          for (const p of ['fill', 'stroke'])
+            if (/currentcolor/i.test((el as Element).getAttribute(p) ?? '')) (el as Element).setAttribute(p, c.color)
         }
       }
-      for (const d of document.querySelectorAll('details:not([open])')) for (const c of [...d.children]) if (c.tagName !== 'SUMMARY') c.remove()
-      for (const el of document.querySelectorAll('input,textarea')) el.setAttribute('value', (el as HTMLInputElement).value)
+      for (const d of document.querySelectorAll('details:not([open])'))
+        for (const c of [...d.children]) if (c.tagName !== 'SUMMARY') c.remove()
+      for (const el of document.querySelectorAll('input,textarea'))
+        el.setAttribute('value', (el as HTMLInputElement).value)
       const attrs = [...document.documentElement.attributes].map((a) => `${a.name}="${a.value}"`).join(' ')
-      writeFileSync(`${OUT}/${s.name}-${w}.html`, `<!doctype html><html ${attrs}><head><meta charset="utf-8"><style>${flatten(css, w, h)}</style></head><body>${document.body.innerHTML}</body></html>`)
+      writeFileSync(
+        `${OUT}/${s.name}-${w}.html`,
+        `<!doctype html><html ${attrs}><head><meta charset="utf-8"><style>${flatten(css, w, h)}</style></head><body>${document.body.innerHTML}</body></html>`,
+      )
       style.remove()
     })

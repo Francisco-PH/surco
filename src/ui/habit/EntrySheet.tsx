@@ -14,12 +14,24 @@ import { go } from '../router'
 import { isPeriod } from '@/domain/scheduling'
 
 /** Registro completo de un hábito en un día: cantidad exacta, notas, descanso e historial. */
-export function EntrySheet({ habitId, day, onClose, link = true }: { habitId: string; day: DayNum; onClose: () => void; link?: boolean }) {
+export function EntrySheet({
+  habitId,
+  day,
+  onClose,
+  link = true,
+}: {
+  habitId: string
+  day: DayNum
+  onClose: () => void
+  link?: boolean
+}) {
   const today = useApp((s) => s.today)
   const b = useApp((s) => s.memory.bundles.get(habitId))
   const notes = useApp((s) => s.memory.notes)
   const iso = toISO(day)
-  const note = [...notes.values()].find((n) => n.habitId === habitId && n.date === iso && (n.kind === 'entry' || n.kind === 'break'))
+  const note = [...notes.values()].find(
+    (n) => n.habitId === habitId && n.date === iso && (n.kind === 'entry' || n.kind === 'break'),
+  )
   const [text, setText] = useState(note?.text ?? '')
   const [exact, setExact] = useState('')
   if (!b) return null
@@ -57,7 +69,13 @@ export function EntrySheet({ habitId, day, onClose, link = true }: { habitId: st
         </p>
         {counted && (
           <div className="entry-amount">
-            <button type="button" className="icon-btn outlined" disabled={future || info.value <= 0} onClick={() => logAdd(habitId, day, -Math.min(step, info.value), 'manual')} aria-label={t('Restar {x}', { x: fmtNumber(step) })}>
+            <button
+              type="button"
+              className="icon-btn outlined"
+              disabled={future || info.value <= 0}
+              onClick={() => logAdd(habitId, day, -Math.min(step, info.value), 'manual')}
+              aria-label={t('Restar {x}', { x: fmtNumber(step) })}
+            >
               <Minus size={20} aria-hidden />
             </button>
             <p aria-live="polite">
@@ -70,7 +88,13 @@ export function EntrySheet({ habitId, day, onClose, link = true }: { habitId: st
                   : t('de {b}', { b: fmtAmount(habit.kind, g.target, g.unit) })}
               </span>
             </p>
-            <button type="button" className="icon-btn outlined" disabled={future} onClick={() => logAdd(habitId, day, step, 'manual')} aria-label={t('Sumar {x}', { x: fmtNumber(step) })}>
+            <button
+              type="button"
+              className="icon-btn outlined"
+              disabled={future}
+              onClick={() => logAdd(habitId, day, step, 'manual')}
+              aria-label={t('Sumar {x}', { x: fmtNumber(step) })}
+            >
               <Plus size={20} aria-hidden />
             </button>
           </div>
@@ -107,7 +131,13 @@ export function EntrySheet({ habitId, day, onClose, link = true }: { habitId: st
               onClick={() => (limit ? logValue(habitId, day, info.value, true) : logValue(habitId, day, g.target))}
             >
               <Check size={18} aria-hidden />
-              {limit ? (g.target === 0 ? (day === today ? t('Hoy lo logré') : t('Ese día lo logré')) : t('Cerrar el día')) : t('Marcar cumplido')}
+              {limit
+                ? g.target === 0
+                  ? day === today
+                    ? t('Hoy lo logré')
+                    : t('Ese día lo logré')
+                  : t('Cerrar el día')
+                : t('Marcar cumplido')}
             </button>
           )}
           {habit.kind === 'duration' && day === today && !done && (
@@ -157,7 +187,12 @@ export function EntrySheet({ habitId, day, onClose, link = true }: { habitId: st
                 <li key={i}>
                   <span className="num">{fmtAmount(habit.kind, l.value, g.unit)}</span>
                   <span className="muted">
-                    {{ tap: t('un toque'), manual: t('manual'), timer: t('temporizador'), retro: t('corrección') }[l.source]} · {fmtRelative(localTime(l.at, resolveZone(entry.tz)).day, today)}, {fmtInstant(l.at)}
+                    {
+                      { tap: t('un toque'), manual: t('manual'), timer: t('temporizador'), retro: t('corrección') }[
+                        l.source
+                      ]
+                    }{' '}
+                    · {fmtRelative(localTime(l.at, resolveZone(entry.tz)).day, today)}, {fmtInstant(l.at)}
                   </span>
                 </li>
               ))}

@@ -1,15 +1,41 @@
 import { CalendarRange, Lightbulb } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
-  bucketFor, buckets, byWeekday, emptyTally, habitStats, MIN_SAMPLE, previousRange, rate, resolveRange, series, summarize, tallyHabit,
-  RANGE_PRESETS, type Dataset, type Range, type RangePreset,
+  bucketFor,
+  buckets,
+  byWeekday,
+  emptyTally,
+  habitStats,
+  MIN_SAMPLE,
+  previousRange,
+  rate,
+  resolveRange,
+  series,
+  summarize,
+  tallyHabit,
+  RANGE_PRESETS,
+  type Dataset,
+  type Range,
+  type RangePreset,
 } from '@/domain/analytics'
 import { toISO, isISODate } from '@/domain/dates'
 import { insightsOf } from '@/domain/insights'
 import { tracksOf } from '@/domain/milestones'
 import { streaksOf } from '@/domain/streaks'
 import { t, tn } from '@/i18n'
-import { cap, fmtDate, fmtMinutes, fmtNumber, fmtPct, fmtPoints, fmtRange, monthShort, unitCount, WEEKDAY_SHORT, WEEKDAYS } from '@/i18n/format'
+import {
+  cap,
+  fmtDate,
+  fmtMinutes,
+  fmtNumber,
+  fmtPct,
+  fmtPoints,
+  fmtRange,
+  monthShort,
+  unitCount,
+  WEEKDAY_SHORT,
+  WEEKDAYS,
+} from '@/i18n/format'
 import { insightText } from '@/i18n/progress'
 import { useApp } from '@/state/store'
 import { Columns, LineChart, Rows, Stacked } from '../charts'
@@ -22,9 +48,20 @@ import { applyFilter, DaySheet, Delta, FilterButton, FilterSheet, type Filter } 
 
 export const presetName = (p: RangePreset) =>
   ({
-    today: t('Hoy'), last7: t('Últimos 7 días'), last14: t('Últimos 14 días'), last30: t('Últimos 30 días'), last90: t('Últimos 90 días'),
-    week: t('Semana actual'), prevWeek: t('Semana anterior'), month: t('Mes actual'), prevMonth: t('Mes anterior'), last6m: t('Últimos 6 meses'),
-    year: t('Año actual'), last12m: t('Últimos 12 meses'), all: t('Todo el historial'), custom: t('Rango personalizado'),
+    today: t('Hoy'),
+    last7: t('Últimos 7 días'),
+    last14: t('Últimos 14 días'),
+    last30: t('Últimos 30 días'),
+    last90: t('Últimos 90 días'),
+    week: t('Semana actual'),
+    prevWeek: t('Semana anterior'),
+    month: t('Mes actual'),
+    prevMonth: t('Mes anterior'),
+    last6m: t('Últimos 6 meses'),
+    year: t('Año actual'),
+    last12m: t('Últimos 12 meses'),
+    all: t('Todo el historial'),
+    custom: t('Rango personalizado'),
   })[p]
 
 const STORE = 'surco:estadisticas'
@@ -69,7 +106,10 @@ export function Stats() {
         <header className="topbar">
           <h1>{t('Estadísticas')}</h1>
         </header>
-        <Empty title={t('Todavía no hay qué medir')} body={t('Con unos días de registro aquí verás tendencias, tus mejores días y qué hábito pide atención.')}>
+        <Empty
+          title={t('Todavía no hay qué medir')}
+          body={t('Con unos días de registro aquí verás tendencias, tus mejores días y qué hábito pide atención.')}
+        >
           <button type="button" className="btn primary" onClick={() => go('hoy')}>
             {t('Ir a Hoy')}
           </button>
@@ -110,8 +150,16 @@ export function Stats() {
         <Stat label={t('Hábitos activos')} value={ds.timelines.filter((tl) => !tl.bundle.habit.archivedOn).length} />
         <Stat label={t('Registros')} value={fmtNumber(s.entries)} />
         <Stat label={t('Días completos')} value={s.perfectDays} />
-        <Stat label={t('Racha vigente más larga')} value={s.currentStreak ? unitCount(streaksOf(s.currentStreak.timeline).unit, s.currentStreak.length) : '—'} note={!single && s.currentStreak?.timeline.bundle.habit.name} />
-        <Stat label={t('Mejor racha histórica')} value={s.bestStreak ? unitCount(streaksOf(s.bestStreak.timeline).unit, s.bestStreak.length) : '—'} note={!single && s.bestStreak?.timeline.bundle.habit.name} />
+        <Stat
+          label={t('Racha vigente más larga')}
+          value={s.currentStreak ? unitCount(streaksOf(s.currentStreak.timeline).unit, s.currentStreak.length) : '—'}
+          note={!single && s.currentStreak?.timeline.bundle.habit.name}
+        />
+        <Stat
+          label={t('Mejor racha histórica')}
+          value={s.bestStreak ? unitCount(streaksOf(s.bestStreak.timeline).unit, s.bestStreak.length) : '—'}
+          note={!single && s.bestStreak?.timeline.bundle.habit.name}
+        />
         {s.minutes > 0 && <Stat label={t('Tiempo invertido')} value={fmtMinutes(s.minutes)} />}
         <Stat label={t('Cumplimientos por día')} value={fmtNumber(s.perDay, 1)} />
         <Stat label={t('Por semana')} value={fmtNumber(s.perWeek, 1)} />
@@ -150,7 +198,16 @@ export function Stats() {
 }
 
 const milestonesIn = (ds: Dataset, r: Range) =>
-  ds.timelines.reduce((n, tl) => n + tracksOf(tl).reduce((k, tr) => k + tr.milestones.filter((m) => m.reachedOn !== null && m.reachedOn >= r.from && m.reachedOn <= r.to).length, 0), 0)
+  ds.timelines.reduce(
+    (n, tl) =>
+      n +
+      tracksOf(tl).reduce(
+        (k, tr) =>
+          k + tr.milestones.filter((m) => m.reachedOn !== null && m.reachedOn >= r.from && m.reachedOn <= r.to).length,
+        0,
+      ),
+    0,
+  )
 
 function SplitBar({ ds, range }: { ds: Dataset; range: Range }) {
   const sum = emptyTally()
@@ -160,7 +217,12 @@ function SplitBar({ ds, range }: { ds: Dataset; range: Range }) {
   }
   if (!sum.eligible) return null
   const parts = (['done', 'partial', 'missed', 'norecord'] as const).filter((p) => sum[p])
-  const names = { done: t('cumplidos'), partial: t('parciales'), missed: t('no cumplidos'), norecord: t('sin registro') }
+  const names = {
+    done: t('cumplidos'),
+    partial: t('parciales'),
+    missed: t('no cumplidos'),
+    norecord: t('sin registro'),
+  }
   return (
     <div className="split-bar">
       <div className="strip" aria-hidden>
@@ -181,7 +243,8 @@ function SplitBar({ ds, range }: { ds: Dataset; range: Range }) {
   )
 }
 
-const pointLabel = (b: 'day' | 'week' | 'month', d: number) => (b === 'month' ? `${monthShort(d)} ${toISO(d).slice(2, 4)}` : fmtDate(d, 'short'))
+const pointLabel = (b: 'day' | 'week' | 'month', d: number) =>
+  b === 'month' ? `${monthShort(d)} ${toISO(d).slice(2, 4)}` : fmtDate(d, 'short')
 
 function Evolution({ ds, range }: { ds: Dataset; range: Range }) {
   const { weekStart } = useSettings()
@@ -191,7 +254,11 @@ function Evolution({ ds, range }: { ds: Dataset; range: Range }) {
   return (
     <Section title={t('¿Cómo evoluciona tu constancia?')}>
       <div className="panel" data-color={ds.timelines.length === 1 ? ds.timelines[0]!.bundle.habit.color : undefined}>
-        <LineChart label={t('Cumplimiento a lo largo del periodo')} averageName={name} points={pts.map((p) => ({ label: pointLabel(b, p.from), value: p.rate, average: p.average }))} />
+        <LineChart
+          label={t('Cumplimiento a lo largo del periodo')}
+          averageName={name}
+          points={pts.map((p) => ({ label: pointLabel(b, p.from), value: p.rate, average: p.average }))}
+        />
       </div>
     </Section>
   )
@@ -203,7 +270,16 @@ function Weekdays({ ds, range }: { ds: Dataset; range: Range }) {
   return (
     <Section title={t('¿Qué días cumples más?')}>
       <div className="panel">
-        <Columns label={t('Cumplimiento por día de la semana')} items={wd.map((x, i) => ({ key: String(i), label: cap(WEEKDAY_SHORT[i]!), value: rate(x), highlight: rate(x) === best, note: t('{a} de {b}', { a: x.done, b: x.eligible }) }))} />
+        <Columns
+          label={t('Cumplimiento por día de la semana')}
+          items={wd.map((x, i) => ({
+            key: String(i),
+            label: cap(WEEKDAY_SHORT[i]!),
+            value: rate(x),
+            highlight: rate(x) === best,
+            note: t('{a} de {b}', { a: x.done, b: x.eligible }),
+          }))}
+        />
       </div>
     </Section>
   )
@@ -215,7 +291,14 @@ function Distribution({ ds, range }: { ds: Dataset; range: Range }) {
   return (
     <Section title={t('¿Cómo terminan tus objetivos?')}>
       <div className="panel">
-        <Stacked label={t('Resultados por periodo')} items={pts.map((p) => ({ key: String(p.from), label: b === 'month' ? monthShort(p.from) : fmtDate(p.from, 'short'), tally: p.tally }))} />
+        <Stacked
+          label={t('Resultados por periodo')}
+          items={pts.map((p) => ({
+            key: String(p.from),
+            label: b === 'month' ? monthShort(p.from) : fmtDate(p.from, 'short'),
+            tally: p.tally,
+          }))}
+        />
       </div>
     </Section>
   )
@@ -282,7 +365,19 @@ function Categories({ ds, range }: { ds: Dataset; range: Range }) {
           items={rows.map(([id, x]) => {
             const c = cats.get(id)
             const name = c?.name ?? t('Sin categoría')
-            return { key: id || 'none', name, label: name, value: total ? x.done / total : 0, end: <><span className="muted xs">{t('{p} de cumplimiento', { p: fmtPct(rate(x)) })}</span><b>{fmtPct(total ? x.done / total : null)}</b></>, ...(c && { color: c.color }) }
+            return {
+              key: id || 'none',
+              name,
+              label: name,
+              value: total ? x.done / total : 0,
+              end: (
+                <>
+                  <span className="muted xs">{t('{p} de cumplimiento', { p: fmtPct(rate(x)) })}</span>
+                  <b>{fmtPct(total ? x.done / total : null)}</b>
+                </>
+              ),
+              ...(c && { color: c.color }),
+            }
           })}
         />
         <p className="hint">{t('Barra: parte de todos tus cumplimientos que corresponde a cada categoría.')}</p>
@@ -292,7 +387,8 @@ function Categories({ ds, range }: { ds: Dataset; range: Range }) {
 }
 function Highlights({ s }: { s: ReturnType<typeof summarize> }) {
   const rows: [string, string, string, string?][] = []
-  const push = (l: string, h: typeof s.best, v: string) => h && rows.push([l, h.timeline.bundle.habit.name, v, h.timeline.bundle.habit.id])
+  const push = (l: string, h: typeof s.best, v: string) =>
+    h && rows.push([l, h.timeline.bundle.habit.name, v, h.timeline.bundle.habit.id])
   push(t('Más constante'), s.best, fmtPct(s.best?.rate ?? null))
   push(t('Mayor mejora'), s.improved, s.improved ? fmtPoints(s.improved.delta!) : '')
   push(t('Pide atención'), s.lowest, fmtPct(s.lowest?.rate ?? null))
@@ -329,7 +425,13 @@ function Streaks({ ds, range }: { ds: Dataset; range: Range }) {
     const runs = ds.timelines.flatMap((tl) => streaksOf(tl).runs.filter((r) => r.unit === 'day'))
     return buckets(range, b, weekStart).map((p) => ({
       from: p.from,
-      value: runs.reduce((m, r) => (r.start <= p.to && (r.brokenOn === null || r.brokenOn > p.to) ? Math.max(m, Math.min(r.length, p.to - r.start + 1)) : m), 0),
+      value: runs.reduce(
+        (m, r) =>
+          r.start <= p.to && (r.brokenOn === null || r.brokenOn > p.to)
+            ? Math.max(m, Math.min(r.length, p.to - r.start + 1))
+            : m,
+        0,
+      ),
     }))
   }, [ds, range, b, weekStart])
   const max = Math.max(...pts.map((p) => p.value))
@@ -337,7 +439,14 @@ function Streaks({ ds, range }: { ds: Dataset; range: Range }) {
   return (
     <Section title={t('¿Cómo crecieron tus rachas?')}>
       <div className="panel">
-        <LineChart area label={t('Racha diaria más larga vigente en cada momento')} valueName={t('Racha más larga')} max={max} format={(x) => (x === null ? '—' : fmtNumber(x, 0))} points={pts.map((p) => ({ label: pointLabel(b, p.from), value: p.value }))} />
+        <LineChart
+          area
+          label={t('Racha diaria más larga vigente en cada momento')}
+          valueName={t('Racha más larga')}
+          max={max}
+          format={(x) => (x === null ? '—' : fmtNumber(x, 0))}
+          points={pts.map((p) => ({ label: pointLabel(b, p.from), value: p.value }))}
+        />
         <p className="hint">{t('Días de la racha diaria más larga que seguía viva en cada momento.')}</p>
       </div>
     </Section>
@@ -351,7 +460,13 @@ function Activity({ ds, range, onPick }: { ds: Dataset; range: Range; onPick: (d
   return (
     <Section title={t('Actividad día a día')}>
       <div className="panel" data-color={ds.timelines.length === 1 ? ds.timelines[0]!.bundle.habit.color : undefined}>
-        <HeatStrip range={{ from, to: range.to }} cells={cells} weekStart={weekStart} onPick={onPick} label={t('Mapa de actividad: {n}', { n: tn(range.to - from + 1, '{n} día', '{n} días') })} />
+        <HeatStrip
+          range={{ from, to: range.to }}
+          cells={cells}
+          weekStart={weekStart}
+          onPick={onPick}
+          label={t('Mapa de actividad: {n}', { n: tn(range.to - from + 1, '{n} día', '{n} días') })}
+        />
       </div>
     </Section>
   )
@@ -379,9 +494,29 @@ function RangeSheet({ value, onChange, onClose }: { value: Saved; onChange: (x: 
       </div>
       <Section title={presetName('custom')}>
         <div className="pair">
-          <Field label={t('Desde')}>{(p) => <input {...p} type="date" className="input" max={toISO(today)} value={custom.from} onChange={(e) => setCustom({ ...custom, from: e.target.value })} />}</Field>
+          <Field label={t('Desde')}>
+            {(p) => (
+              <input
+                {...p}
+                type="date"
+                className="input"
+                max={toISO(today)}
+                value={custom.from}
+                onChange={(e) => setCustom({ ...custom, from: e.target.value })}
+              />
+            )}
+          </Field>
           <Field label={t('Hasta')} error={bad ? t('Revisa las fechas.') : null}>
-            {(p) => <input {...p} type="date" className="input" max={toISO(today)} value={custom.to} onChange={(e) => setCustom({ ...custom, to: e.target.value })} />}
+            {(p) => (
+              <input
+                {...p}
+                type="date"
+                className="input"
+                max={toISO(today)}
+                value={custom.to}
+                onChange={(e) => setCustom({ ...custom, to: e.target.value })}
+              />
+            )}
           </Field>
         </div>
         <button

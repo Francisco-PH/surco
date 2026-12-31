@@ -10,7 +10,7 @@ import { go, useRoute } from './router'
 import { Habits } from './screens/Habits'
 import { Today } from './screens/Today'
 import { ErrorBoundary } from './shell/ErrorBoundary'
-import { Logo } from './shell/Logo'
+import { BRAND, Logo } from './shell/Logo'
 
 const Celebration = lazy(() => import('./shell/Celebration').then((m) => ({ default: m.Celebration })))
 const Onboarding = lazy(() => import('./shell/Onboarding').then((m) => ({ default: m.Onboarding })))
@@ -27,7 +27,12 @@ const RecapScreen = lazy(() => import('./screens/Recap').then((m) => ({ default:
 
 const NAV = [
   { to: 'hoy', icon: Sprout, label: 'Hoy', match: ['', 'hoy'] },
-  { to: 'habitos', icon: Layers, label: 'Hábitos', match: ['habitos', 'habito', 'nuevo', 'editar', 'duplicar', 'plantilla', 'biblioteca'] },
+  {
+    to: 'habitos',
+    icon: Layers,
+    label: 'Hábitos',
+    match: ['habitos', 'habito', 'nuevo', 'editar', 'duplicar', 'plantilla', 'biblioteca'],
+  },
   { to: 'calendario', icon: CalendarDays, label: 'Calendario', match: ['calendario', 'resumen'] },
   { to: 'estadisticas', icon: ChartNoAxesColumn, label: 'Estadísticas', match: ['estadisticas'] },
   { to: 'logros', icon: Trophy, label: 'Logros', match: ['logros'] },
@@ -48,7 +53,9 @@ export function App() {
     const root = document.documentElement
     root.dataset.theme = theme
     root.dataset.motion = settings.motion === 'reduced' || (settings.motion === 'system' && calm) ? 'reduced' : 'full'
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', theme === 'dark' ? '#0a2b2d' : '#0b4144'))
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((m) => m.setAttribute('content', theme === 'dark' ? '#0a2b2d' : '#0b4144'))
     try {
       localStorage.setItem('surco:tema', settings.theme)
     } catch {
@@ -78,7 +85,7 @@ export function App() {
   }, [status, memory])
   useEffect(() => {
     window.scrollTo?.(0, 0)
-  }, [route.path[0], b])
+  }, [a, b])
 
   if (status === 'loading') return <Splash />
   if (status === 'failed') return <Failed />
@@ -129,14 +136,23 @@ export function App() {
   const format = `${settings.dateFormat}${settings.hour12}${settings.timeZone}${settings.locale}`
   return (
     <>
-      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+      >
         {t('Saltar al contenido')}
       </a>
       <div className={`shell${immersive ? ' immersive' : ''}`} key={format}>
         {!immersive && <Nav current={a} />}
         <main id="main" tabIndex={-1}>
           <ErrorBoundary resetKey={route.key}>
-            <Suspense fallback={<div className="screen skeleton" role="status" aria-label={t('Cargando')} />}>{screen}</Suspense>
+            <Suspense fallback={<div className="screen skeleton" role="status" aria-label={t('Cargando')} />}>
+              {screen}
+            </Suspense>
           </ErrorBoundary>
         </main>
         {!immersive && (a === 'hoy' || a === 'habitos') && (
@@ -157,7 +173,7 @@ function Nav({ current }: { current: string }) {
   return (
     <nav className="nav" aria-label={t('Principal')}>
       <p className="nav-brand">
-        <Logo size={30} /> <span>Surco</span>
+        <Logo size={30} /> <span>{BRAND}</span>
       </p>
       <ul>
         {NAV.map(({ to, icon: Icon, label, match }) => (
@@ -255,7 +271,11 @@ function Failed() {
     <div className="screen narrow">
       <div className="empty" role="alert">
         <h1>{t('No se pudo abrir tu información')}</h1>
-        <p>{t('El almacenamiento del navegador no respondió. Suele resolverse al cerrar otras pestañas de Surco o salir del modo privado.')}</p>
+        <p>
+          {t(
+            'El almacenamiento del navegador no respondió. Suele resolverse al cerrar otras pestañas de Surco o salir del modo privado.',
+          )}
+        </p>
         <button type="button" className="btn primary" onClick={() => void start(getRepository())}>
           {t('Reintentar')}
         </button>

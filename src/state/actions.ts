@@ -68,11 +68,21 @@ function saveEntry(prev: HabitEntry | undefined, next: HabitEntry | null, undo: 
 }
 
 /** Fija el valor del día. En límites, `confirmed` cierra el día. */
-export function logValue(habitId: string, day: DayNum, value: number, confirmed = false, source: EntryLog['source'] = 'manual') {
+export function logValue(
+  habitId: string,
+  day: DayNum,
+  value: number,
+  confirmed = false,
+  source: EntryLog['source'] = 'manual',
+) {
   const b = bundle(habitId)
   if (!b || day > S().today) return
   const prev = entryOf(habitId, day)
-  saveEntry(prev, setValue(prev, value, context(habitId, day, source), confirmed), t('{name}: registrado', { name: b.habit.name }))
+  saveEntry(
+    prev,
+    setValue(prev, value, context(habitId, day, source), confirmed),
+    t('{name}: registrado', { name: b.habit.name }),
+  )
 }
 export function logAdd(habitId: string, day: DayNum, delta: number, source: EntryLog['source'] = 'tap') {
   const b = bundle(habitId)
@@ -100,7 +110,11 @@ export function toggleRest(habitId: string, day: DayNum) {
   if (!b) return
   const prev = entryOf(habitId, day)
   if (prev?.rest) return clearEntry(habitId, day)
-  saveEntry(prev, setRest(prev, context(habitId, day, 'manual')), t('{name}: descanso planificado', { name: b.habit.name }))
+  saveEntry(
+    prev,
+    setRest(prev, context(habitId, day, 'manual')),
+    t('{name}: descanso planificado', { name: b.habit.name }),
+  )
 }
 
 // ---------- Hábitos ----------
@@ -254,7 +268,13 @@ export function saveReminders(habitId: string, list: Omit<Reminder, 'updatedAt' 
   const keep = new Set(list.map((r) => r.id))
   const old = [...S().memory.reminders.values()].filter((r) => r.habitId === habitId)
   void commit(
-    [{ table: 'reminders', put: list.map((r) => ({ ...r, habitId, updatedAt: now() })), del: old.filter((r) => !keep.has(r.id)).map((r) => r.id) }],
+    [
+      {
+        table: 'reminders',
+        put: list.map((r) => ({ ...r, habitId, updatedAt: now() })),
+        del: old.filter((r) => !keep.has(r.id)).map((r) => r.id),
+      },
+    ],
     { milestones: 'skip' },
   )
 }
@@ -305,7 +325,9 @@ export function makeBackup(): BackupFile {
   return createBackup(snapshotNow(), __APP_VERSION__, new Date(now()))
 }
 export const markExported = () =>
-  commit([{ table: 'meta', put: [{ id: 'backup', lastExportAt: now(), lastImportAt: null, updatedAt: now() }] }], { milestones: 'skip' })
+  commit([{ table: 'meta', put: [{ id: 'backup', lastExportAt: now(), lastImportAt: null, updatedAt: now() }] }], {
+    milestones: 'skip',
+  })
 
 async function safety(reason: SafetyCopy['reason']) {
   await flush()

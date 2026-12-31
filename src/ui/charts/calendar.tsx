@@ -24,8 +24,7 @@ const level = (v: number) => (v >= 0.999 ? 4 : v >= 0.67 ? 3 : v >= 0.34 ? 2 : v
 export function milestoneDays(ds: Dataset): Set<DayNum> {
   const out = new Set<DayNum>()
   for (const tl of ds.timelines)
-    for (const tr of tracksOf(tl))
-      for (const m of tr.milestones) if (m.reachedOn !== null) out.add(m.reachedOn)
+    for (const tr of tracksOf(tl)) for (const m of tr.milestones) if (m.reachedOn !== null) out.add(m.reachedOn)
   return out
 }
 
@@ -40,14 +39,28 @@ export function useCells(ds: Dataset): CellSource {
       const tail = milestone ? `, ${t('hito alcanzado')}` : ''
       if (single) {
         const info = dayInfo(single, d)
-        return { cls: `st-${info.state}`, label: `${fmtDate(d, 'full')}: ${stateName(info.state, info.exceeded)}${tail}`, perfect: false, milestone }
+        return {
+          cls: `st-${info.state}`,
+          label: `${fmtDate(d, 'full')}: ${stateName(info.state, info.exceeded)}${tail}`,
+          perfect: false,
+          milestone,
+        }
       }
-      if (d > ds.today) return { cls: 'st-future', label: `${fmtDate(d, 'full')}: ${t('Próximo')}`, perfect: false, milestone }
+      if (d > ds.today)
+        return { cls: 'st-future', label: `${fmtDate(d, 'full')}: ${t('Próximo')}`, perfect: false, milestone }
       const x = agg.get(d)
       const v = intensity(x)
       if (v === null) {
-        const paused = ds.timelines.length > 0 && ds.timelines.every((tl) => ['paused', 'outside', 'rest'].includes(dayInfo(tl, d).state)) && ds.timelines.some((tl) => dayInfo(tl, d).state !== 'outside')
-        return { cls: paused ? 'st-paused' : 'st-unscheduled', label: `${fmtDate(d, 'full')}: ${paused ? t('En pausa') : t('Sin actividad programada')}`, perfect: false, milestone }
+        const paused =
+          ds.timelines.length > 0 &&
+          ds.timelines.every((tl) => ['paused', 'outside', 'rest'].includes(dayInfo(tl, d).state)) &&
+          ds.timelines.some((tl) => dayInfo(tl, d).state !== 'outside')
+        return {
+          cls: paused ? 'st-paused' : 'st-unscheduled',
+          label: `${fmtDate(d, 'full')}: ${paused ? t('En pausa') : t('Sin actividad programada')}`,
+          perfect: false,
+          milestone,
+        }
       }
       const perfect = isPerfect(x)
       return {
@@ -62,7 +75,16 @@ export function useCells(ds: Dataset): CellSource {
 
 /** Símbolo del estado: el color nunca es la única pista. */
 export function StateGlyph({ state }: { state: DayState }) {
-  const p = { width: 14, height: 14, viewBox: '0 0 14 14', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true } as const
+  const p = {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 14 14',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    'aria-hidden': true,
+  } as const
   switch (state) {
     case 'done':
     case 'extra':
@@ -158,7 +180,14 @@ export const MonthCalendar = memo(function MonthCalendar({
           // En miniatura, los días se leen en grupo y se abre el mes: evita 365 paradas de tabulador.
           if (mini) return <span key={d} className={cls} title={c.label} />
           return (
-            <button key={d} type="button" className={cls} aria-label={c.label} aria-current={d === today ? 'date' : undefined} onClick={() => onPick(d)}>
+            <button
+              key={d}
+              type="button"
+              className={cls}
+              aria-label={c.label}
+              aria-current={d === today ? 'date' : undefined}
+              onClick={() => onPick(d)}
+            >
               <span className="num">{dayToCivil(d).d}</span>
               {showState && c.cls.startsWith('st-') && <StateGlyph state={c.cls.slice(3) as DayState} />}
               {c.perfect && <i className="mark-perfect" aria-hidden />}
@@ -172,14 +201,26 @@ export const MonthCalendar = memo(function MonthCalendar({
 })
 
 /** Tira de calor por semanas. Se lee de izquierda a derecha; cada columna es una semana. */
-export function HeatStrip({ range, cells, weekStart, onPick, label }: { range: Range; cells: CellSource; weekStart: 1 | 7; onPick: (d: DayNum) => void; label: string }) {
+export function HeatStrip({
+  range,
+  cells,
+  weekStart,
+  onPick,
+  label,
+}: {
+  range: Range
+  cells: CellSource
+  weekStart: 1 | 7
+  onPick: (d: DayNum) => void
+  label: string
+}) {
   const cols = weekColumns(range, weekStart)
   const S = 13
   const G = 3
   const w = cols.length * (S + G)
   return (
     <div className="heat scroll-x">
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- el mismo dato está en el calendario mensual, accesible con teclado */}
+      {}
       <svg
         width={w}
         height={7 * (S + G) + 18}
@@ -209,7 +250,15 @@ export function HeatStrip({ range, cells, weekStart, onPick, label }: { range: R
                     <rect data-d={d} y={18 + y * (S + G)} width={S} height={S} rx="3.5">
                       <title>{c.label}</title>
                     </rect>
-                    {c.milestone && <circle cx={S / 2} cy={18 + y * (S + G) + S / 2} r="2.4" className="hc-mark" pointerEvents="none" />}
+                    {c.milestone && (
+                      <circle
+                        cx={S / 2}
+                        cy={18 + y * (S + G) + S / 2}
+                        r="2.4"
+                        className="hc-mark"
+                        pointerEvents="none"
+                      />
+                    )}
                   </g>
                 )
               })}
@@ -222,7 +271,17 @@ export function HeatStrip({ range, cells, weekStart, onPick, label }: { range: R
 }
 
 export function CalendarLegend({ single }: { single: boolean }) {
-  const states: DayState[] = ['done', 'partial', 'missed', 'norecord', 'pending', 'unscheduled', 'rest', 'paused', 'future']
+  const states: DayState[] = [
+    'done',
+    'partial',
+    'missed',
+    'norecord',
+    'pending',
+    'unscheduled',
+    'rest',
+    'paused',
+    'future',
+  ]
   return (
     <details className="data-table">
       <summary>{t('Cómo leer el calendario')}</summary>

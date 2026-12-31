@@ -14,8 +14,7 @@ export interface BackupFile {
   data: Snapshot
 }
 
-export const emptySnapshot = (): Snapshot =>
-  Object.fromEntries(TABLE_NAMES.map((t) => [t, []])) as unknown as Snapshot
+export const emptySnapshot = (): Snapshot => Object.fromEntries(TABLE_NAMES.map((t) => [t, []])) as unknown as Snapshot
 
 const LOCAL_META = new Set(['timer', 'backup'])
 export function createBackup(data: Snapshot, app: string, now: Date): BackupFile {
@@ -35,7 +34,10 @@ type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (max: number) => (v: unknown) => typeof v === 'string' && v.length <= max
 const num = (a: number, b: number) => (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b
-const one = (...o: unknown[]) => (v: unknown) => o.includes(v)
+const one =
+  (...o: unknown[]) =>
+  (v: unknown) =>
+    o.includes(v)
 const nul = (f: (v: unknown) => boolean) => (v: unknown) => v === null || f(v)
 const bool = (v: unknown) => typeof v === 'boolean'
 const time = (v: unknown) => typeof v === 'string' && parseTime(v) !== null
@@ -75,28 +77,69 @@ const goal = shape({
 
 const VALIDATORS: Record<TableName, (v: unknown) => boolean> = {
   habits: shape({
-    id, updatedAt: stamp, createdAt: stamp, name: (v) => str(60)(v) && (v as string).trim() !== '',
-    description: str(2000), motivation: str(2000), cue: str(500), icon: str(40), color,
-    categoryId: nul(id), kind: one('check', 'quantity', 'duration', 'limit'), startDate: isISODate,
-    endDate: nul(isISODate), moment: one('any', 'morning', 'afternoon', 'evening'), preferredTime: nul(time),
-    priority: one(1, 2, 3), difficulty: nul(one(1, 2, 3)), order: num(-1e9, 1e9), archivedOn: nul(isISODate),
+    id,
+    updatedAt: stamp,
+    createdAt: stamp,
+    name: (v) => str(60)(v) && (v as string).trim() !== '',
+    description: str(2000),
+    motivation: str(2000),
+    cue: str(500),
+    icon: str(40),
+    color,
+    categoryId: nul(id),
+    kind: one('check', 'quantity', 'duration', 'limit'),
+    startDate: isISODate,
+    endDate: nul(isISODate),
+    moment: one('any', 'morning', 'afternoon', 'evening'),
+    preferredTime: nul(time),
+    priority: one(1, 2, 3),
+    difficulty: nul(one(1, 2, 3)),
+    order: num(-1e9, 1e9),
+    archivedOn: nul(isISODate),
   }),
   versions: shape({ id, updatedAt: stamp, habitId: id, from: isISODate, schedule, goal }),
-  pauses: shape({ id, updatedAt: stamp, habitId: id, from: isISODate, to: nul(isISODate), reason: one('pause', 'vacation', 'archive') }),
+  pauses: shape({
+    id,
+    updatedAt: stamp,
+    habitId: id,
+    from: isISODate,
+    to: nul(isISODate),
+    reason: one('pause', 'vacation', 'archive'),
+  }),
   entries: shape({
-    id, updatedAt: stamp, habitId: id, date: isISODate, value: num(0, 1e9), rest: bool, confirmed: bool, tz: str(80),
+    id,
+    updatedAt: stamp,
+    habitId: id,
+    date: isISODate,
+    value: num(0, 1e9),
+    rest: bool,
+    confirmed: bool,
+    tz: str(80),
     log: list(shape({ at: stamp, value: num(0, 1e9), source: one('tap', 'manual', 'timer', 'retro') }), 100),
   }),
   notes: shape({
-    id, updatedAt: stamp, createdAt: stamp, kind: one('day', 'habit', 'entry', 'achievement', 'break', 'review'),
-    habitId: nul(id), date: isISODate, ref: nul(str(300)), text: str(10000),
+    id,
+    updatedAt: stamp,
+    createdAt: stamp,
+    kind: one('day', 'habit', 'entry', 'achievement', 'break', 'review'),
+    habitId: nul(id),
+    date: isISODate,
+    ref: nul(str(300)),
+    text: str(10000),
   }),
   categories: shape({ id, updatedAt: stamp, name: str(60), color, icon: str(40), order: num(-1e9, 1e9) }),
   reminders: shape({ id, updatedAt: stamp, habitId: id, time, days: list(day, 7), enabled: bool }),
   goals: shape({
-    id, updatedAt: stamp, createdAt: stamp, habitId: id, name: str(80), description: str(500),
-    metric: one('done', 'sessions', 'amount', 'streak', 'consistency'), target: num(0.01, 1e9),
-    windowDays: nul(num(7, 3650)), from: nul(isISODate),
+    id,
+    updatedAt: stamp,
+    createdAt: stamp,
+    habitId: id,
+    name: str(80),
+    description: str(500),
+    metric: one('done', 'sessions', 'amount', 'streak', 'consistency'),
+    target: num(0.01, 1e9),
+    windowDays: nul(num(7, 3650)),
+    from: nul(isISODate),
   }),
   unlocks: shape({ id, updatedAt: stamp, reachedOn: isISODate, celebratedAt: stamp }),
   meta: (v) => {
@@ -104,10 +147,23 @@ const VALIDATORS: Record<TableName, (v: unknown) => boolean> = {
     if (v.id === 'profile') return shape({ name: str(60), onboardedAt: nul(stamp), tips: list(str(60), 100) })(v)
     if (v.id !== 'settings') return false
     return shape({
-      theme: one('system', 'light', 'dark'), locale: one('es-MX'), weekStart: one(1, 7),
-      dateFormat: one('long', 'dmy', 'iso'), hour12: bool, timeZone: str(80), dayStartHour: num(0, 5),
-      motion: one('system', 'reduced', 'full'), haptics: bool, notifications: bool, quietFrom: time, quietTo: time,
-      quietEnabled: bool, badge: bool, homeWeek: bool, homeNext: bool, homeInsight: bool,
+      theme: one('system', 'light', 'dark'),
+      locale: one('es-MX'),
+      weekStart: one(1, 7),
+      dateFormat: one('long', 'dmy', 'iso'),
+      hour12: bool,
+      timeZone: str(80),
+      dayStartHour: num(0, 5),
+      motion: one('system', 'reduced', 'full'),
+      haptics: bool,
+      notifications: bool,
+      quietFrom: time,
+      quietTo: time,
+      quietEnabled: bool,
+      badge: bool,
+      homeWeek: bool,
+      homeNext: bool,
+      homeInsight: bool,
     })(v)
   },
 }
@@ -201,5 +257,4 @@ const cell = (v: string | number) => {
   if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`
   return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
 }
-export const toCSV = (rows: (string | number)[][]) =>
-  `\uFEFF${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`
+export const toCSV = (rows: (string | number)[][]) => `\uFEFF${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`

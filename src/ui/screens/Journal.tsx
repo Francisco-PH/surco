@@ -20,13 +20,22 @@ export function Journal() {
   const [kind, setKind] = useState<Kind>('all')
   const [edit, setEdit] = useState<HabitNote | null>(null)
   const [writing, setWriting] = useState(false)
-  const all = [...memory.notes.values()].sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))
+  const all = [...memory.notes.values()].sort((a, b) =>
+    a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1,
+  )
   const match = (n: HabitNote) =>
     (kind === 'all' || (kind === 'habit' ? ['habit', 'entry', 'achievement'].includes(n.kind) : n.kind === kind)) &&
     `${n.text} ${memory.habits.get(n.habitId ?? '')?.name ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())
   const list = all.filter(match)
   const title = (n: HabitNote) =>
-    ({ day: t('Día'), habit: t('Hábito'), entry: t('Registro'), achievement: t('Logro'), break: t('Interrupción'), review: t('Revisión') })[n.kind]
+    ({
+      day: t('Día'),
+      habit: t('Hábito'),
+      entry: t('Registro'),
+      achievement: t('Logro'),
+      break: t('Interrupción'),
+      review: t('Revisión'),
+    })[n.kind]
   const todayNote = all.find((n) => n.kind === 'day' && toDay(n.date) === today)
   return (
     <div className="screen narrow">
@@ -40,13 +49,21 @@ export function Journal() {
         </button>
       </header>
       {!all.length ? (
-        <Empty title={t('Una línea al día basta')} body={t('Aquí se reúnen las notas de tus días, registros, logros e interrupciones.')} />
+        <Empty
+          title={t('Una línea al día basta')}
+          body={t('Aquí se reúnen las notas de tus días, registros, logros e interrupciones.')}
+        />
       ) : (
         <>
           <label className="search">
             <Search size={18} aria-hidden />
             <span className="sr">{t('Buscar en el diario')}</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Buscar en tus notas')} />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t('Buscar en tus notas')}
+            />
           </label>
           <div className="chips" role="group" aria-label={t('Tipo de nota')}>
             {(
@@ -76,7 +93,12 @@ export function Journal() {
                   <button type="button" className="icon-btn" onClick={() => setEdit(n)} aria-label={t('Editar nota')}>
                     <Pencil size={17} aria-hidden />
                   </button>
-                  <button type="button" className="icon-btn" onClick={() => deleteNote(n.id)} aria-label={t('Eliminar nota')}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => deleteNote(n.id)}
+                    aria-label={t('Eliminar nota')}
+                  >
                     <Trash2 size={17} aria-hidden />
                   </button>
                 </div>
@@ -109,7 +131,12 @@ function EditNote({ note, onClose }: { note: HabitNote; onClose: () => void }) {
         </button>
       }
     >
-      <textarea className="input tall" aria-label={t('Texto de la nota')} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea
+        className="input tall"
+        aria-label={t('Texto de la nota')}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
     </Sheet>
   )
 }

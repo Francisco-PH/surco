@@ -1,21 +1,12 @@
-import {
-  dayToCivil,
-  endOfMonth,
-  startOfMonth,
-  startOfWeek,
-  toDay,
-  weekday,
-} from './dates'
+import { dayToCivil, endOfMonth, startOfMonth, startOfWeek, toDay, weekday } from './dates'
 import type { DayNum, Goal, HabitBundle, HabitPause, HabitVersion, Schedule } from './types'
 
 export type PeriodSchedule = Extract<Schedule, { type: 'weekly' | 'monthly' }>
 export type DaySchedule = Exclude<Schedule, PeriodSchedule>
 export type Unit = 'day' | 'week' | 'month'
 
-export const isPeriod = (s: Schedule): s is PeriodSchedule =>
-  s.type === 'weekly' || s.type === 'monthly'
-export const unitOf = (s: Schedule): Unit =>
-  s.type === 'weekly' ? 'week' : s.type === 'monthly' ? 'month' : 'day'
+export const isPeriod = (s: Schedule): s is PeriodSchedule => s.type === 'weekly' || s.type === 'monthly'
+export const unitOf = (s: Schedule): Unit => (s.type === 'weekly' ? 'week' : s.type === 'monthly' ? 'month' : 'day')
 
 /** ¿La programación diaria incluye este día? */
 export function matchesDay(s: DaySchedule, day: DayNum): boolean {
@@ -89,8 +80,7 @@ export function lifespan(b: HabitBundle): Period {
   return { start: toDay(startDate), end }
 }
 
-const pauseCovers = (p: HabitPause, day: DayNum) =>
-  toDay(p.from) <= day && (p.to === null || day <= toDay(p.to))
+const pauseCovers = (p: HabitPause, day: DayNum) => toDay(p.from) <= day && (p.to === null || day <= toDay(p.to))
 export const pausedOn = (b: HabitBundle, day: DayNum): boolean =>
   b.pauses.length > 0 && b.pauses.some((p) => pauseCovers(p, day))
 

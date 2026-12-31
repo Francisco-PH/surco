@@ -6,7 +6,15 @@ import { newId } from '@/state/store'
 
 export type ReminderDraft = Omit<Reminder, 'updatedAt' | 'habitId'>
 
-export function ReminderFields({ list, onChange, suggested }: { list: ReminderDraft[]; onChange: (l: ReminderDraft[]) => void; suggested: string | null }) {
+export function ReminderFields({
+  list,
+  onChange,
+  suggested,
+}: {
+  list: ReminderDraft[]
+  onChange: (l: ReminderDraft[]) => void
+  suggested: string | null
+}) {
   const patch = (id: string, p: Partial<ReminderDraft>) => onChange(list.map((r) => (r.id === id ? { ...r, ...p } : r)))
   return (
     <div className="field">
@@ -14,11 +22,29 @@ export function ReminderFields({ list, onChange, suggested }: { list: ReminderDr
       {list.map((r) => (
         <div key={r.id} className="reminder">
           <div className="inline">
-            <input type="time" className="input" value={r.time} aria-label={t('Hora del recordatorio')} onChange={(e) => e.target.value && patch(r.id, { time: e.target.value })} />
-            <button type="button" className="switch" role="switch" aria-checked={r.enabled} aria-label={t('Recordatorio de las {h}', { h: fmtClock(r.time) })} onClick={() => patch(r.id, { enabled: !r.enabled })}>
+            <input
+              type="time"
+              className="input"
+              value={r.time}
+              aria-label={t('Hora del recordatorio')}
+              onChange={(e) => e.target.value && patch(r.id, { time: e.target.value })}
+            />
+            <button
+              type="button"
+              className="switch"
+              role="switch"
+              aria-checked={r.enabled}
+              aria-label={t('Recordatorio de las {h}', { h: fmtClock(r.time) })}
+              onClick={() => patch(r.id, { enabled: !r.enabled })}
+            >
               <span />
             </button>
-            <button type="button" className="icon-btn" onClick={() => onChange(list.filter((x) => x.id !== r.id))} aria-label={t('Quitar recordatorio de las {h}', { h: fmtClock(r.time) })}>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => onChange(list.filter((x) => x.id !== r.id))}
+              aria-label={t('Quitar recordatorio de las {h}', { h: fmtClock(r.time) })}
+            >
               <Trash2 size={18} aria-hidden />
             </button>
           </div>
@@ -44,10 +70,22 @@ export function ReminderFields({ list, onChange, suggested }: { list: ReminderDr
           </div>
         </div>
       ))}
-      <button type="button" className="btn sm" onClick={() => onChange([...list, { id: newId(), time: suggested ?? '09:00', days: [1, 2, 3, 4, 5, 6, 7], enabled: true }])}>
+      <button
+        type="button"
+        className="btn sm"
+        onClick={() =>
+          onChange([...list, { id: newId(), time: suggested ?? '09:00', days: [1, 2, 3, 4, 5, 6, 7], enabled: true }])
+        }
+      >
         <Plus size={17} aria-hidden /> {t('Agregar recordatorio')}
       </button>
-      {list.length > 0 && <p className="hint">{t('Surco avisa mientras está abierta. Para recibir avisos con la app cerrada, exporta tus recordatorios al calendario en Ajustes.')}</p>}
+      {list.length > 0 && (
+        <p className="hint">
+          {t(
+            'Surco avisa mientras está abierta. Para recibir avisos con la app cerrada, exporta tus recordatorios al calendario en Ajustes.',
+          )}
+        </p>
+      )}
     </div>
   )
 }

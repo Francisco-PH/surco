@@ -48,13 +48,21 @@ export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
 
   return (
     <div className="journey" data-color={habit.color}>
-      <Segmented<TrackId> label={t('Recorrido')} value={tr.id} onChange={setId} options={tracks.map((x) => ({ value: x.id, label: trackName(habit, x, unit) }))} />
+      <Segmented<TrackId>
+        label={t('Recorrido')}
+        value={tr.id}
+        onChange={setId}
+        options={tracks.map((x) => ({ value: x.id, label: trackName(habit, x, unit) }))}
+      />
       <div className="journey-head">
         <p className="display num">{trackAmount(tr, tr.value, unit)}</p>
         <p className="muted small">
           {tr.id === 'streak' && tr.value === 0
             ? t('Tu próxima racha empieza con el siguiente cumplimiento.')
-            : t('Faltan {x} para {m}', { x: trackAmount(tr, left, unit), m: milestoneTitle(tr, tr.next.threshold, unit).toLowerCase() })}
+            : t('Faltan {x} para {m}', {
+                x: trackAmount(tr, left, unit),
+                m: milestoneTitle(tr, tr.next.threshold, unit).toLowerCase(),
+              })}
           {est !== null && ` · ${t('a tu ritmo de las últimas 4 semanas, hacia el {d}', { d: fmtDate(est) })}`}
         </p>
         <p className="hint">{trackHelp(tr.id, habit)}</p>
@@ -81,13 +89,27 @@ export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
             const right = xOf(i + hidden) === RIGHT
             const isNext = m === tr.next
             return (
-              <li key={m.key} className={`node${right ? ' right' : ''}${m.reachedOn !== null ? ' on' : ''}${isNext ? ' next' : ''}`} style={{ top: yOf(i) - 42 }}>
+              <li
+                key={m.key}
+                className={`node${right ? ' right' : ''}${m.reachedOn !== null ? ' on' : ''}${isNext ? ' next' : ''}`}
+                style={{ top: yOf(i) - 42 }}
+              >
                 <button type="button" onClick={() => setOpen(m)}>
-                  <Seal n={m.threshold} weight={m.weight} reached={m.reachedOn !== null} size={84} label={sealLabel(tr, m.threshold)} />
+                  <Seal
+                    n={m.threshold}
+                    weight={m.weight}
+                    reached={m.reachedOn !== null}
+                    size={84}
+                    label={sealLabel(tr, m.threshold)}
+                  />
                   <span>
                     <b>{milestoneTitle(tr, m.threshold, unit)}</b>
                     <span className="hint">
-                      {m.reachedOn !== null ? fmtDate(m.reachedOn) : isNext ? t('Siguiente: faltan {x}', { x: trackAmount(tr, left, unit) }) : t('Por alcanzar')}
+                      {m.reachedOn !== null
+                        ? fmtDate(m.reachedOn)
+                        : isNext
+                          ? t('Siguiente: faltan {x}', { x: trackAmount(tr, left, unit) })
+                          : t('Por alcanzar')}
                     </span>
                   </span>
                 </button>
@@ -101,7 +123,17 @@ export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
   )
 }
 
-export function MilestoneSheet({ tl, track, m, onClose }: { tl: Timeline; track: Track; m: Milestone; onClose: () => void }) {
+export function MilestoneSheet({
+  tl,
+  track,
+  m,
+  onClose,
+}: {
+  tl: Timeline
+  track: Track
+  m: Milestone
+  onClose: () => void
+}) {
   const notes = useApp((s) => s.memory.notes)
   const { habit } = tl.bundle
   const unit = lastVersion(tl.bundle).goal.unit
@@ -113,7 +145,14 @@ export function MilestoneSheet({ tl, track, m, onClose }: { tl: Timeline; track:
   const title = milestoneTitle(track, m.threshold, unit)
   const save = () => {
     if (reached && text.trim() !== (note?.text ?? ''))
-      saveNote({ ...(note && { id: note.id }), kind: 'achievement', habitId: habit.id, date: toISO(m.reachedOn!), ref: m.key, text })
+      saveNote({
+        ...(note && { id: note.id }),
+        kind: 'achievement',
+        habitId: habit.id,
+        date: toISO(m.reachedOn!),
+        ref: m.key,
+        text,
+      })
   }
   const close = () => {
     save()
@@ -125,7 +164,11 @@ export function MilestoneSheet({ tl, track, m, onClose }: { tl: Timeline; track:
       onClose={close}
       footer={
         reached ? (
-          <button type="button" className="btn primary" onClick={() => void share(tl, title, m, sealLabel(track, m.threshold))}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => void share(tl, title, m, sealLabel(track, m.threshold))}
+          >
             <Share2 size={18} aria-hidden /> {t('Compartir tarjeta')}
           </button>
         ) : undefined
@@ -138,15 +181,31 @@ export function MilestoneSheet({ tl, track, m, onClose }: { tl: Timeline; track:
           <p>{effortSentence(tl, m)}</p>
         ) : (
           <>
-            <p>{t('Llevas {a}. Faltan {b}.', { a: trackAmount(track, track.value, unit), b: trackAmount(track, left, unit) })}</p>
-            <p className="hint">{est !== null ? t('Al ritmo de las últimas cuatro semanas llegarías hacia el {d}.', { d: fmtDate(est) }) : t('Aún no hay datos suficientes para estimar una fecha.')}</p>
+            <p>
+              {t('Llevas {a}. Faltan {b}.', {
+                a: trackAmount(track, track.value, unit),
+                b: trackAmount(track, left, unit),
+              })}
+            </p>
+            <p className="hint">
+              {est !== null
+                ? t('Al ritmo de las últimas cuatro semanas llegarías hacia el {d}.', { d: fmtDate(est) })
+                : t('Aún no hay datos suficientes para estimar una fecha.')}
+            </p>
           </>
         )}
       </div>
       {reached && (
         <div className="field">
           <label htmlFor="ms-note">{t('¿Qué te ayudó a llegar?')}</label>
-          <textarea id="ms-note" className="input" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} onBlur={save} />
+          <textarea
+            id="ms-note"
+            className="input"
+            value={text}
+            maxLength={1000}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={save}
+          />
         </div>
       )}
     </Sheet>
@@ -160,12 +219,25 @@ export function effortSentence(tl: Timeline, m: Milestone): string {
   const done = tl.successDays.filter((d) => d <= on).length
   const breaks = streaksOf(tl).runs.filter((r) => r.brokenOn !== null && r.brokenOn <= on).length
   const span = unitCount('day', on - first + 1)
-  const base = t('Lo alcanzaste el {d}: {n} en {s}.', { d: fmtDate(on), n: tn(done, '{n} registro cumplido', '{n} registros cumplidos'), s: span })
-  return breaks > 0 ? `${base} ${tn(breaks, 'Hubo {n} interrupción en el camino y volviste.', 'Hubo {n} interrupciones en el camino y siempre volviste.')}` : base
+  const base = t('Lo alcanzaste el {d}: {n} en {s}.', {
+    d: fmtDate(on),
+    n: tn(done, '{n} registro cumplido', '{n} registros cumplidos'),
+    s: span,
+  })
+  return breaks > 0
+    ? `${base} ${tn(breaks, 'Hubo {n} interrupción en el camino y volviste.', 'Hubo {n} interrupciones en el camino y siempre volviste.')}`
+    : base
 }
 
 export async function share(tl: Timeline, title: string, m: Milestone, label: string) {
-  const r = await shareMilestone({ habit: tl.bundle.habit.name, title, date: fmtDate(m.reachedOn!), n: m.threshold, weight: m.weight, label })
+  const r = await shareMilestone({
+    habit: tl.bundle.habit.name,
+    title,
+    date: fmtDate(m.reachedOn!),
+    n: m.threshold,
+    weight: m.weight,
+    label,
+  })
   if (r === 'downloaded') toast(t('Tarjeta guardada en tus descargas'))
   if (r === 'failed') toast(t('No se pudo crear la tarjeta en este navegador'), { tone: 'error' })
 }

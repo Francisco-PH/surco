@@ -25,11 +25,18 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
   const [goal, setGoal] = useState<{ habit: string; id?: string } | 'pick' | null>(null)
   const [open, setOpen] = useState<Achievement | null>(null)
   const [recent, setRecent] = useState<{ tl: Timeline; track: Track; m: Milestone } | null>(null)
-  const global = useMemo(() => achievementsOf(all, [...memory.notes.values()], weekStart), [all, memory.notes, weekStart])
+  const global = useMemo(
+    () => achievementsOf(all, [...memory.notes.values()], weekStart),
+    [all, memory.notes, weekStart],
+  )
   const latest = useMemo(
     () =>
       all.timelines
-        .flatMap((tl) => tracksOf(tl).flatMap((track) => track.milestones.filter((m) => m.reachedOn !== null).map((m) => ({ tl, track, m }))))
+        .flatMap((tl) =>
+          tracksOf(tl).flatMap((track) =>
+            track.milestones.filter((m) => m.reachedOn !== null).map((m) => ({ tl, track, m })),
+          ),
+        )
         .sort((a, b) => b.m.reachedOn! - a.m.reachedOn! || b.m.weight - a.m.weight || b.m.threshold - a.m.threshold),
     [all],
   )
@@ -55,7 +62,10 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
       />
       {tab === 'habitos' &&
         (active.timelines.length === 0 ? (
-          <Empty title={t('El recorrido empieza con un hábito')} body={t('Cada hábito tiene su propio camino de hitos, de un día a mil y más.')}>
+          <Empty
+            title={t('El recorrido empieza con un hábito')}
+            body={t('Cada hábito tiene su propio camino de hitos, de un día a mil y más.')}
+          >
             <button type="button" className="btn primary" onClick={() => go('nuevo')}>
               {t('Crear hábito')}
             </button>
@@ -68,9 +78,17 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
                   {latest.slice(0, 8).map(({ tl, track, m }) => (
                     <li key={m.key}>
                       <button type="button" onClick={() => setRecent({ tl, track, m })}>
-                        <Seal n={m.threshold} weight={m.weight} reached size={78} label={sealLabel(track, m.threshold)} />
+                        <Seal
+                          n={m.threshold}
+                          weight={m.weight}
+                          reached
+                          size={78}
+                          label={sealLabel(track, m.threshold)}
+                        />
                         <b className="clip">{tl.bundle.habit.name}</b>
-                        <span className="hint">{milestoneTitle(track, m.threshold, lastVersion(tl.bundle).goal.unit)}</span>
+                        <span className="hint">
+                          {milestoneTitle(track, m.threshold, lastVersion(tl.bundle).goal.unit)}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -91,9 +109,14 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
                         <span className="grow">
                           <span className="title">{h.name}</span>
                           <span className="hint">
-                            {milestoneTitle(track, milestone.threshold, unit)} · {t('faltan {x}', { x: trackAmount(track, left, unit) })}
+                            {milestoneTitle(track, milestone.threshold, unit)} ·{' '}
+                            {t('faltan {x}', { x: trackAmount(track, left, unit) })}
                           </span>
-                          <Bar gold value={track.toNext} label={t('Avance de {name} al siguiente hito', { name: h.name })} />
+                          <Bar
+                            gold
+                            value={track.toNext}
+                            label={t('Avance de {name} al siguiente hito', { name: h.name })}
+                          />
                         </span>
                         <ChevronRight size={18} aria-hidden className="chev" />
                       </button>
@@ -110,11 +133,16 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
             <div className="goal-grid">
               {goals.map((g) => {
                 const tl = all.timelines.find((x) => x.bundle.habit.id === g.habitId)
-                return tl && <GoalCard key={g.id} tl={tl} goal={g} onOpen={() => setGoal({ habit: g.habitId, id: g.id })} />
+                return (
+                  tl && <GoalCard key={g.id} tl={tl} goal={g} onOpen={() => setGoal({ habit: g.habitId, id: g.id })} />
+                )
               })}
             </div>
           ) : (
-            <Empty title={t('Metas a tu medida')} body={t('Leer mil páginas, entrenar cien veces, sostener 90 % durante tres meses.')} />
+            <Empty
+              title={t('Metas a tu medida')}
+              body={t('Leer mil páginas, entrenar cien veces, sostener 90 % durante tres meses.')}
+            />
           )}
           {active.timelines.length > 0 && (
             <button type="button" className="btn primary" onClick={() => setGoal('pick')}>
@@ -130,9 +158,21 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
             return (
               <li key={a.id}>
                 <button type="button" onClick={() => setOpen(a)}>
-                  <Seal n={achSeed(a)} weight={a.weight} reached={a.reachedOn !== null} size={84} label={a.target > 1 ? fmtNumber(a.target) : '1'} />
+                  <Seal
+                    n={achSeed(a)}
+                    weight={a.weight}
+                    reached={a.reachedOn !== null}
+                    size={84}
+                    label={a.target > 1 ? fmtNumber(a.target) : '1'}
+                  />
                   <b>{x.title}</b>
-                  <span className="hint">{a.reachedOn !== null ? fmtDate(a.reachedOn) : a.target > 1 ? t('{a} de {b}', { a: fmtNumber(a.current), b: fmtNumber(a.target) }) : t('Por alcanzar')}</span>
+                  <span className="hint">
+                    {a.reachedOn !== null
+                      ? fmtDate(a.reachedOn)
+                      : a.target > 1
+                        ? t('{a} de {b}', { a: fmtNumber(a.current), b: fmtNumber(a.target) })
+                        : t('Por alcanzar')}
+                  </span>
                 </button>
               </li>
             )
@@ -148,7 +188,16 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
               <button
                 type="button"
                 className="btn primary"
-                onClick={() => void shareMilestone({ habit: 'Surco', title: achievementText(open.id).title, date: fmtDate(open.reachedOn!), n: achSeed(open), weight: open.weight, label: open.target > 1 ? fmtNumber(open.target) : '1' })}
+                onClick={() =>
+                  void shareMilestone({
+                    habit: 'Surco',
+                    title: achievementText(open.id).title,
+                    date: fmtDate(open.reachedOn!),
+                    n: achSeed(open),
+                    weight: open.weight,
+                    label: open.target > 1 ? fmtNumber(open.target) : '1',
+                  })
+                }
               >
                 {t('Compartir tarjeta')}
               </button>
@@ -156,9 +205,19 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
           }
         >
           <div className="milestone-sheet">
-            <Seal n={achSeed(open)} weight={open.weight} reached={open.reachedOn !== null} size={148} label={open.target > 1 ? fmtNumber(open.target) : '1'} />
+            <Seal
+              n={achSeed(open)}
+              weight={open.weight}
+              reached={open.reachedOn !== null}
+              size={148}
+              label={open.target > 1 ? fmtNumber(open.target) : '1'}
+            />
             <p>{achievementText(open.id).body}</p>
-            <p className="hint">{open.reachedOn !== null ? t('Alcanzado el {d}', { d: fmtDate(open.reachedOn) }) : t('Llevas {a} de {b}', { a: fmtNumber(open.current), b: fmtNumber(open.target) })}</p>
+            <p className="hint">
+              {open.reachedOn !== null
+                ? t('Alcanzado el {d}', { d: fmtDate(open.reachedOn) })
+                : t('Llevas {a} de {b}', { a: fmtNumber(open.current), b: fmtNumber(open.target) })}
+            </p>
           </div>
         </Sheet>
       )}
@@ -176,7 +235,14 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
           </ul>
         </Sheet>
       )}
-      {sel && goal && goal !== 'pick' && <GoalSheet key={goal.habit} tl={sel} goal={goal.id ? memory.goals.get(goal.id) : undefined} onClose={() => setGoal(null)} />}
+      {sel && goal && goal !== 'pick' && (
+        <GoalSheet
+          key={goal.habit}
+          tl={sel}
+          goal={goal.id ? memory.goals.get(goal.id) : undefined}
+          onClose={() => setGoal(null)}
+        />
+      )}
       {recent && <MilestoneSheet tl={recent.tl} track={recent.track} m={recent.m} onClose={() => setRecent(null)} />}
     </div>
   )

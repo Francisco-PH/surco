@@ -25,18 +25,33 @@ export function progressLine(tl: Timeline, day: DayNum): string {
       : t('{a} de {b} {p}', { a: q.value, b: q.target, p: total })
   }
   if (habit.kind === 'limit') {
-    if (info.exceeded) return t('{a}, tu límite era {b}', { a: fmtAmount('limit', info.value, g.unit), b: fmtNumber(g.target) })
+    if (info.exceeded)
+      return t('{a}, tu límite era {b}', { a: fmtAmount('limit', info.value, g.unit), b: fmtNumber(g.target) })
     if (info.state === 'done') return t('Dentro del límite')
-    if (info.value > 0) return t('Llevas {a} de {b}', { a: fmtNumber(info.value), b: fmtAmount('limit', g.target, g.unit) })
+    if (info.value > 0)
+      return t('Llevas {a} de {b}', { a: fmtNumber(info.value), b: fmtAmount('limit', g.target, g.unit) })
     return info.state === 'norecord' ? stateName('norecord') : describeGoal('limit', g)
   }
   if (g.target > 1 || habit.kind !== 'check')
-    return t('{a} de {b}', { a: habit.kind === 'duration' && g.target >= 60 ? fmtAmount('duration', info.value, 'min') : fmtNumber(info.value), b: fmtAmount(habit.kind, g.target, g.unit) })
+    return t('{a} de {b}', {
+      a: habit.kind === 'duration' && g.target >= 60 ? fmtAmount('duration', info.value, 'min') : fmtNumber(info.value),
+      b: fmtAmount(habit.kind, g.target, g.unit),
+    })
   if (info.state === 'done' || info.state === 'extra') return stateName(info.state)
   return habit.cue || (habit.preferredTime ? fmtClock(habit.preferredTime) : '')
 }
 
-export const HabitRow = memo(function HabitRow({ tl, day, today, onOpen }: { tl: Timeline; day: DayNum; today: DayNum; onOpen: (id: string) => void }) {
+export const HabitRow = memo(function HabitRow({
+  tl,
+  day,
+  today,
+  onOpen,
+}: {
+  tl: Timeline
+  day: DayNum
+  today: DayNum
+  onOpen: (id: string) => void
+}) {
   const { habit } = tl.bundle
   const info = dayInfo(tl, day)
   const s = streaksOf(tl)
@@ -46,7 +61,12 @@ export const HabitRow = memo(function HabitRow({ tl, day, today, onOpen }: { tl:
   const almost = day === today && !done && s.current >= 3
   return (
     <li className={`habit-row${done ? ' is-done' : ''}`} data-color={habit.color}>
-      <button type="button" className="habit-main" onClick={open} aria-label={t('Abrir registro de {name}. {line}', { name: habit.name, line })}>
+      <button
+        type="button"
+        className="habit-main"
+        onClick={open}
+        aria-label={t('Abrir registro de {name}. {line}', { name: habit.name, line })}
+      >
         <Badge icon={habit.icon} color={habit.color} />
         <span className="grow">
           <span className="habit-name">
@@ -65,7 +85,9 @@ export const HabitRow = memo(function HabitRow({ tl, day, today, onOpen }: { tl:
           <span className={`streak num${almost ? ' at-stake' : ''}`} title={t('Racha actual')}>
             {s.current}
             <span aria-hidden>{s.unit === 'day' ? ' d' : s.unit === 'week' ? ' sem' : ' mes'}</span>
-            <span className="sr">{tn(s.current, 'de racha: {x}', 'de racha: {x}', { x: unitCount(s.unit, s.current) })}</span>
+            <span className="sr">
+              {tn(s.current, 'de racha: {x}', 'de racha: {x}', { x: unitCount(s.unit, s.current) })}
+            </span>
           </span>
         )}
       </button>

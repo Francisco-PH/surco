@@ -66,6 +66,18 @@ export function recapOf(ds: Dataset, kind: RecapKind, day: DayNum, weekStart: 1 
       most = x.done
       bestDay = d
     }
-  const focus = habitStats(ds, range, null).filter((h) => h.tally.eligible >= 2 && (h.rate ?? 1) < 0.7).at(-1) ?? null
-  return { kind, range, summary, milestones, longest, bestDay, focus, empty: summary.entries === 0 && summary.tally.eligible === 0 }
+  const focus =
+    habitStats(ds, range, null)
+      .filter((h) => h.tally.eligible >= 2 && (h.rate ?? 1) < 0.7)
+      .at(-1) ?? null
+  return {
+    kind,
+    range,
+    summary,
+    milestones,
+    longest,
+    bestDay,
+    focus,
+    empty: summary.entries === 0 && summary.tally.eligible === 0,
+  }
 }

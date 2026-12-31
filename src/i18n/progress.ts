@@ -49,7 +49,11 @@ export function milestoneTitle(tr: TrackInfo, n: number, unit: string): string {
   if (tr.id === 'sessions' && n === 1) return t('Primera sesión')
   const amount = trackAmount(tr, n, unit)
   if (tr.id === 'streak') return tr.unit === 'day' ? t('{x} seguidos', { x: amount }) : t('{x} de racha', { x: amount })
-  return tr.id === 'done' ? t('{x} cumplidos', { x: amount }).replace('semanas cumplidos', 'semanas cumplidas').replace('semana cumplidos', 'semana cumplida') : amount
+  return tr.id === 'done'
+    ? t('{x} cumplidos', { x: amount })
+        .replace('semanas cumplidos', 'semanas cumplidas')
+        .replace('semana cumplidos', 'semana cumplida')
+    : amount
 }
 /** Texto corto dentro del sello. */
 export const sealLabel = (tr: TrackInfo, n: number) =>
@@ -66,7 +70,8 @@ export function metricName(m: GoalMetric): string {
 }
 export function goalAmount(g: CustomGoal, h: Habit, unit: string, n: number): string {
   if (g.metric === 'consistency') return `${fmtNumber(n, 0)} %`
-  if (g.metric === 'amount') return h.kind === 'duration' ? fmtMinutes(n) : `${fmtNumber(n)} ${unitName(unit, n)}`.trim()
+  if (g.metric === 'amount')
+    return h.kind === 'duration' ? fmtMinutes(n) : `${fmtNumber(n)} ${unitName(unit, n)}`.trim()
   return fmtNumber(n)
 }
 
@@ -128,30 +133,69 @@ export function insightText(i: Insight, name: (id: string) => string): string {
   switch (i.id) {
     case 'trend':
       return i.points > 0
-        ? t('Tu cumplimiento subió {n} puntos en las últimas cuatro semanas frente a las cuatro anteriores.', { n: i.points })
-        : t('Tu cumplimiento bajó {n} puntos en las últimas cuatro semanas frente a las cuatro anteriores.', { n: -i.points })
+        ? t('Tu cumplimiento subió {n} puntos en las últimas cuatro semanas frente a las cuatro anteriores.', {
+            n: i.points,
+          })
+        : t('Tu cumplimiento bajó {n} puntos en las últimas cuatro semanas frente a las cuatro anteriores.', {
+            n: -i.points,
+          })
     case 'best-weekday':
-      return t('Los {day} son tus días de mayor cumplimiento: {p} en los últimos 90 días.', { day: t(plural(i.weekday)), p: fmtPct(i.rate) })
+      return t('Los {day} son tus días de mayor cumplimiento: {p} en los últimos 90 días.', {
+        day: t(plural(i.weekday)),
+        p: fmtPct(i.rate),
+      })
     case 'weekend':
       return i.weekend < i.weekdays
-        ? t('Los fines de semana cumples menos que entre semana: {a} frente a {b}.', { a: fmtPct(i.weekend), b: fmtPct(i.weekdays) })
-        : t('Los fines de semana cumples más que entre semana: {a} frente a {b}.', { a: fmtPct(i.weekend), b: fmtPct(i.weekdays) })
+        ? t('Los fines de semana cumples menos que entre semana: {a} frente a {b}.', {
+            a: fmtPct(i.weekend),
+            b: fmtPct(i.weekdays),
+          })
+        : t('Los fines de semana cumples más que entre semana: {a} frente a {b}.', {
+            a: fmtPct(i.weekend),
+            b: fmtPct(i.weekdays),
+          })
     case 'record':
       return t('{h}: superaste tu mejor racha y ya vas en {n}.', { h: name(i.habitId), n: i.length })
     case 'near-record':
-      return tn(i.remaining, '{h}: te falta {n} cumplimiento para un nuevo récord.', '{h}: te faltan {n} cumplimientos para un nuevo récord.', { h: name(i.habitId) })
+      return tn(
+        i.remaining,
+        '{h}: te falta {n} cumplimiento para un nuevo récord.',
+        '{h}: te faltan {n} cumplimientos para un nuevo récord.',
+        { h: name(i.habitId) },
+      )
     case 'near-milestone':
-      return tn(i.remaining, '{h}: estás a {n} cumplimiento del hito de {x}.', '{h}: estás a {n} cumplimientos del hito de {x}.', { h: name(i.habitId), x: i.threshold })
+      return tn(
+        i.remaining,
+        '{h}: estás a {n} cumplimiento del hito de {x}.',
+        '{h}: estás a {n} cumplimientos del hito de {x}.',
+        { h: name(i.habitId), x: i.threshold },
+      )
     case 'last30':
-      return t('En los últimos 30 días cumpliste {a} de {b} objetivos.', { a: fmtNumber(i.done), b: fmtNumber(i.total) })
+      return t('En los últimos 30 días cumpliste {a} de {b} objetivos.', {
+        a: fmtNumber(i.done),
+        b: fmtNumber(i.total),
+      })
     case 'time':
       return t('Este mes has dedicado {x} a tus hábitos de tiempo.', { x: fmtMinutes(i.minutes) })
     case 'attention':
-      return t('{h} necesita atención: {p} de cumplimiento en 30 días. Una meta más pequeña puede ayudarte a retomarlo.', { h: name(i.habitId), p: fmtPct(i.rate) })
+      return t(
+        '{h} necesita atención: {p} de cumplimiento en 30 días. Una meta más pequeña puede ayudarte a retomarlo.',
+        { h: name(i.habitId), p: fmtPct(i.rate) },
+      )
     case 'break-point':
-      return t('{h}: {a} de tus {b} interrupciones fueron en {day}.', { h: name(i.habitId), a: i.count, b: i.total, day: t(WEEKDAYS[i.weekday - 1]!) })
+      return t('{h}: {a} de tus {b} interrupciones fueron en {day}.', {
+        h: name(i.habitId),
+        a: i.count,
+        b: i.total,
+        day: t(WEEKDAYS[i.weekday - 1]!),
+      })
     case 'recovery':
-      return tn(i.days, '{h}: cuando fallas, sueles volver en {n} día.', '{h}: cuando fallas, sueles volver en {n} días.', { h: name(i.habitId) })
+      return tn(
+        i.days,
+        '{h}: cuando fallas, sueles volver en {n} día.',
+        '{h}: cuando fallas, sueles volver en {n} días.',
+        { h: name(i.habitId) },
+      )
   }
 }
 
@@ -180,7 +224,10 @@ export function backupErrorText(e: BackupError): string {
     case 'newer-version':
       return t('El respaldo viene de una versión más nueva de Surco. Actualiza la app e inténtalo otra vez.')
     case 'invalid-record':
-      return t('El respaldo tiene un registro dañado ({table}, posición {n}). No se importó nada.', { table: e.table, n: e.index + 1 })
+      return t('El respaldo tiene un registro dañado ({table}, posición {n}). No se importó nada.', {
+        table: e.table,
+        n: e.index + 1,
+      })
     case 'missing-table':
       return t('Al respaldo le falta una sección ({table}). No se importó nada.', { table: e.table })
     case 'duplicate-id':

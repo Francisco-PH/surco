@@ -18,21 +18,48 @@ export function GoalSheet({ tl, goal, onClose }: { tl: Timeline; goal?: CustomGo
   const { habit } = tl.bundle
   const v = lastVersion(tl.bundle)
   const timed = habit.kind === 'duration'
-  const metrics: GoalMetric[] = ['done', ...(isPeriod(v.schedule) ? (['sessions'] as const) : []), ...(habit.kind === 'quantity' || timed ? (['amount'] as const) : []), 'streak', 'consistency']
-  const [metric, setMetric] = useState<GoalMetric>(goal?.metric ?? (timed || habit.kind === 'quantity' ? 'amount' : 'done'))
-  const [target, setTarget] = useState(goal ? String(goal.metric === 'amount' && timed ? goal.target / 60 : goal.target) : '')
+  const metrics: GoalMetric[] = [
+    'done',
+    ...(isPeriod(v.schedule) ? (['sessions'] as const) : []),
+    ...(habit.kind === 'quantity' || timed ? (['amount'] as const) : []),
+    'streak',
+    'consistency',
+  ]
+  const [metric, setMetric] = useState<GoalMetric>(
+    goal?.metric ?? (timed || habit.kind === 'quantity' ? 'amount' : 'done'),
+  )
+  const [target, setTarget] = useState(
+    goal ? String(goal.metric === 'amount' && timed ? goal.target / 60 : goal.target) : '',
+  )
   const [name, setName] = useState(goal?.name ?? '')
   const [description, setDescription] = useState(goal?.description ?? '')
   const [windowDays, setWindow] = useState(goal?.windowDays ?? 90)
   const [fromStart, setFromStart] = useState(goal ? goal.from === null : true)
   const [tried, setTried] = useState(false)
   const n = Number(target.replace(',', '.'))
-  const bad = !Number.isFinite(n) || n <= 0 || (metric === 'consistency' && n > 100) || (metric !== 'amount' && metric !== 'consistency' && !Number.isInteger(n))
-  const label = { done: t('¿Cuántos cumplimientos?'), sessions: t('¿Cuántas sesiones?'), amount: timed ? t('¿Cuántas horas?') : t('¿Cuántos {u}?', { u: v.goal.unit || t('en total') }), streak: t('¿Cuántos seguidos?'), consistency: t('¿Qué porcentaje?') }[metric]
+  const bad =
+    !Number.isFinite(n) ||
+    n <= 0 ||
+    (metric === 'consistency' && n > 100) ||
+    (metric !== 'amount' && metric !== 'consistency' && !Number.isInteger(n))
+  const label = {
+    done: t('¿Cuántos cumplimientos?'),
+    sessions: t('¿Cuántas sesiones?'),
+    amount: timed ? t('¿Cuántas horas?') : t('¿Cuántos {u}?', { u: v.goal.unit || t('en total') }),
+    streak: t('¿Cuántos seguidos?'),
+    consistency: t('¿Qué porcentaje?'),
+  }[metric]
   const submit = () => {
     setTried(true)
     if (bad) return
-    const auto = metric === 'amount' ? (timed ? t('{n} horas de {h}', { n, h: habit.name }) : t('{n} {u}', { n, u: v.goal.unit })) : metric === 'consistency' ? t('{n} % durante {d} días', { n, d: windowDays }) : t('{n} {m}', { n, m: metricName(metric).toLowerCase() })
+    const auto =
+      metric === 'amount'
+        ? timed
+          ? t('{n} horas de {h}', { n, h: habit.name })
+          : t('{n} {u}', { n, u: v.goal.unit })
+        : metric === 'consistency'
+          ? t('{n} % durante {d} días', { n, d: windowDays })
+          : t('{n} {m}', { n, m: metricName(metric).toLowerCase() })
     saveGoal({
       ...(goal && { id: goal.id }),
       habitId: habit.id,
@@ -81,8 +108,25 @@ export function GoalSheet({ tl, goal, onClose }: { tl: Timeline; goal?: CustomGo
           </select>
         )}
       </Field>
-      <Field label={label} error={tried && bad ? (metric === 'consistency' ? t('Usa un porcentaje entre 1 y 100.') : t('Escribe un número mayor que cero.')) : null}>
-        {(p) => <input {...p} className="input" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />}
+      <Field
+        label={label}
+        error={
+          tried && bad
+            ? metric === 'consistency'
+              ? t('Usa un porcentaje entre 1 y 100.')
+              : t('Escribe un número mayor que cero.')
+            : null
+        }
+      >
+        {(p) => (
+          <input
+            {...p}
+            className="input"
+            inputMode="decimal"
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+          />
+        )}
       </Field>
       {metric === 'consistency' && (
         <Field label={t('Durante')}>
@@ -99,17 +143,32 @@ export function GoalSheet({ tl, goal, onClose }: { tl: Timeline; goal?: CustomGo
       )}
       <Field label={t('Contar desde')}>
         {(p) => (
-          <select {...p} className="input" value={fromStart ? 'start' : 'today'} onChange={(e) => setFromStart(e.target.value === 'start')}>
+          <select
+            {...p}
+            className="input"
+            value={fromStart ? 'start' : 'today'}
+            onChange={(e) => setFromStart(e.target.value === 'start')}
+          >
             <option value="start">{t('El inicio del hábito')}</option>
             <option value="today">{goal?.from ? fmtDate(today) : t('Hoy')}</option>
           </select>
         )}
       </Field>
       <Field label={t('Nombre')} optional={t('(opcional)')}>
-        {(p) => <input {...p} className="input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />}
+        {(p) => (
+          <input {...p} className="input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+        )}
       </Field>
       <Field label={t('Descripción')} optional={t('(opcional)')}>
-        {(p) => <textarea {...p} className="input" value={description} maxLength={400} onChange={(e) => setDescription(e.target.value)} />}
+        {(p) => (
+          <textarea
+            {...p}
+            className="input"
+            value={description}
+            maxLength={400}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        )}
       </Field>
     </Sheet>
   )
@@ -132,8 +191,16 @@ export function GoalCard({ tl, goal, onOpen }: { tl: Timeline; goal: CustomGoal;
         {p.reachedOn !== null
           ? t('Alcanzada el {d}', { d: fmtDate(p.reachedOn) })
           : goal.metric === 'consistency'
-            ? t('Vas en {a} de {b} durante {d} días', { a: goalAmount(goal, h, unit, p.current), b: goalAmount(goal, h, unit, p.target), d: goal.windowDays ?? 90 })
-            : t('{a} de {b} · faltan {c}', { a: goalAmount(goal, h, unit, p.current), b: goalAmount(goal, h, unit, p.target), c: goalAmount(goal, h, unit, p.remaining) })}
+            ? t('Vas en {a} de {b} durante {d} días', {
+                a: goalAmount(goal, h, unit, p.current),
+                b: goalAmount(goal, h, unit, p.target),
+                d: goal.windowDays ?? 90,
+              })
+            : t('{a} de {b} · faltan {c}', {
+                a: goalAmount(goal, h, unit, p.current),
+                b: goalAmount(goal, h, unit, p.target),
+                c: goalAmount(goal, h, unit, p.remaining),
+              })}
         {est !== null && ` · ${t('hacia el {d}', { d: fmtDate(est, 'short') })}`}
       </span>
     </button>

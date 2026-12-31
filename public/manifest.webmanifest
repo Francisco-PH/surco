@@ -19,8 +19,18 @@
     { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Registrar hoy", "short_name": "Hoy", "url": "./#/hoy", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Nuevo hábito", "short_name": "Nuevo", "url": "./#/nuevo", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    {
+      "name": "Registrar hoy",
+      "short_name": "Hoy",
+      "url": "./#/hoy",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Nuevo hábito",
+      "short_name": "Nuevo",
+      "url": "./#/nuevo",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
     { "name": "Calendario", "url": "./#/calendario", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -14,7 +14,15 @@ const MAX = 12
 export function FieldArt({ items, label, stretch }: { items: FurrowItem[]; label: string; stretch?: boolean }) {
   const list = items.length > MAX ? group(items) : items
   return (
-    <svg className="field-art" width="400" height="150" viewBox="0 0 400 150" preserveAspectRatio={stretch ? 'none' : undefined} role="img" aria-label={label}>
+    <svg
+      className="field-art"
+      width="400"
+      height="150"
+      viewBox="0 0 400 150"
+      preserveAspectRatio={stretch ? 'none' : undefined}
+      role="img"
+      aria-label={label}
+    >
       {list.map((it, i) => {
         const c = furrow(i, list.length)
         const w = furrowDepth(it.streak)

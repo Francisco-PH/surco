@@ -64,8 +64,7 @@ export function fromSnapshot(s: Snapshot): Memory {
 
 export function toSnapshot(m: Memory): Snapshot {
   const s = emptySnapshot()
-  for (const t of TABLE_NAMES)
-    if (t !== 'entries') (s as unknown as Record<string, unknown[]>)[t] = [...m[t].values()]
+  for (const t of TABLE_NAMES) if (t !== 'entries') (s as unknown as Record<string, unknown[]>)[t] = [...m[t].values()]
   s.entries = [...m.entries.values()].flatMap((x) => [...x.values()])
   return s
 }

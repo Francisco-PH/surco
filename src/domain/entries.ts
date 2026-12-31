@@ -30,12 +30,7 @@ function base(prev: HabitEntry | undefined, c: EntryContext): HabitEntry {
 }
 
 /** Fija el valor del día. Repetir la misma operación no duplica nada. */
-export function setValue(
-  prev: HabitEntry | undefined,
-  value: number,
-  c: EntryContext,
-  confirmed = false,
-): HabitEntry {
+export function setValue(prev: HabitEntry | undefined, value: number, c: EntryContext, confirmed = false): HabitEntry {
   const e = base(prev, c)
   const v = round(Math.max(0, Number.isFinite(value) ? value : 0))
   return {

@@ -3,7 +3,9 @@
   var pref = 'system'
   try {
     pref = localStorage.getItem('surco:tema') || 'system'
-  } catch (e) {}
+  } catch {
+    /* modo privado: se usa el tema del sistema */
+  }
   var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 })()

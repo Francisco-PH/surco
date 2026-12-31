@@ -8,7 +8,9 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 const root = import.meta.dirname
 
 const walk = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]))
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+  )
 
 /** Genera sw.js con la lista exacta de archivos y una versión que depende de su contenido. */
 function serviceWorker(): Plugin {
@@ -25,8 +27,8 @@ function serviceWorker(): Plugin {
       for (const f of files.sort()) hash.update(relative(out, f)).update(readFileSync(f))
       const list = files.map((f) => relative(out, f).split(sep).join('/'))
       const code = readFileSync(join(root, 'src/sw/sw.js'), 'utf8')
-        .replace("'__VERSION__'", JSON.stringify(`${pkg.version}-${hash.digest('hex').slice(0, 10)}`))
-        .replace('__FILES__', JSON.stringify(list))
+        .replace("= '__VERSION__'", () => '= ' + JSON.stringify(`${pkg.version}-${hash.digest('hex').slice(0, 10)}`))
+        .replace('= __FILES__', () => `= ${JSON.stringify(list)}`)
       writeFileSync(join(out, 'sw.js'), code)
     },
   }

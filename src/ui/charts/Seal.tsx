@@ -22,7 +22,13 @@ export const Seal = memo(function Seal({
   const text = label ?? fmtCompact(n)
   const fs = text.length > 5 ? 12 : text.length > 4 ? 14 : text.length > 3 ? 18 : text.length > 2 ? 22 : 28
   return (
-    <svg className={`seal${reached ? ' on' : ''}${animate ? ' animate' : ''}`} width={size} height={size} viewBox="-50 -50 100 100" aria-hidden>
+    <svg
+      className={`seal${reached ? ' on' : ''}${animate ? ' animate' : ''}`}
+      width={size}
+      height={size}
+      viewBox="-50 -50 100 100"
+      aria-hidden
+    >
       <circle r="47" className="seal-disc" />
       {reached && (
         <g className="seal-lines">

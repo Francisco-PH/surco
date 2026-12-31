@@ -1,14 +1,4 @@
-import {
-  byWeekday,
-  habitStats,
-
-  rate,
-
-  summarize,
-  tallyHabit,
-  type Dataset,
-  type Range,
-} from './analytics'
+import { byWeekday, habitStats, rate, summarize, tallyHabit, type Dataset, type Range } from './analytics'
 import { startOfMonth, weekday } from './dates'
 import { activePause } from './habits'
 import { tracksOf } from './milestones'
@@ -46,7 +36,8 @@ export function insightsOf(ds: Dataset): Insight[] {
     const id = tl.bundle.habit.id
     const before = s.runs.slice(0, -1).filter((r) => r.unit === s.unit)
     const prevBest = Math.max(0, ...before.map((r) => r.length))
-    if (prevBest >= 3 && s.current > prevBest) records.push({ id: 'record', tone: 'up', habitId: id, length: s.current })
+    if (prevBest >= 3 && s.current > prevBest)
+      records.push({ id: 'record', tone: 'up', habitId: id, length: s.current })
     else if (s.best >= 5 && s.current > 0 && s.toRecord <= 3 && s.current < s.best)
       out.push({ id: 'near-record', tone: 'neutral', habitId: id, remaining: s.toRecord })
     const done = tracksOf(tl)[0]!
@@ -67,9 +58,7 @@ export function insightsOf(ds: Dataset): Insight[] {
   }
 
   const wd = byWeekday(ds, { from: t - 89, to: t })
-  const rated = wd
-    .map((x, i) => ({ weekday: i + 1, n: x.eligible, rate: rate(x) }))
-    .filter((x) => x.n >= 6)
+  const rated = wd.map((x, i) => ({ weekday: i + 1, n: x.eligible, rate: rate(x) })).filter((x) => x.n >= 6)
   if (rated.length >= 5) {
     const sorted = [...rated].sort((a, b) => b.rate! - a.rate!)
     if (sorted[0]!.rate! - sorted[1]!.rate! >= 0.03)
@@ -145,4 +134,3 @@ function sum(ds: Dataset, r: Range) {
   }
   return { done, eligible, partial: 0, missed: 0, norecord: 0, effort: 0 }
 }
-

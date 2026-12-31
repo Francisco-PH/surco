@@ -22,7 +22,13 @@ export function Focus({ id, moment }: { id?: string | undefined; moment?: string
   const routine = MOMENTS.includes(moment as Moment)
   // La lista se fija al entrar para que completar uno no mueva los demás.
   const [queue] = useState(() =>
-    routine ? active.timelines.filter((tl) => tl.bundle.habit.moment === moment && dayInfo(tl, today).state === 'pending').map((tl) => tl.bundle.habit.id) : id ? [id] : [],
+    routine
+      ? active.timelines
+          .filter((tl) => tl.bundle.habit.moment === moment && dayInfo(tl, today).state === 'pending')
+          .map((tl) => tl.bundle.habit.id)
+      : id
+        ? [id]
+        : [],
   )
   const [at, setAt] = useState(0)
   const tl = active.timelines.find((x) => x.bundle.habit.id === queue[at])
@@ -32,14 +38,26 @@ export function Focus({ id, moment }: { id?: string | undefined; moment?: string
       <div className="focus on-field">
         <div className="focus-center">
           <h1>{queue.length ? t('Secuencia terminada') : t('No hay nada pendiente aquí')}</h1>
-          <p>{queue.length ? t('Buen trabajo. Lo hecho ya está registrado.') : t('Vuelve cuando quieras concentrarte en un hábito.')}</p>
+          <p>
+            {queue.length
+              ? t('Buen trabajo. Lo hecho ya está registrado.')
+              : t('Vuelve cuando quieras concentrarte en un hábito.')}
+          </p>
           <button type="button" className="btn gold" onClick={() => back('hoy')}>
             {t('Volver a Hoy')}
           </button>
         </div>
       </div>
     )
-  return <Step key={tl.bundle.habit.id} tl={tl} title={routine ? `${momentName(moment as Moment)} · ${at + 1}/${queue.length}` : t('Concentración')} onNext={routine ? next : () => back('hoy')} routine={routine} />
+  return (
+    <Step
+      key={tl.bundle.habit.id}
+      tl={tl}
+      title={routine ? `${momentName(moment as Moment)} · ${at + 1}/${queue.length}` : t('Concentración')}
+      onNext={routine ? next : () => back('hoy')}
+      routine={routine}
+    />
+  )
 }
 
 function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onNext: () => void; routine: boolean }) {
@@ -64,7 +82,9 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
   }
   const finish = () => {
     const m = finishTimer()
-    toast(m ? t('{x} registrados en {h}', { x: fmtMinutes(m), h: habit.name }) : t('Menos de medio minuto: no se registró'))
+    toast(
+      m ? t('{x} registrados en {h}', { x: fmtMinutes(m), h: habit.name }) : t('Menos de medio minuto: no se registró'),
+    )
     onNext()
   }
   const step = quickStep(g.target)
@@ -73,7 +93,12 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
     <div className="focus on-field">
       <header className="hero-top">
         <span className="grow">{title}</span>
-        <button type="button" className="icon-btn" aria-label={t('Salir')} onClick={() => (mine && ms > 30000 ? setLeaving(true) : back('hoy'))}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t('Salir')}
+          onClick={() => (mine && ms > 30000 ? setLeaving(true) : back('hoy'))}
+        >
           <X size={22} aria-hidden />
         </button>
       </header>
@@ -93,11 +118,21 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
         )}
         <svg className="field-art" width="400" height="110" viewBox="0 20 400 110" aria-hidden>
           <path d={curve.d} className="furrow" fill="none" strokeWidth="9" />
-          {share > 0 && <path d={curve.d} className="furrow-on" fill="none" strokeWidth="9" strokeDasharray={`${curve.length * share} ${curve.length + 20}`} />}
+          {share > 0 && (
+            <path
+              d={curve.d}
+              className="furrow-on"
+              fill="none"
+              strokeWidth="9"
+              strokeDasharray={`${curve.length * share} ${curve.length + 20}`}
+            />
+          )}
         </svg>
         {timed && (
           <p className="focus-note">
-            {left > 0 ? t('Meta de hoy: {x}', { x: fmtMinutes(g.target) }) : t('Meta alcanzada. Puedes seguir o terminar.')}
+            {left > 0
+              ? t('Meta de hoy: {x}', { x: fmtMinutes(g.target) })
+              : t('Meta alcanzada. Puedes seguir o terminar.')}
           </p>
         )}
       </div>
@@ -108,7 +143,11 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
           </button>
         ) : timed ? (
           <>
-            <button type="button" className="btn field-btn" onClick={() => (running ? pauseTimer() : startTimer(habit.id))}>
+            <button
+              type="button"
+              className="btn field-btn"
+              onClick={() => (running ? pauseTimer() : startTimer(habit.id))}
+            >
               {running ? <Pause size={19} aria-hidden /> : <Play size={19} aria-hidden />}
               {running ? t('Pausar') : mine ? t('Continuar') : t('Empezar')}
             </button>

@@ -26,7 +26,8 @@ export async function deliver(blob: Blob, name: string, preferShare = isTouch())
 }
 export const isTouch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 export const isIOS = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 export const isStandalone = () =>
   (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) ||
   (navigator as { standalone?: boolean }).standalone === true

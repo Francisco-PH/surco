@@ -1,14 +1,38 @@
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
-  buckets, daysOf, firstDay, intensity, previousRange, rate, series, summarize, type Dataset, type Range, type Summary,
+  buckets,
+  daysOf,
+  firstDay,
+  intensity,
+  previousRange,
+  rate,
+  series,
+  summarize,
+  type Dataset,
+  type Range,
+  type Summary,
 } from '@/domain/analytics'
 import { monthsIn, shiftView, viewRange, yearOf, type CalendarView } from '@/domain/calendar'
 import { addMonths, civilToDay, isISODate, startOfMonth, toDay, toISO, weekday } from '@/domain/dates'
 import { dayInfo, quotaOn } from '@/domain/timeline'
 import type { DayNum } from '@/domain/types'
 import { t, tn } from '@/i18n'
-import { cap, fmtDate, fmtMinutes, fmtNumber, fmtPct, fmtPoints, fmtRange, monthName, monthShort, monthYear, percent, WEEKDAY_LETTER, WEEKDAYS } from '@/i18n/format'
+import {
+  cap,
+  fmtDate,
+  fmtMinutes,
+  fmtNumber,
+  fmtPct,
+  fmtPoints,
+  fmtRange,
+  monthName,
+  monthShort,
+  monthYear,
+  percent,
+  WEEKDAY_LETTER,
+  WEEKDAYS,
+} from '@/i18n/format'
 import { stateName } from '@/i18n/progress'
 import { useApp } from '@/state/store'
 import { CalendarLegend, MonthCalendar, StateGlyph, useCells } from '../charts/calendar'
@@ -21,8 +45,17 @@ import { Chip, Empty, Field, Section, Segmented, Sheet, Stat } from '../kit'
 import { go } from '../router'
 import { DayNote } from './Today'
 
-export const VIEW_SLUG: Record<CalendarView, string> = { day: 'dia', week: 'semana', month: 'mes', quarter: 'trimestre', semester: 'semestre', year: 'ano', history: 'historial' }
-const fromSlug = (s?: string): CalendarView => (Object.entries(VIEW_SLUG).find(([, v]) => v === s)?.[0] as CalendarView) ?? 'month'
+export const VIEW_SLUG: Record<CalendarView, string> = {
+  day: 'dia',
+  week: 'semana',
+  month: 'mes',
+  quarter: 'trimestre',
+  semester: 'semestre',
+  year: 'ano',
+  history: 'historial',
+}
+const fromSlug = (s?: string): CalendarView =>
+  (Object.entries(VIEW_SLUG).find(([, v]) => v === s)?.[0] as CalendarView) ?? 'month'
 
 export interface Filter {
   habitId: string | null
@@ -32,7 +65,9 @@ export function applyFilter(ds: Dataset, f: Filter): Dataset {
   if (!f.habitId && !f.categoryId) return ds
   return {
     today: ds.today,
-    timelines: ds.timelines.filter((tl) => (f.habitId ? tl.bundle.habit.id === f.habitId : tl.bundle.habit.categoryId === f.categoryId)),
+    timelines: ds.timelines.filter((tl) =>
+      f.habitId ? tl.bundle.habit.id === f.habitId : tl.bundle.habit.categoryId === f.categoryId,
+    ),
   }
 }
 
@@ -47,17 +82,31 @@ export function Calendar({ view: slug, date }: { view?: string | undefined; date
   const [detail, setDetail] = useState<DayNum | null>(null)
   const ds = useMemo(() => applyFilter(all, filter), [all, filter])
   const range = viewRange(view, day, weekStart)
-  const nav = (v: CalendarView, d: DayNum) => go(d === today ? `calendario/${VIEW_SLUG[v]}` : `calendario/${VIEW_SLUG[v]}/${toISO(d)}`, { replace: v === view })
+  const nav = (v: CalendarView, d: DayNum) =>
+    go(d === today ? `calendario/${VIEW_SLUG[v]}` : `calendario/${VIEW_SLUG[v]}/${toISO(d)}`, { replace: v === view })
   const isNow = today >= range.from && today <= range.to
   const title =
-    view === 'day' ? cap(fmtDate(day, 'full')) : view === 'week' ? fmtRange(range.from, range.to) : view === 'month' ? monthYear(day) : view === 'quarter' ? t('{a} a {b} {y}', { a: cap(monthShort(range.from)), b: monthShort(range.to), y: yearOf(range.to) }) : view === 'semester' ? fmtSpan(range) : String(yearOf(day))
+    view === 'day'
+      ? cap(fmtDate(day, 'full'))
+      : view === 'week'
+        ? fmtRange(range.from, range.to)
+        : view === 'month'
+          ? monthYear(day)
+          : view === 'quarter'
+            ? t('{a} a {b} {y}', { a: cap(monthShort(range.from)), b: monthShort(range.to), y: yearOf(range.to) })
+            : view === 'semester'
+              ? fmtSpan(range)
+              : String(yearOf(day))
   if (!all.timelines.length)
     return (
       <div className="screen">
         <header className="topbar">
           <h1>{t('Calendario')}</h1>
         </header>
-        <Empty title={t('Aquí verás tu constancia')} body={t('Cada registro pinta un día. Crea un hábito para empezar.')}>
+        <Empty
+          title={t('Aquí verás tu constancia')}
+          body={t('Cada registro pinta un día. Crea un hábito para empezar.')}
+        >
           <button type="button" className="btn primary" onClick={() => go('nuevo')}>
             {t('Crear hábito')}
           </button>
@@ -88,11 +137,21 @@ export function Calendar({ view: slug, date }: { view?: string | undefined; date
       />
       {view !== 'history' && (
         <div className="period">
-          <button type="button" className="icon-btn" onClick={() => nav(view, shiftView(view, day, -1))} aria-label={t('Periodo anterior')}>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => nav(view, shiftView(view, day, -1))}
+            aria-label={t('Periodo anterior')}
+          >
             <ChevronLeft size={22} aria-hidden />
           </button>
           <h2 aria-live="polite">{title}</h2>
-          <button type="button" className="icon-btn" onClick={() => nav(view, shiftView(view, day, 1))} aria-label={t('Periodo siguiente')}>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => nav(view, shiftView(view, day, 1))}
+            aria-label={t('Periodo siguiente')}
+          >
             <ChevronRight size={22} aria-hidden />
           </button>
           {!isNow && (
@@ -117,7 +176,9 @@ export function Calendar({ view: slug, date }: { view?: string | undefined; date
   )
 }
 const fmtSpan = (r: Range) =>
-  yearOf(r.from) === yearOf(r.to) ? t('{a} a {b} {y}', { a: cap(monthShort(r.from)), b: monthShort(r.to), y: yearOf(r.to) }) : t('{a} {x} a {b} {y}', { a: cap(monthShort(r.from)), x: yearOf(r.from), b: monthShort(r.to), y: yearOf(r.to) })
+  yearOf(r.from) === yearOf(r.to)
+    ? t('{a} a {b} {y}', { a: cap(monthShort(r.from)), b: monthShort(r.to), y: yearOf(r.to) })
+    : t('{a} {x} a {b} {y}', { a: cap(monthShort(r.from)), x: yearOf(r.from), b: monthShort(r.to), y: yearOf(r.to) })
 
 interface ViewProps {
   ds: Dataset
@@ -131,7 +192,11 @@ interface ViewProps {
 
 export function FilterButton({ filter, onOpen }: { filter: Filter; onOpen: () => void }) {
   const memory = useApp((s) => s.memory)
-  const name = filter.habitId ? memory.habits.get(filter.habitId)?.name : filter.categoryId ? memory.categories.get(filter.categoryId)?.name : null
+  const name = filter.habitId
+    ? memory.habits.get(filter.habitId)?.name
+    : filter.categoryId
+      ? memory.categories.get(filter.categoryId)?.name
+      : null
   return (
     <button type="button" className="btn sm filter-btn" onClick={onOpen}>
       <SlidersHorizontal size={16} aria-hidden />
@@ -139,14 +204,24 @@ export function FilterButton({ filter, onOpen }: { filter: Filter; onOpen: () =>
     </button>
   )
 }
-export function FilterSheet({ filter, onChange, onClose }: { filter: Filter; onChange: (f: Filter) => void; onClose: () => void }) {
+export function FilterSheet({
+  filter,
+  onChange,
+  onClose,
+}: {
+  filter: Filter
+  onChange: (f: Filter) => void
+  onClose: () => void
+}) {
   const { all } = useDatasets()
   const cats = useApp((s) => s.memory.categories)
   const pick = (f: Filter) => {
     onChange(f)
     onClose()
   }
-  const used = [...cats.values()].filter((c) => all.timelines.some((tl) => tl.bundle.habit.categoryId === c.id)).sort((a, b) => a.order - b.order)
+  const used = [...cats.values()]
+    .filter((c) => all.timelines.some((tl) => tl.bundle.habit.categoryId === c.id))
+    .sort((a, b) => a.order - b.order)
   return (
     <Sheet title={t('Ver datos de')} onClose={onClose}>
       <div className="chips wrap">
@@ -158,7 +233,11 @@ export function FilterSheet({ filter, onChange, onClose }: { filter: Filter; onC
         <Section title={t('Categorías')}>
           <div className="chips wrap">
             {used.map((c) => (
-              <Chip key={c.id} on={filter.categoryId === c.id} onClick={() => pick({ habitId: null, categoryId: c.id })}>
+              <Chip
+                key={c.id}
+                on={filter.categoryId === c.id}
+                onClick={() => pick({ habitId: null, categoryId: c.id })}
+              >
                 {c.name}
               </Chip>
             ))}
@@ -168,7 +247,12 @@ export function FilterSheet({ filter, onChange, onClose }: { filter: Filter; onC
       <Section title={t('Un hábito')}>
         <div className="chips wrap">
           {all.timelines.map(({ bundle: { habit: h } }) => (
-            <Chip key={h.id} on={filter.habitId === h.id} color={h.color} onClick={() => pick({ habitId: h.id, categoryId: null })}>
+            <Chip
+              key={h.id}
+              on={filter.habitId === h.id}
+              color={h.color}
+              onClick={() => pick({ habitId: h.id, categoryId: null })}
+            >
               <span className="tint">
                 <HabitIcon name={h.icon} size={16} />
               </span>
@@ -187,7 +271,11 @@ export function PeriodStats({ s }: { s: Summary }) {
   return (
     <dl className="stats panel">
       <Stat label={t('Cumplimiento')} value={fmtPct(s.rate)} note={s.delta !== null && <Delta x={s.delta} />} />
-      <Stat label={t('Objetivos cumplidos')} value={fmtNumber(s.tally.done)} note={t('de {n}', { n: fmtNumber(s.tally.eligible) })} />
+      <Stat
+        label={t('Objetivos cumplidos')}
+        value={fmtNumber(s.tally.done)}
+        note={t('de {n}', { n: fmtNumber(s.tally.eligible) })}
+      />
       <Stat label={t('Días completos')} value={s.perfectDays} />
       <Stat label={t('Días con actividad')} value={s.activeDays} />
       {s.minutes > 0 && <Stat label={t('Tiempo invertido')} value={fmtMinutes(s.minutes)} />}
@@ -209,7 +297,17 @@ function DayView({ ds, day, today }: ViewProps) {
     </>
   )
 }
-function DayList({ ds, day, today, onOpen }: { ds: Dataset; day: DayNum; today: DayNum; onOpen: (id: string) => void }) {
+function DayList({
+  ds,
+  day,
+  today,
+  onOpen,
+}: {
+  ds: Dataset
+  day: DayNum
+  today: DayNum
+  onOpen: (id: string) => void
+}) {
   const notes = useApp((s) => s.memory.notes)
   const [noting, setNoting] = useState(false)
   const iso = toISO(day)
@@ -217,7 +315,9 @@ function DayList({ ds, day, today, onOpen }: { ds: Dataset; day: DayNum; today: 
   const off = ds.timelines.filter((tl) => dayInfo(tl, day).state === 'unscheduled')
   const agg = daysOf(ds).get(day)
   const v = day <= today ? intensity(agg) : null
-  const texts = [...notes.values()].filter((n) => n.date === iso && (n.kind === 'day' || ds.timelines.some((tl) => tl.bundle.habit.id === n.habitId)))
+  const texts = [...notes.values()].filter(
+    (n) => n.date === iso && (n.kind === 'day' || ds.timelines.some((tl) => tl.bundle.habit.id === n.habitId)),
+  )
   const dayNote = texts.find((n) => n.kind === 'day')
   return (
     <>
@@ -284,7 +384,9 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
   const agg = daysOf(ds)
   const s = useMemo(() => summarize(ds, range, { from: range.from - 7, to: range.to - 7 }), [ds, range])
   const rows = ds.timelines.filter((tl) => days.some((d) => dayInfo(tl, d).state !== 'outside'))
-  const quotas = rows.map((tl) => ({ tl, q: quotaOn(tl, Math.min(range.to, Math.max(range.from, today))) })).filter((x) => x.q?.unit === 'week')
+  const quotas = rows
+    .map((tl) => ({ tl, q: quotaOn(tl, Math.min(range.to, Math.max(range.from, today))) }))
+    .filter((x) => x.q?.unit === 'week')
   return (
     <>
       <div className="panel flush">
@@ -320,7 +422,13 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
                     const info = dayInfo(tl, d)
                     return (
                       <td key={d}>
-                        <button type="button" className={`cell st-${info.state}${d === today ? ' now' : ''}`} disabled={info.state === 'outside'} onClick={() => setOpen({ id: h.id, day: d })} aria-label={`${h.name}, ${fmtDate(d, 'full')}: ${stateName(info.state, info.exceeded)}`}>
+                        <button
+                          type="button"
+                          className={`cell st-${info.state}${d === today ? ' now' : ''}`}
+                          disabled={info.state === 'outside'}
+                          onClick={() => setOpen({ id: h.id, day: d })}
+                          aria-label={`${h.name}, ${fmtDate(d, 'full')}: ${stateName(info.state, info.exceeded)}`}
+                        >
                           <StateGlyph state={info.state} />
                         </button>
                       </td>
@@ -337,7 +445,12 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
                 const v = d <= today ? intensity(agg.get(d)) : null
                 return (
                   <td key={d}>
-                    <button type="button" className="num foot-day" onClick={() => onPick(d)} aria-label={t('Ver {d}', { d: fmtDate(d, 'full') })}>
+                    <button
+                      type="button"
+                      className="num foot-day"
+                      onClick={() => onPick(d)}
+                      aria-label={t('Ver {d}', { d: fmtDate(d, 'full') })}
+                    >
                       {v === null ? '–' : percent(v)}
                     </button>
                   </td>
@@ -362,7 +475,16 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
           </ul>
         </Section>
       )}
-      <Section title={t('Resumen de la semana')} action={range.to <= today ? <button type="button" className="btn quiet sm" onClick={() => go(`resumen/semana/${toISO(range.from)}`)}>{t('Revisión semanal')}</button> : undefined}>
+      <Section
+        title={t('Resumen de la semana')}
+        action={
+          range.to <= today ? (
+            <button type="button" className="btn quiet sm" onClick={() => go(`resumen/semana/${toISO(range.from)}`)}>
+              {t('Revisión semanal')}
+            </button>
+          ) : undefined
+        }
+      >
         <PeriodStats s={s} />
         <p className="hint">{weekSentence(s, agg, days, today)}</p>
       </Section>
@@ -372,34 +494,73 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
   )
 }
 function weekSentence(s: Summary, agg: ReturnType<typeof daysOf>, days: DayNum[], today: DayNum): string {
-  const rated = days.filter((d) => d <= today).map((d) => ({ d, v: intensity(agg.get(d)) })).filter((x) => x.v !== null)
+  const rated = days
+    .filter((d) => d <= today)
+    .map((d) => ({ d, v: intensity(agg.get(d)) }))
+    .filter((x) => x.v !== null)
   if (rated.length < 3) return t('Con más días registrados verás aquí el patrón de tu semana.')
   const best = rated.reduce((a, b) => (b.v! > a.v! ? b : a))
   const low = rated.reduce((a, b) => (b.v! < a.v! ? b : a))
   const prev = s.previousRate === null ? '' : ` ${t('La semana anterior cerró en {p}.', { p: fmtPct(s.previousRate) })}`
   if (best.v === low.v) return t('Mantuviste el mismo ritmo todos los días.') + prev
-  return t('Tu mejor día fue el {a} y el más difícil, el {b}.', { a: WEEKDAYS[weekday(best.d) - 1]!, b: WEEKDAYS[weekday(low.d) - 1]! }) + prev
+  return (
+    t('Tu mejor día fue el {a} y el más difícil, el {b}.', {
+      a: WEEKDAYS[weekday(best.d) - 1]!,
+      b: WEEKDAYS[weekday(low.d) - 1]!,
+    }) + prev
+  )
 }
 
 function MonthView({ ds, day, range, today, weekStart, onPick }: ViewProps) {
   const cells = useCells(ds)
-  const cut = { from: range.from, to: Math.min(range.to, Math.max(today, range.from)) }
-  const s = useMemo(() => summarize(ds, cut, previousRange(today <= range.to ? 'month' : 'prevMonth', cut)), [ds, cut.from, cut.to]) // eslint-disable-line react-hooks/exhaustive-deps
+  const { from, to } = range
+  const s = useMemo(() => {
+    const cut = { from, to: Math.min(to, Math.max(today, from)) }
+    return summarize(ds, cut, previousRange(today <= to ? 'month' : 'prevMonth', cut))
+  }, [ds, from, to, today])
   const single = ds.timelines.length === 1
   return (
     <div className="split">
       <div className="stack-s" data-color={single ? ds.timelines[0]!.bundle.habit.color : undefined}>
-        <MonthCalendar month={day} cells={cells} today={today} weekStart={weekStart} onPick={onPick} showState={single} />
+        <MonthCalendar
+          month={day}
+          cells={cells}
+          today={today}
+          weekStart={weekStart}
+          onPick={onPick}
+          showState={single}
+        />
         <CalendarLegend single={single} />
       </div>
-      <Section title={t('Resumen de {m}', { m: monthName(day) })} action={<button type="button" className="btn quiet sm" onClick={() => go(`resumen/mes/${toISO(range.from)}`)}>{t('Ver resumen')}</button>}>
+      <Section
+        title={t('Resumen de {m}', { m: monthName(day) })}
+        action={
+          <button type="button" className="btn quiet sm" onClick={() => go(`resumen/mes/${toISO(range.from)}`)}>
+            {t('Ver resumen')}
+          </button>
+        }
+      >
         <PeriodStats s={s} />
       </Section>
     </div>
   )
 }
 
-function MonthMinis({ ds, months, today, weekStart, nav, quarter }: { ds: Dataset; months: Range[]; today: DayNum; weekStart: 1 | 7; nav: ViewProps['nav']; quarter?: boolean }) {
+function MonthMinis({
+  ds,
+  months,
+  today,
+  weekStart,
+  nav,
+  quarter,
+}: {
+  ds: Dataset
+  months: Range[]
+  today: DayNum
+  weekStart: 1 | 7
+  nav: ViewProps['nav']
+  quarter?: boolean
+}) {
   const cells = useCells(ds)
   const single = ds.timelines.length === 1 ? ds.timelines[0]!.bundle.habit.color : undefined
   return (
@@ -407,11 +568,24 @@ function MonthMinis({ ds, months, today, weekStart, nav, quarter }: { ds: Datase
       {months.map((m) => {
         const r = rate(series(ds, m, 'month', weekStart)[0]!.tally)
         return (
-          <button key={m.from} type="button" onClick={() => nav('month', m.from)} aria-label={t('{m}: {p} de cumplimiento. Abrir mes', { m: monthYear(m.from), p: fmtPct(r) })}>
+          <button
+            key={m.from}
+            type="button"
+            onClick={() => nav('month', m.from)}
+            aria-label={t('{m}: {p} de cumplimiento. Abrir mes', { m: monthYear(m.from), p: fmtPct(r) })}
+          >
             <h3>
-              {cap(quarter ? monthName(m.from) : monthShort(m.from))} <span className="num">{m.from > today ? '' : fmtPct(r)}</span>
+              {cap(quarter ? monthName(m.from) : monthShort(m.from))}{' '}
+              <span className="num">{m.from > today ? '' : fmtPct(r)}</span>
             </h3>
-            <MonthCalendar month={m.from} cells={cells} today={today} weekStart={weekStart} onPick={() => undefined} mini />
+            <MonthCalendar
+              month={m.from}
+              cells={cells}
+              today={today}
+              weekStart={weekStart}
+              onPick={() => undefined}
+              mini
+            />
           </button>
         )
       })}
@@ -439,22 +613,45 @@ function SpanView({ ds, range, today, weekStart, nav, kind }: ViewProps & { kind
       <div className="split">
         <Section title={t('Comparación entre meses')}>
           <div className="panel">
-            <Columns label={t('Cumplimiento por mes')} items={data.byMonth.map(({ m, p }) => ({ key: String(m.from), label: cap(monthShort(m.from)), value: p.rate, highlight: p.rate !== null && p.rate === top }))} />
+            <Columns
+              label={t('Cumplimiento por mes')}
+              items={data.byMonth.map(({ m, p }) => ({
+                key: String(m.from),
+                label: cap(monthShort(m.from)),
+                value: p.rate,
+                highlight: p.rate !== null && p.rate === top,
+              }))}
+            />
           </div>
         </Section>
         <Section title={t('Constancia por semana')}>
           <div className="panel">
-            <LineChart label={t('Cumplimiento semanal del periodo')} points={data.weeks.map((w) => ({ label: fmtDate(w.from, 'short'), value: w.rate, average: w.average }))} averageName={t('Promedio de 4 semanas')} />
+            <LineChart
+              label={t('Cumplimiento semanal del periodo')}
+              points={data.weeks.map((w) => ({ label: fmtDate(w.from, 'short'), value: w.rate, average: w.average }))}
+              averageName={t('Promedio de 4 semanas')}
+            />
           </div>
         </Section>
         <Section title={t('Cómo se repartió')}>
           <div className="panel">
-            <Stacked label={t('Resultados por semana')} items={data.weeks.map((w) => ({ key: String(w.from), label: fmtDate(w.from, 'short'), tally: w.tally }))} />
+            <Stacked
+              label={t('Resultados por semana')}
+              items={data.weeks.map((w) => ({ key: String(w.from), label: fmtDate(w.from, 'short'), tally: w.tally }))}
+            />
           </div>
         </Section>
         <Section title={t('Resumen')}>
           <PeriodStats s={data.s} />
-          {run && <p className="hint">{t('Tu mejor tramo fue del {a} al {b}, con {p} de cumplimiento.', { a: fmtDate(run.from, 'short'), b: fmtDate(run.to, 'short'), p: fmtPct(run.rate) })}</p>}
+          {run && (
+            <p className="hint">
+              {t('Tu mejor tramo fue del {a} al {b}, con {p} de cumplimiento.', {
+                a: fmtDate(run.from, 'short'),
+                b: fmtDate(run.to, 'short'),
+                p: fmtPct(run.rate),
+              })}
+            </p>
+          )}
         </Section>
       </div>
     </>
@@ -492,12 +689,36 @@ function YearView({ ds, range, today, weekStart, nav }: ViewProps) {
       <div className="split">
         <Section title={t('Mes a mes')}>
           <div className="panel">
-            <Columns label={t('Cumplimiento por mes')} items={points.map((p, i) => ({ key: String(i), label: cap(monthShort(p.from)).charAt(0), value: p.rate, highlight: p.rate !== null && p.rate === top, note: monthName(p.from) }))} />
+            <Columns
+              label={t('Cumplimiento por mes')}
+              items={points.map((p, i) => ({
+                key: String(i),
+                label: cap(monthShort(p.from)).charAt(0),
+                value: p.rate,
+                highlight: p.rate !== null && p.rate === top,
+                note: monthName(p.from),
+              }))}
+            />
           </div>
         </Section>
-        <Section title={t('Resumen del año')} action={<button type="button" className="btn quiet sm" onClick={() => go(`resumen/ano/${toISO(range.from)}`)}>{t('Ver resumen')}</button>}>
+        <Section
+          title={t('Resumen del año')}
+          action={
+            <button type="button" className="btn quiet sm" onClick={() => go(`resumen/ano/${toISO(range.from)}`)}>
+              {t('Ver resumen')}
+            </button>
+          }
+        >
           <PeriodStats s={s} />
-          {run && <p className="hint">{t('Tu mejor tramo fue del {a} al {b}, con {p} de cumplimiento.', { a: fmtDate(run.from, 'short'), b: fmtDate(run.to, 'short'), p: fmtPct(run.rate) })}</p>}
+          {run && (
+            <p className="hint">
+              {t('Tu mejor tramo fue del {a} al {b}, con {p} de cumplimiento.', {
+                a: fmtDate(run.from, 'short'),
+                b: fmtDate(run.to, 'short'),
+                p: fmtPct(run.rate),
+              })}
+            </p>
+          )}
         </Section>
       </div>
     </>
@@ -506,24 +727,41 @@ function YearView({ ds, range, today, weekStart, nav }: ViewProps) {
 
 function HistoryView({ ds, today, weekStart, nav }: ViewProps) {
   const first = firstDay(ds)
-  const years = Array.from({ length: yearOf(today) - yearOf(first) + 1 }, (_, i) => yearOf(today) - i)
   const [a, setA] = useState({ from: toISO(startOfMonth(startOfMonth(today) - 1)), to: toISO(startOfMonth(today) - 1) })
   const [b, setB] = useState({ from: toISO(startOfMonth(today)), to: toISO(today) })
   const ok = [a, b].every((x) => isISODate(x.from) && isISODate(x.to) && x.from <= x.to)
-  const rows = useMemo(() => years.map((y) => ({ y, s: summarize(ds, { from: civilToDay(y, 1, 1), to: Math.min(today, civilToDay(y, 12, 31)) }, null) })), [ds, today]) // eslint-disable-line react-hooks/exhaustive-deps
-  const cmp = useMemo(() => (ok ? [a, b].map((x) => summarize(ds, { from: toDay(x.from), to: toDay(x.to) }, null)) : null), [ds, a, b, ok])
-  const allMonths = useMemo(() => buckets({ from: first, to: today }, 'month', weekStart).map((m) => series(ds, m, 'month', weekStart)[0]!), [ds, first, today, weekStart])
+  const rows = useMemo(
+    () =>
+      Array.from({ length: yearOf(today) - yearOf(first) + 1 }, (_, i) => yearOf(today) - i).map((y) => ({
+        y,
+        s: summarize(ds, { from: civilToDay(y, 1, 1), to: Math.min(today, civilToDay(y, 12, 31)) }, null),
+      })),
+    [ds, first, today],
+  )
+  const cmp = useMemo(
+    () => (ok ? [a, b].map((x) => summarize(ds, { from: toDay(x.from), to: toDay(x.to) }, null)) : null),
+    [ds, a, b, ok],
+  )
+  const allMonths = useMemo(
+    () => buckets({ from: first, to: today }, 'month', weekStart).map((m) => series(ds, m, 'month', weekStart)[0]!),
+    [ds, first, today, weekStart],
+  )
   return (
     <>
       <Section title={t('Por año')}>
         <ul className="list">
           {rows.map(({ y, s }) => (
             <li key={y}>
-              <button type="button" className="link-row" onClick={() => nav('year', y === yearOf(today) ? today : civilToDay(y, 1, 1))}>
+              <button
+                type="button"
+                className="link-row"
+                onClick={() => nav('year', y === yearOf(today) ? today : civilToDay(y, 1, 1))}
+              >
                 <span className="grow">
                   <span className="title num">{y}</span>
                   <span className="hint">
-                    {tn(s.completions, '{n} cumplimiento', '{n} cumplimientos')} · {tn(s.perfectDays, '{n} día completo', '{n} días completos')}
+                    {tn(s.completions, '{n} cumplimiento', '{n} cumplimientos')} ·{' '}
+                    {tn(s.perfectDays, '{n} día completo', '{n} días completos')}
                   </span>
                 </span>
                 <b className="num">{fmtPct(s.rate)}</b>
@@ -535,7 +773,15 @@ function HistoryView({ ds, today, weekStart, nav }: ViewProps) {
       </Section>
       <Section title={t('Toda tu evolución')}>
         <div className="panel">
-          <LineChart label={t('Cumplimiento mensual desde el inicio')} points={withAverage(allMonths).map((p) => ({ label: `${monthShort(p.from)} ${String(yearOf(p.from)).slice(2)}`, value: p.rate, average: p.avg }))} averageName={t('Promedio de 3 meses')} />
+          <LineChart
+            label={t('Cumplimiento mensual desde el inicio')}
+            points={withAverage(allMonths).map((p) => ({
+              label: `${monthShort(p.from)} ${String(yearOf(p.from)).slice(2)}`,
+              value: p.rate,
+              average: p.avg,
+            }))}
+            averageName={t('Promedio de 3 meses')}
+          />
         </div>
       </Section>
       <Section title={t('Comparar dos periodos')}>
@@ -549,8 +795,30 @@ function HistoryView({ ds, today, weekStart, nav }: ViewProps) {
             <fieldset key={label}>
               <legend className="label">{label}</legend>
               <div className="pair">
-                <Field label={t('Desde')}>{(p) => <input {...p} type="date" className="input" value={v.from} max={toISO(today)} onChange={(e) => set({ ...v, from: e.target.value })} />}</Field>
-                <Field label={t('Hasta')}>{(p) => <input {...p} type="date" className="input" value={v.to} max={toISO(today)} onChange={(e) => set({ ...v, to: e.target.value })} />}</Field>
+                <Field label={t('Desde')}>
+                  {(p) => (
+                    <input
+                      {...p}
+                      type="date"
+                      className="input"
+                      value={v.from}
+                      max={toISO(today)}
+                      onChange={(e) => set({ ...v, from: e.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={t('Hasta')}>
+                  {(p) => (
+                    <input
+                      {...p}
+                      type="date"
+                      className="input"
+                      value={v.to}
+                      max={toISO(today)}
+                      onChange={(e) => set({ ...v, to: e.target.value })}
+                    />
+                  )}
+                </Field>
               </div>
             </fieldset>
           ))}

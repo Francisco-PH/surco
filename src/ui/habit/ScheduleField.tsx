@@ -8,7 +8,17 @@ import { Chip, Segmented } from '../kit'
 type Mode = 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'monthdays' | 'interval'
 
 /** Editor de frecuencia. Los límites solo admiten programación por día. */
-export function ScheduleField({ value, kind, onChange, error }: { value: Schedule; kind: HabitKind; onChange: (s: Schedule) => void; error?: string | null | undefined }) {
+export function ScheduleField({
+  value,
+  kind,
+  onChange,
+  error,
+}: {
+  value: Schedule
+  kind: HabitKind
+  onChange: (s: Schedule) => void
+  error?: string | null | undefined
+}) {
   const today = useToday()
   const { weekStart } = useSettings()
   const anchor = toISO(today)
@@ -45,14 +55,25 @@ export function ScheduleField({ value, kind, onChange, error }: { value: Schedul
         <>
           <div className="chips days" role="group" aria-label={t('Días de la semana')}>
             {WEEKDAY_LETTER.map((l, i) => (
-              <button key={i} type="button" className="chip day" aria-pressed={value.days.includes(i + 1)} aria-label={t(WEEKDAYS[i]!)} onClick={() => onChange({ ...value, days: toggle(value.days, i + 1) })}>
+              <button
+                key={i}
+                type="button"
+                className="chip day"
+                aria-pressed={value.days.includes(i + 1)}
+                aria-label={t(WEEKDAYS[i]!)}
+                onClick={() => onChange({ ...value, days: toggle(value.days, i + 1) })}
+              >
                 {l}
               </button>
             ))}
           </div>
           <label className="row-setting flat">
             <span className="grow">{t('Repetir')}</span>
-            <select className="input" value={value.everyWeeks} onChange={(e) => onChange({ ...value, everyWeeks: +e.target.value })}>
+            <select
+              className="input"
+              value={value.everyWeeks}
+              onChange={(e) => onChange({ ...value, everyWeeks: +e.target.value })}
+            >
               {[1, 2, 3, 4].map((n) => (
                 <option key={n} value={n}>
                   {n === 1 ? t('cada semana') : t('cada {n} semanas', { n })}
@@ -81,7 +102,11 @@ export function ScheduleField({ value, kind, onChange, error }: { value: Schedul
               min={1}
               max={value.type === 'weekly' ? 7 : 28}
               onChange={(times) => onChange({ ...value, times })}
-              text={value.type === 'weekly' ? tn(value.times, '{n} día por semana', '{n} días por semana') : tn(value.times, '{n} día al mes', '{n} días al mes')}
+              text={
+                value.type === 'weekly'
+                  ? tn(value.times, '{n} día por semana', '{n} días por semana')
+                  : tn(value.times, '{n} día al mes', '{n} días al mes')
+              }
             />
           )}
           <p className="hint">
@@ -95,7 +120,12 @@ export function ScheduleField({ value, kind, onChange, error }: { value: Schedul
         <>
           <div className="month-picker" role="group" aria-label={t('Días del mes')}>
             {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-              <button key={d} type="button" aria-pressed={value.days.includes(d)} onClick={() => onChange({ ...value, days: toggle(value.days, d) })}>
+              <button
+                key={d}
+                type="button"
+                aria-pressed={value.days.includes(d)}
+                onClick={() => onChange({ ...value, days: toggle(value.days, d) })}
+              >
                 {d}
               </button>
             ))}
@@ -107,7 +137,13 @@ export function ScheduleField({ value, kind, onChange, error }: { value: Schedul
         </>
       )}
       {value.type === 'interval' && (
-        <Stepper value={value.every} min={2} max={365} onChange={(every) => onChange({ ...value, every })} text={t('Cada {n} días', { n: value.every })} />
+        <Stepper
+          value={value.every}
+          min={2}
+          max={365}
+          onChange={(every) => onChange({ ...value, every })}
+          text={t('Cada {n} días', { n: value.every })}
+        />
       )}
       {error && (
         <p className="error" role="alert">
@@ -118,14 +154,40 @@ export function ScheduleField({ value, kind, onChange, error }: { value: Schedul
   )
 }
 
-export function Stepper({ value, min, max, step = 1, onChange, text }: { value: number; min: number; max: number; step?: number; onChange: (n: number) => void; text: string }) {
+export function Stepper({
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  text,
+}: {
+  value: number
+  min: number
+  max: number
+  step?: number
+  onChange: (n: number) => void
+  text: string
+}) {
   return (
     <div className="stepper" role="group" aria-label={text}>
-      <button type="button" className="icon-btn outlined" disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))} aria-label={t('Menos')}>
+      <button
+        type="button"
+        className="icon-btn outlined"
+        disabled={value <= min}
+        onClick={() => onChange(Math.max(min, value - step))}
+        aria-label={t('Menos')}
+      >
         −
       </button>
       <output aria-live="polite">{text}</output>
-      <button type="button" className="icon-btn outlined" disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))} aria-label={t('Más')}>
+      <button
+        type="button"
+        className="icon-btn outlined"
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + step))}
+        aria-label={t('Más')}
+      >
         +
       </button>
     </div>

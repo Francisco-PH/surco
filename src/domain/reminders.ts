@@ -85,8 +85,7 @@ export function rrule(b: HabitBundle, r: Reminder, today: DayNum): string {
 /** Primer día, desde hoy, en que el recordatorio aplica. */
 function firstOccurrence(b: HabitBundle, r: Reminder, today: DayNum): DayNum {
   const start = Math.max(today, toDay(b.habit.startDate))
-  for (let d = start; d < start + 400; d++)
-    if (scheduledOn(b, d) !== 'no' && r.days.includes(weekday(d))) return d
+  for (let d = start; d < start + 400; d++) if (scheduledOn(b, d) !== 'no' && r.days.includes(weekday(d))) return d
   return start
 }
 
@@ -100,7 +99,13 @@ export function buildICS(
   stamp: string,
   text: (b: HabitBundle) => { title: string; body: string },
 ): string {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Surco//Habitos//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH']
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Surco//Habitos//ES',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+  ]
   for (const { bundle, reminder } of items) {
     const at = parseTime(reminder.time)
     if (at === null) continue

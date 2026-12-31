@@ -37,7 +37,10 @@ export function volumeScale(target: number): Scale {
   const base: number[] = []
   const mult = start / 10 ** Math.floor(Math.log10(start))
   const seq = [1, 2.5, 5]
-  let i = Math.max(0, seq.findIndex((k) => Math.abs(k - mult) < 1e-9))
+  let i = Math.max(
+    0,
+    seq.findIndex((k) => Math.abs(k - mult) < 1e-9),
+  )
   let p = 10 ** Math.floor(Math.log10(start))
   while (base.length < 12) {
     base.push(Math.round(seq[i]! * p * 100) / 100)
@@ -169,12 +172,7 @@ export function tracksOf(t: Timeline): Track[] {
     habit.id,
     'streak',
     unit,
-    byUnit(
-      unit,
-      { base: STREAK_DAYS, step: 250 },
-      { base: STREAK_WEEKS, step: 52 },
-      { base: STREAK_MONTHS, step: 12 },
-    ),
+    byUnit(unit, { base: STREAK_DAYS, step: 250 }, { base: STREAK_WEEKS, step: 52 }, { base: STREAK_MONTHS, step: 12 }),
     streakSeries,
     s.current,
     4,
@@ -184,9 +182,7 @@ export function tracksOf(t: Timeline): Track[] {
 
   if (unit !== 'day') {
     const series = t.successDays.map((day, i) => ({ day, total: i + 1 }))
-    out.push(
-      track(habit.id, 'sessions', 'session', { base: SESSIONS, step: 250 }, series, series.length, 4),
-    )
+    out.push(track(habit.id, 'sessions', 'session', { base: SESSIONS, step: 250 }, series, series.length, 4))
   }
 
   if (habit.kind === 'quantity' || habit.kind === 'duration') {

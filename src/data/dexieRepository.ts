@@ -11,7 +11,7 @@ export const DB_NAME = 'surco-habitos'
 export interface SchemaVersion {
   version: number
   stores: Record<string, string | null>
-  upgrade?: (tx: Transaction) => Promise<unknown> | void
+  upgrade?: (tx: Transaction) => PromiseLike<unknown>
 }
 export const SCHEMAS: SchemaVersion[] = [
   {
@@ -84,7 +84,10 @@ export class DexieRepository implements Repository {
       const changes = this.db.table<ChangeRecord, number>('changes')
       const last = await changes.bulkAdd(log)
       if (typeof last === 'number' && last > MAX_CHANGES && last % 200 < log.length)
-        await changes.where('seq').below(last - MAX_CHANGES).delete()
+        await changes
+          .where('seq')
+          .below(last - MAX_CHANGES)
+          .delete()
     })
   }
 

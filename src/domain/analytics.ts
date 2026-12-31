@@ -1,12 +1,4 @@
-import {
-  addMonths,
-  endOfMonth,
-  startOfMonth,
-  startOfWeek,
-  startOfYear,
-  toDay,
-  weekday,
-} from './dates'
+import { addMonths, endOfMonth, startOfMonth, startOfWeek, startOfYear, toDay, weekday } from './dates'
 import { streaksOf } from './streaks'
 import { timelineOf, type Obligation, type Timeline } from './timeline'
 import type { DayNum, HabitBundle, ISODate } from './types'
@@ -44,10 +36,7 @@ export const RANGE_PRESETS = [
 export type RangePreset = (typeof RANGE_PRESETS)[number]
 
 export function firstDay(ds: Dataset): DayNum {
-  return ds.timelines.reduce(
-    (m, t) => Math.min(m, t.obligations[0]?.start ?? m, t.successDays[0] ?? m),
-    ds.today,
-  )
+  return ds.timelines.reduce((m, t) => Math.min(m, t.obligations[0]?.start ?? m, t.successDays[0] ?? m), ds.today)
 }
 
 export function resolveRange(
@@ -222,8 +211,7 @@ export function daysOf(ds: Dataset): Map<DayNum, DayAggregate> {
 }
 
 /** Día perfecto: tenía obligaciones diarias y se cumplieron todas. */
-export const isPerfect = (d: DayAggregate | undefined): boolean =>
-  !!d && d.daily > 0 && d.dailyDone === d.daily
+export const isPerfect = (d: DayAggregate | undefined): boolean => !!d && d.daily > 0 && d.dailyDone === d.daily
 /** Intensidad 0–1 del día para calendarios; null si no había nada que cumplir. */
 export function intensity(d: DayAggregate | undefined): number | null {
   if (!d) return null
@@ -246,8 +234,7 @@ export function buckets(r: Range, bucket: Bucket, weekStart: 1 | 7): Range[] {
   const out: Range[] = []
   let d = r.from
   while (d <= r.to) {
-    const end =
-      bucket === 'day' ? d : bucket === 'week' ? startOfWeek(d, weekStart) + 6 : endOfMonth(d)
+    const end = bucket === 'day' ? d : bucket === 'week' ? startOfWeek(d, weekStart) + 6 : endOfMonth(d)
     out.push({ from: d, to: Math.min(end, r.to) })
     d = end + 1
   }
@@ -269,8 +256,7 @@ export function series(ds: Dataset, r: Range, bucket: Bucket, weekStart: 1 | 7):
     return lo
   }
   for (const t of ds.timelines)
-    for (const o of t.obligations)
-      if (o.on >= r.from && o.on <= r.to) add(tallies[index(o.on)]!, o)
+    for (const o of t.obligations) if (o.on >= r.from && o.on <= r.to) add(tallies[index(o.on)]!, o)
   const span = bucket === 'day' ? 7 : bucket === 'week' ? 4 : 3
   return ranges.map((x, i) => {
     let done = 0
@@ -386,9 +372,7 @@ export function summarize(ds: Dataset, r: Range, prev: Range | null): Summary {
   const start = Math.max(r.from, firstDay(ds))
   const length = Math.max(1, Math.min(r.to, ds.today) - start + 1)
   const sampled = habits.filter((h) => h.tally.eligible >= MIN_SAMPLE)
-  const rising = sampled
-    .filter((h) => h.delta !== null && h.delta > 0)
-    .sort((a, b) => b.delta! - a.delta!)
+  const rising = sampled.filter((h) => h.delta !== null && h.delta > 0).sort((a, b) => b.delta! - a.delta!)
   const wd = byWeekday(ds, r)
     .map((t, i) => ({ i: i + 1, rate: rate(t), n: t.eligible }))
     .filter((x) => x.n >= MIN_SAMPLE)
@@ -437,7 +421,5 @@ export function cumulative(t: Timeline, r: Range): { day: DayNum; total: number 
     t.amounts.length && t.bundle.habit.kind !== 'check' && t.bundle.habit.kind !== 'limit'
       ? t.amounts
       : t.successDays.map((day) => ({ day, value: 1 }))
-  return src
-    .filter((a) => a.day >= r.from && a.day <= r.to)
-    .map((a) => ({ day: a.day, total: (total += a.value) }))
+  return src.filter((a) => a.day >= r.from && a.day <= r.to).map((a) => ({ day: a.day, total: (total += a.value) }))
 }

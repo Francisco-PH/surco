@@ -20,7 +20,9 @@ export function fmtNumber(n: number, digits = 2): string {
   return f.format(n)
 }
 export const fmtCompact = (n: number) =>
-  Math.abs(n) >= 10000 ? new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(n) : fmtNumber(n, 1)
+  Math.abs(n) >= 10000
+    ? new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+    : fmtNumber(n, 1)
 /** Redondea hacia abajo cerca de 100: 99.6 % no se muestra como 100 %. */
 export function percent(x: number): number {
   const p = x * 100
@@ -32,7 +34,20 @@ export const fmtPoints = (x: number) => {
   return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)} pts`
 }
 
-export const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+export const MONTHS = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
 export const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 export const WEEKDAY_SHORT = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
 export const WEEKDAY_LETTER = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
@@ -58,7 +73,9 @@ export function fmtRange(from: DayNum, to: DayNum): string {
   const b = dayToCivil(to)
   if (prefs.dateFormat !== 'long') return `${fmtDate(from)} – ${fmtDate(to)}`
   if (a.y !== b.y) return `${fmtDate(from)} – ${fmtDate(to)}`
-  return a.m === b.m ? `${a.d} – ${b.d} ${monthShort(to)} ${b.y}` : `${fmtDate(from, 'short')} – ${fmtDate(to, 'short')} ${b.y}`
+  return a.m === b.m
+    ? `${a.d} – ${b.d} ${monthShort(to)} ${b.y}`
+    : `${fmtDate(from, 'short')} – ${fmtDate(to, 'short')} ${b.y}`
 }
 /** "hoy", "ayer", "hace 3 días" o la fecha. */
 export function fmtRelative(d: DayNum, today: DayNum): string {
@@ -76,7 +93,12 @@ export function fmtClock(hhmm: string): string {
   return `${h % 12 || 12}:${hhmm.slice(3)} ${h < 12 ? 'a. m.' : 'p. m.'}`
 }
 export function fmtInstant(at: number): string {
-  return new Intl.DateTimeFormat(LOCALE, { timeZone: prefs.tz, hour: 'numeric', minute: '2-digit', hour12: prefs.hour12 }).format(at)
+  return new Intl.DateTimeFormat(LOCALE, {
+    timeZone: prefs.tz,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: prefs.hour12,
+  }).format(at)
 }
 
 export function fmtMinutes(min: number): string {
@@ -88,8 +110,20 @@ export function fmtMinutes(min: number): string {
 
 /** Singulares de las unidades sugeridas; las escritas por la persona se respetan. */
 const SINGULAR: Record<string, string> = {
-  vasos: 'vaso', páginas: 'página', pasos: 'paso', porciones: 'porción', repeticiones: 'repetición', horas: 'hora',
-  veces: 'vez', paseos: 'paseo', antojos: 'antojo', tazas: 'taza', cigarros: 'cigarro', compras: 'compra', litros: 'litro', minutos: 'minuto',
+  vasos: 'vaso',
+  páginas: 'página',
+  pasos: 'paso',
+  porciones: 'porción',
+  repeticiones: 'repetición',
+  horas: 'hora',
+  veces: 'vez',
+  paseos: 'paseo',
+  antojos: 'antojo',
+  tazas: 'taza',
+  cigarros: 'cigarro',
+  compras: 'compra',
+  litros: 'litro',
+  minutos: 'minuto',
 }
 export const unitName = (unit: string, n: number) => (n === 1 ? (SINGULAR[unit] ?? unit) : unit)
 export function fmtAmount(kind: HabitKind, n: number, unit: string): string {
@@ -118,19 +152,36 @@ export function describeSchedule(s: Schedule): string {
       return s.everyWeeks > 1 ? t('{days}, cada {n} semanas', { days: base, n: s.everyWeeks }) : base
     }
     case 'monthdays':
-      return t('Día {days} del mes', { days: joinY([...s.days].sort((a, b) => (a < 0 ? 1 : b < 0 ? -1 : a - b)).map((d) => (d === -1 ? t('último') : String(d)))) })
+      return t('Día {days} del mes', {
+        days: joinY(
+          [...s.days].sort((a, b) => (a < 0 ? 1 : b < 0 ? -1 : a - b)).map((d) => (d === -1 ? t('último') : String(d))),
+        ),
+      })
     case 'interval':
       return s.every === 1 ? t('Todos los días') : t('Cada {n} días', { n: s.every })
     case 'weekly':
-      return s.measure === 'total' ? t('Meta semanal') : s.times === 1 ? t('Una vez por semana') : t('{n} días por semana', { n: s.times })
+      return s.measure === 'total'
+        ? t('Meta semanal')
+        : s.times === 1
+          ? t('Una vez por semana')
+          : t('{n} días por semana', { n: s.times })
     case 'monthly':
-      return s.measure === 'total' ? t('Meta mensual') : s.times === 1 ? t('Una vez al mes') : t('{n} días al mes', { n: s.times })
+      return s.measure === 'total'
+        ? t('Meta mensual')
+        : s.times === 1
+          ? t('Una vez al mes')
+          : t('{n} días al mes', { n: s.times })
   }
 }
 export function describeGoal(kind: HabitKind, g: Goal): string {
-  if (kind === 'limit') return g.target === 0 ? t('Cero al día') : t('Máximo {x}', { x: fmtAmount(kind, g.target, g.unit) })
+  if (kind === 'limit')
+    return g.target === 0 ? t('Cero al día') : t('Máximo {x}', { x: fmtAmount(kind, g.target, g.unit) })
   if (kind === 'check' && g.target <= 1) return ''
   return fmtAmount(kind, g.target, g.unit)
 }
 export const unitCount = (unit: 'day' | 'week' | 'month', n: number) =>
-  unit === 'day' ? tn(n, '{n} día', '{n} días') : unit === 'week' ? tn(n, '{n} semana', '{n} semanas') : tn(n, '{n} mes', '{n} meses')
+  unit === 'day'
+    ? tn(n, '{n} día', '{n} días')
+    : unit === 'week'
+      ? tn(n, '{n} semana', '{n} semanas')
+      : tn(n, '{n} mes', '{n} meses')

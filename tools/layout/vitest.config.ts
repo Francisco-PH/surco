@@ -8,5 +8,10 @@ export default defineConfig({
   resolve: { alias: { '@': join(root, 'src') } },
   define: { __APP_VERSION__: '"1.0.0"', __BUILD_ID__: '"local"' },
   plugins: [react()],
-  test: { environment: 'happy-dom', include: ['tools/layout/render.tsx'], setupFiles: ['tests/setup.ts'], testTimeout: 300000 },
+  test: {
+    environment: 'happy-dom',
+    include: ['tools/layout/render.tsx'],
+    setupFiles: ['tests/setup.ts'],
+    testTimeout: 300000,
+  },
 })

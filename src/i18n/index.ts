@@ -19,5 +19,8 @@ export function t(source: string, params?: Params): string {
 }
 /** Plural: {n} se sustituye por la cantidad con formato. */
 export function tn(n: number, one: string, many: string, params?: Params): string {
-  return t(n === 1 ? one : many, { n: new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(n), ...params })
+  return t(n === 1 ? one : many, {
+    n: new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 }).format(n),
+    ...params,
+  })
 }

@@ -35,13 +35,8 @@ const MIN_RECORD = 3
 /** Logros generales. Se recalculan siempre desde los registros. */
 export function achievementsOf(ds: Dataset, notes: HabitNote[], weekStart: 1 | 7): Achievement[] {
   const out: Achievement[] = []
-  const push = (
-    id: AchievementId,
-    weight: 1 | 2 | 3,
-    target: number,
-    current: number,
-    reachedOn: DayNum | null,
-  ) => out.push({ id, key: `global:${id}`, weight, target, current: Math.min(current, target), reachedOn })
+  const push = (id: AchievementId, weight: 1 | 2 | 3, target: number, current: number, reachedOn: DayNum | null) =>
+    out.push({ id, key: `global:${id}`, weight, target, current: Math.min(current, target), reachedOn })
   const nth = (id: AchievementId, weight: 1 | 2 | 3, target: number, days: DayNum[]) =>
     push(id, weight, target, days.length, days.length >= target ? days[target - 1]! : null)
 
@@ -119,8 +114,18 @@ export function achievementsOf(ds: Dataset, notes: HabitNote[], weekStart: 1 | 7
       if (p && p.brokenOn !== null && p.length >= MIN_RECORD) comebacks.push(r.start)
     })
   }
-  nth('first-record', 2, 1, recordsBeaten.sort((a, b) => a - b))
-  nth('comeback', 2, 1, comebacks.sort((a, b) => a - b))
+  nth(
+    'first-record',
+    2,
+    1,
+    recordsBeaten.sort((a, b) => a - b),
+  )
+  nth(
+    'comeback',
+    2,
+    1,
+    comebacks.sort((a, b) => a - b),
+  )
   nth('perfect-days-30', 2, 30, perfect)
 
   const minutes = ds.timelines
@@ -135,7 +140,12 @@ export function achievementsOf(ds: Dataset, notes: HabitNote[], weekStart: 1 | 7
   }
   push('hours-100', 3, 100, Math.floor(sum / 60), hundred)
 
-  nth('reflections-10', 1, 10, notes.map((n) => toDay(n.date)).sort((a, b) => a - b))
+  nth(
+    'reflections-10',
+    1,
+    10,
+    notes.map((n) => toDay(n.date)).sort((a, b) => a - b),
+  )
 
   const first = records[0]
   const year = first === undefined ? undefined : records.find((d) => d >= first + 364)

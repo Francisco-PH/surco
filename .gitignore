@@ -1,6 +1,6 @@
 node_modules/
 dist/
-dist-preview/
+dist-demo/
 test-results/
 playwright-report/
 .layout/

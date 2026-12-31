@@ -14,16 +14,8 @@ import type {
   Schedule,
 } from './types'
 
-export const COLORS: ColorKey[] = [
-  'petroleo',
-  'barro',
-  'anil',
-  'maiz',
-  'nopal',
-  'jamaica',
-  'bugambilia',
-  'grana',
-]
+/** Orden comprobado para distinguirse también con daltonismo (docs/design/design-system.md). */
+export const COLORS: ColorKey[] = ['anil', 'barro', 'petroleo', 'maiz', 'jamaica', 'nopal', 'bugambilia', 'grana']
 
 /** Lo que edita el formulario. */
 export interface HabitDraft {
@@ -93,8 +85,7 @@ export function validateDraft(d: HabitDraft): Partial<Record<keyof HabitDraft, D
   const min = d.kind === 'limit' ? 0 : 0.01
   if (!Number.isFinite(d.goal.target) || d.goal.target < min || d.goal.target > 1e7) e.goal = 'target-invalid'
   const tp = d.goal.taper
-  if (tp && !(tp.step > 0 && tp.everyDays >= 1 && tp.floor >= 0 && tp.floor < d.goal.target))
-    e.goal = 'taper-invalid'
+  if (tp && !(tp.step > 0 && tp.everyDays >= 1 && tp.floor >= 0 && tp.floor < d.goal.target)) e.goal = 'taper-invalid'
   const s = d.schedule
   if ((s.type === 'weekdays' || s.type === 'monthdays') && !s.days.length) e.schedule = 'days-required'
   if (s.type === 'interval' && !(Number.isInteger(s.every) && s.every >= 1 && s.every <= 365))
@@ -119,7 +110,15 @@ export function normalizeDraft(d: HabitDraft): HabitDraft {
     schedule = { ...schedule, measure: 'days' }
   if (schedule.type === 'weekdays' || schedule.type === 'monthdays')
     schedule = { ...schedule, days: [...new Set(schedule.days)].sort((a, b) => a - b) } as Schedule
-  return { ...d, name: d.name.trim(), description: d.description.trim(), motivation: d.motivation.trim(), cue: d.cue.trim(), goal, schedule }
+  return {
+    ...d,
+    name: d.name.trim(),
+    description: d.description.trim(),
+    motivation: d.motivation.trim(),
+    cue: d.cue.trim(),
+    goal,
+    schedule,
+  }
 }
 
 export interface Stamp {
@@ -144,11 +143,7 @@ const fields = (d: HabitDraft) => ({
   difficulty: d.difficulty,
 })
 
-export function createHabit(
-  draft: HabitDraft,
-  order: number,
-  s: Stamp,
-): { habit: Habit; version: HabitVersion } {
+export function createHabit(draft: HabitDraft, order: number, s: Stamp): { habit: Habit; version: HabitVersion } {
   const d = normalizeDraft(draft)
   const id = s.id()
   return {
@@ -213,11 +208,7 @@ export const activePause = (b: HabitBundle, today: DayNum): HabitPause | null =>
   b.pauses.find((p) => toDay(p.from) <= today && (p.to === null || toDay(p.to) >= today)) ?? null
 
 /** Al restaurar, el tiempo archivado queda como pausa: no genera incumplimientos. */
-export function restoreHabit(
-  b: HabitBundle,
-  today: DayNum,
-  s: Stamp,
-): { habit: Habit; pause: HabitPause | null } {
+export function restoreHabit(b: HabitBundle, today: DayNum, s: Stamp): { habit: Habit; pause: HabitPause | null } {
   const from = b.habit.archivedOn
   const habit = { ...b.habit, archivedOn: null, updatedAt: s.now }
   const gap = from !== null && toDay(from) < today

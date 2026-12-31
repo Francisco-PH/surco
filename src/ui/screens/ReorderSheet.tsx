@@ -23,10 +23,22 @@ export function ReorderSheet({ onClose }: { onClose: () => void }) {
           <li key={h.id} className="row-setting">
             <Badge icon={h.icon} color={h.color} size={34} />
             <span className="grow clip">{h.name}</span>
-            <button type="button" className="icon-btn" disabled={i === 0} onClick={() => moveHabit(ids, h.id, -1)} aria-label={t('Subir {name}', { name: h.name })}>
+            <button
+              type="button"
+              className="icon-btn"
+              disabled={i === 0}
+              onClick={() => moveHabit(ids, h.id, -1)}
+              aria-label={t('Subir {name}', { name: h.name })}
+            >
               <ArrowUp size={19} aria-hidden />
             </button>
-            <button type="button" className="icon-btn" disabled={i === list.length - 1} onClick={() => moveHabit(ids, h.id, 1)} aria-label={t('Bajar {name}', { name: h.name })}>
+            <button
+              type="button"
+              className="icon-btn"
+              disabled={i === list.length - 1}
+              onClick={() => moveHabit(ids, h.id, 1)}
+              aria-label={t('Bajar {name}', { name: h.name })}
+            >
               <ArrowDown size={19} aria-hidden />
             </button>
           </li>

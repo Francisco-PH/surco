@@ -34,7 +34,8 @@ export function Segmented<T extends string | number>({
     if (box && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.clientWidth) / 2
   }, [value, scroll])
   const key = (e: KeyboardEvent) => {
-    const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    const dir =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!dir) return
     e.preventDefault()
     const i = options.findIndex((o) => o.value === value)
@@ -42,8 +43,16 @@ export function Segmented<T extends string | number>({
     onChange(options[n]!.value)
     root.current?.querySelectorAll('button')[n]?.focus()
   }
+  // Patrón ARIA de radiogroup: el foco vive en la opción activa, no en el contenedor.
   return (
-    <div ref={root} className={`segmented${scroll ? ' scroll' : ''}`} role="radiogroup" aria-label={label} onKeyDown={key}>
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
+    <div
+      ref={root}
+      className={`segmented${scroll ? ' scroll' : ''}`}
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={key}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -81,7 +90,19 @@ export function Chip({
   )
 }
 
-export function Switch({ on, onChange, label, hint, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string; disabled?: boolean }) {
+export function Switch({
+  on,
+  onChange,
+  label,
+  hint,
+  disabled,
+}: {
+  on: boolean
+  onChange: (v: boolean) => void
+  label: string
+  hint?: string
+  disabled?: boolean
+}) {
   const id = useId()
   return (
     <div className="row-setting">
@@ -89,7 +110,15 @@ export function Switch({ on, onChange, label, hint, disabled }: { on: boolean; o
         {label}
         {hint && <span className="hint">{hint}</span>}
       </span>
-      <button type="button" className="switch" role="switch" aria-checked={on} aria-labelledby={id} disabled={disabled} onClick={() => onChange(!on)}>
+      <button
+        type="button"
+        className="switch"
+        role="switch"
+        aria-checked={on}
+        aria-labelledby={id}
+        disabled={disabled}
+        onClick={() => onChange(!on)}
+      >
         <span />
       </button>
     </div>
@@ -131,7 +160,14 @@ export function Field({
 export function Bar({ value, label, gold }: { value: number; label: string; gold?: boolean }) {
   const v = clamp(value, 0, 1)
   return (
-    <div className={`bar${gold ? ' gold' : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
+    <div
+      className={`bar${gold ? ' gold' : ''}`}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(v * 100)}
+    >
       <span style={{ width: `${v * 100}%` }} />
     </div>
   )
@@ -162,9 +198,23 @@ export function Ring({ value, size = 44, stroke = 3 }: { value: number; size?: n
   )
 }
 
-export function Badge({ icon, color, size = 40, done }: { icon: string; color: ColorKey; size?: number; done?: boolean }) {
+export function Badge({
+  icon,
+  color,
+  size = 40,
+  done,
+}: {
+  icon: string
+  color: ColorKey
+  size?: number
+  done?: boolean
+}) {
   return (
-    <span className={`badge${done ? ' done' : ''}`} data-color={color} style={{ '--size': `${size}px` } as CSSProperties}>
+    <span
+      className={`badge${done ? ' done' : ''}`}
+      data-color={color}
+      style={{ '--size': `${size}px` } as CSSProperties}
+    >
       <HabitIcon name={icon} size={Math.round(size * 0.5)} />
       {done && (
         <i>
@@ -190,13 +240,28 @@ function EmptyField() {
   return (
     <svg width="200" height="76" viewBox="0 0 200 76" fill="none" aria-hidden className="empty-art">
       {[0, 1, 2, 3, 4].map((i) => (
-        <path key={i} d={`M4 ${18 + i * 12}C50 ${4 + i * 12} 96 ${30 + i * 13} 196 ${10 + i * 14}`} strokeWidth={1.5 + i * 0.6} strokeDasharray={i === 2 ? undefined : '2 7'} />
+        <path
+          key={i}
+          d={`M4 ${18 + i * 12}C50 ${4 + i * 12} 96 ${30 + i * 13} 196 ${10 + i * 14}`}
+          strokeWidth={1.5 + i * 0.6}
+          strokeDasharray={i === 2 ? undefined : '2 7'}
+        />
       ))}
     </svg>
   )
 }
 
-export function Section({ title, action, children, id }: { title: string; action?: ReactNode; children: ReactNode; id?: string }) {
+export function Section({
+  title,
+  action,
+  children,
+  id,
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+  id?: string
+}) {
   const auto = useId()
   return (
     <section className="section" aria-labelledby={id ?? auto}>
@@ -221,7 +286,19 @@ export function Stat({ value, label, note }: { value: ReactNode; label: string; 
   )
 }
 
-export function LinkRow({ onClick, icon, title, note, end }: { onClick: () => void; icon?: ReactNode; title: ReactNode; note?: ReactNode; end?: ReactNode }) {
+export function LinkRow({
+  onClick,
+  icon,
+  title,
+  note,
+  end,
+}: {
+  onClick: () => void
+  icon?: ReactNode
+  title: ReactNode
+  note?: ReactNode
+  end?: ReactNode
+}) {
   return (
     <button type="button" className="link-row" onClick={onClick}>
       {icon}
