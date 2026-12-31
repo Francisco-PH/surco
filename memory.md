@@ -4,8 +4,8 @@ Estado vivo. Actualízala al terminar cada sesión: corrige lo que cambió, no a
 
 ## Estado actual
 
-- **Versión 1.0.0, 31 de diciembre de 2026.** Funcionalidad completa. Publicada en https://francisco-ph.github.io/surco/ con la aprobación de la persona dueña.
-- `npm run validate` pasa completo: 157 pruebas en 15 archivos, tipos, reglas, formato, arquitectura, contraste, documentos y compilación.
+- **Versión 2.0.0, 31 de diciembre de 2026.** Interfaz nueva en estilo retro con personajes ([decisión 007](docs/architecture/decisions/007-estilo-retro.md)); mismas funciones, reglas y datos que la 1.0.0. La persona dueña pidió subirla y publicarla en https://francisco-ph.github.io/surco/.
+- `npm run validate` pasa completo: 164 pruebas en 16 archivos, tipos, reglas, formato, arquitectura, contraste, documentos y compilación.
 - La acción Validar corre Playwright en Chromium y WebKit con cada `push`: todo pasa. **No se ha probado en un teléfono real.** Es el pendiente principal.
 
 ## Próximos pasos
@@ -46,14 +46,16 @@ Las grandes tienen archivo en [decisions](docs/architecture/decisions/). Otras:
 | El festejo aparecía encima de la hoja de registro | Las celebraciones esperan a que se cierren las demás hojas |
 | Una meta ya cumplida al crearla se festejaba al siguiente registro | Guardar una meta anota en silencio lo ya alcanzado |
 | Pruebas inestables con pantallas diferidas | `settle()` espera a que desaparezca el esqueleto |
+| Con movimiento reducido, una animación infinita de 0.01 ms parpadearía sin parar | La regla global apaga las animaciones (`animation: none`), no las acelera |
+| `clip-path` recorta el contorno de foco | En piezas con esquinas de pixel el contorno va hacia adentro |
 
 ## Problemas abiertos
 
-Ninguno conocido que impida el uso. Riesgos sin comprobar en un dispositivo: gesto de arrastre de las hojas, teclado del iPhone sobre las hojas, y compartir la tarjeta de imagen (Safari exige que ocurra poco después del toque).
+Ninguno conocido que impida el uso. Riesgos sin comprobar en un dispositivo: gesto de arrastre de las hojas, teclado del iPhone sobre las hojas, el movimiento de los personajes, y compartir la tarjeta de imagen (Safari exige que ocurra poco después del toque).
 
 ## Dependencias
 
-Producción: react, react-dom, zustand, dexie, lucide-react y dos fuentes de Fontsource. `npm install` informó 0 vulnerabilidades el 31 de diciembre de 2026. ESLint se mantiene en la 9 por `eslint-plugin-jsx-a11y`.
+Producción: react, react-dom, zustand, dexie, lucide-react (solo iconos de categorías) y dos fuentes de Fontsource (Rubik y Jersey 10). `npm install` informó 0 vulnerabilidades el 31 de diciembre de 2026. ESLint se mantiene en la 9 por `eslint-plugin-jsx-a11y`.
 
 ## Deuda técnica
 
@@ -67,7 +69,7 @@ Producción: react, react-dom, zustand, dexie, lucide-react y dos fuentes de Fon
 
 - Calcular todo el historial: 190 a 215 ms. Tras un registro: 4 a 11 ms.
 - Abrir la base y calcular: 290 a 330 ms. Registrar y repintar Hoy: 58 a 67 ms.
-- Peso con gzip: 143.5 kB de arranque, 198 kB todo el JS, 10 kB de CSS, 47 kB de fuentes.
+- Peso con gzip: 145.5 kB de arranque, 198 kB todo el JS, 10.7 kB de CSS, 46 kB de fuentes.
 - Lighthouse, LCP, CLS e INP: sin medir.
 
 ## Suposiciones

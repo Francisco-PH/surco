@@ -1,7 +1,7 @@
 name: Validar
 on:
   push:
-    branches: [main, diseno-retro]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
