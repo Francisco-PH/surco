@@ -39,6 +39,8 @@ const PAIRS = [
   ['line-strong', 'surface', GRAPHIC],
   ['i-ink-low', 'i0', TEXT],
   ['i-ink-low', 'i1', TEXT],
+  ['i-ink-low', 'i2', TEXT],
+  ['i-ink-high', 'i3', TEXT],
   ['i-ink-high', 'i4', TEXT],
   ...COLORS.flatMap((c) => [
     [`c-${c}`, 'surface', GRAPHIC],

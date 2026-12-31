@@ -115,7 +115,18 @@ test('sin conexión: abre, registra y conserva', async ({ page, context, browser
   test.skip(browserName === 'webkit', 'Playwright no simula service workers sin red en WebKit')
   await omitirBienvenida(page)
   await crearHabito(page, 'Leer')
-  await page.evaluate(() => navigator.serviceWorker.ready)
+  // Espera a que el service worker controle la página, con su estado en el mensaje si no llega.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const r = await navigator.serviceWorker.getRegistration()
+          if (!r) return 'sin registro'
+          return r.active?.state ?? `instalando: ${r.installing?.state}, esperando: ${r.waiting?.state}`
+        }),
+      { timeout: 15000 },
+    )
+    .toBe('activated')
   await page.reload()
   await context.setOffline(true)
   await page.reload()

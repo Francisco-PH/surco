@@ -45,12 +45,21 @@ for (const [width, height] of TAMANOS)
         const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
         expect(sobra, `${nombre} se desborda a lo ancho`).toBeLessThanOrEqual(0)
         const fallas = await page.evaluate(async () => {
-          const axe = (window as unknown as { axe?: { run: (o: object) => Promise<{ violations: { id: string }[] }> } })
-            .axe
+          const axe = (
+            window as unknown as {
+              axe?: {
+                run: (
+                  o: object,
+                ) => Promise<{ violations: { id: string; nodes: { html: string; failureSummary: string }[] }[] }>
+              }
+            }
+          ).axe
           if (!axe) return ['axe no cargó']
           const r = await axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })
-          return r.violations.map((v) => v.id)
+          return r.violations.flatMap((v) =>
+            v.nodes.slice(0, 4).map((n) => `${v.id}: ${n.html.slice(0, 160)} | ${n.failureSummary.slice(0, 260)}`),
+          )
         })
-        expect(fallas, nombre).toEqual([])
+        expect.soft(fallas, `${nombre} ${tema}`).toEqual([])
       }
     })

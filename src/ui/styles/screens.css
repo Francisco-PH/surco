@@ -1115,7 +1115,8 @@
   z-index: 58;
   left: 12px;
   right: 12px;
-  top: calc(12px + var(--safe-t));
+  /* Abajo, para no tapar los botones del encabezado; sube si hay un aviso. */
+  bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
   max-width: 440px;
   margin: 0 auto;
   display: flex;
@@ -1126,6 +1127,17 @@
   background: var(--surface);
   box-shadow: var(--shadow);
   animation: rise 280ms var(--ease);
+}
+body:has(.toast) .celebrate-strip {
+  bottom: calc(var(--nav-h) + var(--safe-b) + 74px);
+}
+@media (min-width: 900px) {
+  .celebrate-strip {
+    bottom: 24px;
+  }
+  body:has(.toast) .celebrate-strip {
+    bottom: 86px;
+  }
 }
 .celebrate-strip b,
 .celebrate-strip span span {
