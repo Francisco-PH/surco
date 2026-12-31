@@ -39,12 +39,16 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      const hit = await cache.match(request.mode === 'navigate' ? SHELL : request, { ignoreSearch: true })
+      // ignoreVary: algunos servidores envían Vary: Origin y los módulos se piden con ese encabezado.
+      const hit = await cache.match(request.mode === 'navigate' ? SHELL : request, {
+        ignoreSearch: true,
+        ignoreVary: true,
+      })
       if (hit) return hit
       try {
         return await fetch(request)
       } catch (error) {
-        const shell = request.mode === 'navigate' && (await cache.match(SHELL))
+        const shell = request.mode === 'navigate' && (await cache.match(SHELL, { ignoreVary: true }))
         if (shell) return shell
         throw error
       }

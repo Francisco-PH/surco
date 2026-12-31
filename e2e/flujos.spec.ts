@@ -133,6 +133,10 @@ test('sin conexión: abre, registra y conserva', async ({ page, context, browser
   await page.getByRole('button', { name: 'Marcar Leer como cumplido' }).click()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Leer: cumplido. Quitar registro' })).toBeVisible()
+  // Las pantallas que se cargan por partes también están guardadas.
+  await ir(page, 'calendario/ano')
+  await expect(page.getByRole('heading', { name: 'Mes a mes' })).toBeVisible()
+  await crearHabito(page, 'Caminar')
 })
 
 test('modo claro, oscuro y por sistema', async ({ page }) => {

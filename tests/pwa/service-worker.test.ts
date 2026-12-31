@@ -14,7 +14,9 @@ class FakeCache {
     if (got.some(([, r]) => !r.ok)) throw new TypeError('addAll')
     for (const [k, r] of got) this.store.set(k, r)
   }
-  async match(r: Request | string, o?: { ignoreSearch?: boolean }) {
+  async match(r: Request | string, o?: { ignoreSearch?: boolean; ignoreVary?: boolean }) {
+    // Como el navegador: una respuesta con Vary: Origin no coincide si el pedido lleva otro origen.
+    if (!o?.ignoreVary && typeof r !== 'string' && r.mode === 'cors') return undefined
     const u = new URL(key(r))
     if (o?.ignoreSearch) u.search = ''
     return this.store.get(u.href)?.clone()

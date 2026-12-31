@@ -39,6 +39,7 @@ Las grandes tienen archivo en [decisions](docs/architecture/decisions/). Otras:
 | Problema | Lección |
 | --- | --- |
 | `sw.js` quedaba con la lista de archivos sin sustituir porque el marcador aparecía antes en un comentario | La compilación se revisa con `check:build`; los marcadores se buscan con su contexto (`= __FILES__`) |
+| Sin conexión, la app abría en blanco en servidores que envían `Vary: Origin` | Lo encontró la primera corrida en un navegador real. La caché se consulta con `ignoreVary` |
 | La vista previa en un archivo fallaba al abrir por un marcador de precarga de Vite | `tests/pwa/build.test.ts` arranca las dos compilaciones |
 | Ciclo infinito de pintado | Los selectores de Zustand devuelven referencias estables |
 | Deshacer un aviso viejo pisaba cambios nuevos | Un solo aviso con Deshacer |
