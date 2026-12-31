@@ -1,0 +1,153 @@
+/* Tokens de diseño. Ver docs/design/design-system.md. Contraste comprobado en scripts/check-contrast.mjs. */
+:root {
+  --font: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Familjen Grotesk Variable', 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --t-xs: 0.8125rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.375rem;
+  --t-2xl: 1.75rem;
+  --t-3xl: 2.25rem;
+  --t-4xl: 4.5rem;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 56px;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-full: 999px;
+
+  --fast: 140ms;
+  --base: 240ms;
+  --slow: 620ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  --nav-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+
+  color-scheme: light;
+  --bg: #f2f5f3;
+  --surface: #ffffff;
+  --sunken: #e6ebe8;
+  --ink: #11201d;
+  --ink-2: #45554f;
+  --ink-3: #5c6b66;
+  --line: #d6deda;
+  --line-strong: #8a9893;
+  --brand: #0d5a5c;
+  --brand-ink: #ffffff;
+  --brand-soft: #d9e9e6;
+  --field: #0b4144;
+  --field-2: #0f5256;
+  --field-ink: #f4f7f2;
+  --field-ink-2: #b9d2cd;
+  --furrow: #2f6d6e;
+  --furrow-on: #f0b93a;
+  --gold: #8a5a00;
+  --gold-fill: #e2a52a;
+  --gold-soft: #fbeecb;
+  --bad: #a83228;
+  --bad-soft: #f9e4e0;
+  --shadow: 0 10px 34px rgba(12, 40, 38, 0.16);
+
+  /* Rampa secuencial de intensidad (calendarios). */
+  --i0: #dde4e1;
+  --i1: #b5d3ce;
+  --i2: #79b0aa;
+  --i3: #3b8483;
+  --i4: #0d5a5c;
+  --i-ink-low: #11201d;
+  --i-ink-high: #ffffff;
+
+  --c-anil: #1f6fd1;
+  --c-barro: #d9601f;
+  --c-petroleo: #0b8f86;
+  --c-maiz: #c08400;
+  --c-jamaica: #c2408c;
+  --c-nopal: #3f7f1f;
+  --c-bugambilia: #6b52c8;
+  --c-grana: #c93a3a;
+  --s-anil: #e0ebf9;
+  --s-barro: #fbe7dc;
+  --s-petroleo: #d8eeeb;
+  --s-maiz: #f8ebcb;
+  --s-jamaica: #f8e1ee;
+  --s-nopal: #e2eed9;
+  --s-bugambilia: #e8e3f8;
+  --s-grana: #f9e0df;
+  --on-color: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0d1413;
+  --surface: #15201f;
+  --sunken: #0a100f;
+  --ink: #e9f0ed;
+  --ink-2: #b0beb9;
+  --ink-3: #93a29d;
+  --line: #283634;
+  --line-strong: #64736f;
+  --brand: #74c8bf;
+  --brand-ink: #06201f;
+  --brand-soft: #18393a;
+  --field: #0a2b2d;
+  --field-2: #0f3a3c;
+  --field-ink: #f0f5f1;
+  --field-ink-2: #a3c2bc;
+  --furrow: #255152;
+  --furrow-on: #f0b93a;
+  --gold: #efc263;
+  --gold-fill: #e2a52a;
+  --gold-soft: #35290f;
+  --bad: #f2998f;
+  --bad-soft: #3c201d;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+
+  --i0: #223130;
+  --i1: #1c4a4a;
+  --i2: #28706e;
+  --i3: #449b95;
+  --i4: #7fd3ca;
+  --i-ink-low: #e9f0ed;
+  --i-ink-high: #06201f;
+
+  --c-anil: #4a94ea;
+  --c-barro: #e0743a;
+  --c-petroleo: #1aa99c;
+  --c-maiz: #c08c22;
+  --c-jamaica: #dc62a6;
+  --c-nopal: #6aa63a;
+  --c-bugambilia: #9a86ea;
+  --c-grana: #e36a64;
+  --s-anil: #172c46;
+  --s-barro: #3d2417;
+  --s-petroleo: #0f3431;
+  --s-maiz: #362a10;
+  --s-jamaica: #3c1f30;
+  --s-nopal: #212f17;
+  --s-bugambilia: #2a2645;
+  --s-grana: #3e2120;
+  --on-color: #0b1211;
+}
+
+[data-color='anil'] { --h: var(--c-anil); --hs: var(--s-anil); }
+[data-color='barro'] { --h: var(--c-barro); --hs: var(--s-barro); }
+[data-color='petroleo'] { --h: var(--c-petroleo); --hs: var(--s-petroleo); }
+[data-color='maiz'] { --h: var(--c-maiz); --hs: var(--s-maiz); }
+[data-color='jamaica'] { --h: var(--c-jamaica); --hs: var(--s-jamaica); }
+[data-color='nopal'] { --h: var(--c-nopal); --hs: var(--s-nopal); }
+[data-color='bugambilia'] { --h: var(--c-bugambilia); --hs: var(--s-bugambilia); }
+[data-color='grana'] { --h: var(--c-grana); --hs: var(--s-grana); }
