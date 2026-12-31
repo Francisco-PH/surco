@@ -86,6 +86,6 @@ describe('personaje de un hábito', () => {
     calm()
     expect(speak(timeline(id))).toBe('Vamos 10 días al hilo. Es nuestra mejor marca.')
     A.clearEntry(id, toDay('2026-03-05'))
-    expect(speak(timeline(id), toDay('2026-03-05'))).toMatch(/sin registro\.$/)
+    expect(speak(timeline(id), toDay('2026-03-05'))).toMatch(/no cumplido\.$/)
   })
 })

@@ -2,25 +2,32 @@
 
 Fuente de verdad: `src/ui/styles/tokens.css`. Usa siempre variables.
 
+Estilo: videojuego de los noventa con interfaz mínima. Fondo liso, una sola voz de color, números grandes en letra de pixel y personajes que cuentan cómo va cada hábito. Lo retro vive en los personajes, la escena, los números y las esquinas; los textos se leen en una letra normal.
+
 ## Color
 
-- **Campo** (`--field`, `--field-2`): verde petróleo profundo de los encabezados y festejos. Encima solo van `--field-ink`, `--field-ink-2` y el dorado `--furrow-on`.
-- **Marca** (`--brand`): acciones y selección. **Dorado** (`--gold-fill`): progreso y logro, nada más.
-- **Superficies**: `--bg`, `--surface`, `--sunken`. **Textos**: `--ink`, `--ink-2`, `--ink-3`.
+- **Superficies**: `--bg` (blanco o azul noche), `--sunken` para lo que se toca o agrupa. **Textos**: `--ink`, `--ink-2`, `--ink-3`.
+- **Marca** (`--brand`): azul cobalto. Acciones y selección. **Flama** (`--gold-fill`): rachas e hitos, nada más.
+- **Escena** (`.scene`): cuatro paletas según la hora (alba, día, tarde, noche). En modo oscuro siempre es de noche.
 - **Intensidad** (`--i0` a `--i4`): un solo tono para mapas y calendarios.
-- **Hábito**: ocho colores, `--c-*` con su fondo `--s-*`. Se aplican con `data-color="anil"`, que define `--h` y `--hs`.
+- **Hábito**: ocho colores, `--c-*` con su fondo `--s-*`. Se aplican con `data-color="anil"`, que define `--h` y `--hs`. El color también elige la paleta del personaje.
 
 El modo oscuro tiene valores propios, no una inversión. Se elige por sistema o a mano (`data-theme` en `<html>`; `public/tema.js` lo aplica antes de pintar).
 
-`npm run check:contrast` exige 4.5:1 en texto y 3:1 en gráficos y bordes de control, en ambos temas. El orden de los ocho colores (`COLORS` en `domain/habits.ts`) se verificó con simulación de daltonismo: colores vecinos se distinguen, y siempre van acompañados de icono y nombre.
+`npm run check:contrast` exige 4.5:1 en texto y 3:1 en gráficos y bordes de control, en ambos temas. El color de un hábito siempre va acompañado de su personaje y su nombre.
 
 ## Tipografía
 
-`Familjen Grotesk` para títulos y cifras grandes (`.display`), `Instrument Sans` para lo demás. Se sirven desde la app, solo con alfabeto latino. Cifras en columnas con `.num` (ancho fijo). Escala de `--t-xs` (13 px) a `--t-4xl` (72 px). Todo en `rem`: respeta el tamaño de texto del sistema.
+`Jersey 10` para títulos y cifras (`.display`), `Rubik` para todo lo que se lee. Se sirven desde la app, solo con alfabeto latino. Jersey es angosta y de un solo peso: desde `--t-xl` los tamaños están pensados para ella y no se usa en negritas. Cifras en columnas con `.num`. Todo en `rem`: respeta el tamaño de texto del sistema.
 
-## Espacio, forma y tamaños
+## Pixeles
 
-Espaciado `--s1` a `--s12` (4 a 56 px). Radios: 8 controles, 12 avisos, 18 tarjetas. Las tarjetas se separan por color de superficie, casi sin bordes; sombra solo en lo que flota.
+- `--px` (3 px) es el lado de un pixel de la interfaz. Los marcos son `box-shadow: var(--frame)` (color en `--edge`) y las esquinas recortadas `clip-path: var(--notch)`. No hay radios ni sombras difusas.
+- Los personajes se escalan solo por enteros (`k`), con `image-rendering: pixelated`.
+- Los avances van en bloques (`.bar`, `.columns .track`): se pueden contar.
+- Un elemento con esquinas recortadas lleva el contorno de foco hacia adentro; afuera no se vería.
+
+## Tamaños
 
 | Ancho | Navegación | Contenido |
 | --- | --- | --- |
@@ -32,8 +39,16 @@ Se respetan las zonas seguras del iPhone con `--safe-t` y `--safe-b`.
 
 ## Movimiento
 
-Breve y con sentido: 140 ms para respuesta al toque, 240 ms para hojas y vistas, 620 ms para trazos de surcos y sellos. El dorado se dibuja, no aparece. Con movimiento reducido (sistema o Ajustes) todo ocurre al instante y nada depende de la animación.
+Por cuadros, como un juego: `steps()` en vez de curvas. 100 ms para respuesta al toque, 180 ms para hojas y vistas, 480 ms para barras y cartuchos. Los personajes alternan dos cuadros. Con movimiento reducido (sistema o Ajustes) nada se anima y nada depende de la animación.
 
-## Iconos
+## Arte
 
-Lucide, trazo 1.9. Los del hábito están en `ui/icons.tsx` con nombre en español para lectores de pantalla. El logotipo son tres surcos; los PNG se generan con `scripts/icons.py`.
+Todo es propio y se genera con Python (`pillow`):
+
+| Guion | Produce |
+| --- | --- |
+| `scripts/arte/personajes.py` | `ui/art/personajes.png` y `paletas.ts`: nueve personajes, ocho cuadros, tres paletas |
+| `scripts/arte/iconos.py` | `ui/art/trazos.ts`: iconos de interfaz de 12 × 12, que `ui/pixel.tsx` expone |
+| `scripts/arte/icono_app.py` | Los iconos de instalación en `public/icons` |
+
+Los iconos de categorías siguen siendo Lucide (`ui/icons.tsx`), con nombre en español para lectores de pantalla.

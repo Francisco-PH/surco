@@ -19,4 +19,4 @@ No hay archivos `.env` ni claves.
 
 ## Solo Linux y macOS
 
-`scripts/persist.sh` guarda un paquete git y una copia del código en otra carpeta. `npm run layout` y `scripts/icons.py` necesitan Python con `weasyprint` y `pillow`, además de poppler. Ninguno hace falta para desarrollar.
+`scripts/persist.sh` guarda un paquete git y una copia del código en otra carpeta. `npm run layout` y los guiones de `scripts/arte` necesitan Python con `weasyprint` y `pillow`, además de poppler. Ninguno hace falta para desarrollar.

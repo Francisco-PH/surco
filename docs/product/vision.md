@@ -10,13 +10,15 @@ Registrar toma un toque. En tres segundos sabes qué falta hoy. Y con el tiempo 
 
 ## Identidad
 
-**Surco.** Repetir algo abre un surco: cada pasada lo hace más profundo. De ahí salen el nombre, la imagen y la mecánica visual:
+**Surco.** Repetir algo abre un surco: cada pasada lo hace más profundo. De ahí salen el nombre y la mecánica visual, contada como un videojuego de los noventa:
 
-- El **campo** de Hoy: una línea por hábito. El dorado es el avance del día; el grosor, la racha.
-- Los **sellos** de los hitos: trazos de guilloché, como los de un billete o un diploma, generados a partir del número: cada umbral tiene el suyo.
-- El **recorrido**: un camino que une sellos alcanzados con los que faltan.
+- El **equipo**: cada hábito tiene un personaje, uno de nueve inventados para la app. Duerme mientras falta y sale a caminar cuando cumples.
+- La **escena** de Hoy: el desierto a la hora que es, con quienes ya van en camino.
+- Los **niveles**: suben con los hitos de cumplimiento, y fallar un día no los baja.
+- Los **cartuchos**: cada hito es uno, con un dibujo generado a partir de su número.
+- El **mapa**: un camino de casillas que une los hitos, con el personaje donde vas hoy.
 
-Frase: "Lo que repites deja huella". Colores: verde petróleo y dorado maíz.
+Frase: "Lo que repites deja huella". Colores: blanco o noche, azul cobalto y flama.
 
 ## Principios
 
@@ -25,7 +27,7 @@ Frase: "Lo que repites deja huella". Colores: verde petróleo y dorado maíz.
 3. **Verdad.** Cada cifra se puede rastrear hasta los registros. Sin muestra suficiente, no hay conclusión.
 4. **Memoria larga.** El historial nunca se reescribe por cambiar una meta.
 5. **Tuyo.** Los datos viven en el dispositivo y se pueden sacar completos.
-6. **Adulto.** Celebraciones proporcionadas, sin puntos, monedas ni mascotas.
+6. **Adulto.** Celebraciones proporcionadas, sin puntos, monedas ni premios inventados. Los personajes acompañan: dicen datos reales y nunca reclaman ni se ponen tristes.
 
 ## Fuera de alcance por ahora
 

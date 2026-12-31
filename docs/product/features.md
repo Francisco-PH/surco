@@ -4,7 +4,7 @@ Lo que existe hoy. Las reglas de cálculo están en [docs/domain](../domain/).
 
 | Área | Qué hace | Código principal |
 | --- | --- | --- |
-| **Hoy** | Saludo, fecha, porcentaje, cumplidos y pendientes, campo de surcos, semana navegable, días pasados y futuros, filtros por momento y categoría, orden, nota del día, próximos hitos, una observación, avisos de ayer sin registrar y de recordatorios vencidos | `screens/Today.tsx` |
+| **Hoy** | Saludo, fecha, porcentaje, cumplidos y pendientes, equipo de personajes en su escena, semana navegable, días pasados y futuros, filtros por momento y categoría, orden, nota del día, próximos hitos, una observación, avisos de ayer sin registrar y de recordatorios vencidos | `screens/Today.tsx` |
 | **Registro** | Un toque para cumplir o sumar un paso; hoja con cantidad exacta, descanso, nota e historial del registro; deshacer | `habit/LogControl.tsx`, `habit/EntrySheet.tsx` |
 | **Hábitos** | Crear, editar, duplicar, pausar uno o todos, reanudar, archivar, restaurar, eliminar con confirmación, reordenar | `screens/Habits.tsx`, `HabitForm.tsx`, `HabitDetail.tsx` |
 | **Detalle** | Resumen, recorrido de hitos, calendario propio, mapa de actividad, historial, récords, rachas anteriores, notas y metas | `screens/HabitDetail.tsx`, `habit/Journey.tsx` |

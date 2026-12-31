@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
+## [2.0.0] - 2026-12-31
+
+Interfaz nueva, en estilo de videojuego de los noventa. Los datos y las reglas no cambian.
+
+### Añadido
+- Nueve personajes en pixel art, uno por hábito, que duermen, despiertan, caminan y festejan según tus registros. Se eligen al crear o editar; los hábitos anteriores reciben el suyo.
+- Escena de Hoy que cambia con la hora, niveles por hábito, mapa con el personaje donde vas y frases con datos reales.
+- Cartuchos con dibujo propio para cada hito y tarjeta para compartir con el personaje.
+- Icono nuevo de la app.
+
+### Cambiado
+- Fuentes, colores, iconos, botones y gráficas. Menos cajas y un solo color de acción.
+- Un hábito se distingue por su personaje, color y nombre en lugar de un icono de línea. Las categorías conservan sus iconos.
+- La barra de estado del iPhone usa el estilo del sistema, para que la hora se lea sobre fondo claro.
+
 ## [1.0.0] - 2026-12-31
 
 Primera versión completa.

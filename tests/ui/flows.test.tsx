@@ -129,7 +129,7 @@ describe('registrar', () => {
     const { user } = await open('hoy')
     await press(user, 'Marcar Leer como cumplido')
     expect(entry('Leer', '2026-03-10')!.value).toBe(1)
-    expect(screen.getByRole('img', { name: /^50 % de avance/ })).toBeInTheDocument()
+    expect(screen.getByLabelText(/^50 % de avance/)).toBeInTheDocument()
     await press(user, 'Leer: cumplido. Quitar registro')
     expect(entry('Leer', '2026-03-10')).toBeUndefined()
     await press(user, 'Deshacer')

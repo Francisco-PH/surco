@@ -123,7 +123,9 @@ export function Today({ date }: { date?: string | undefined }) {
           <p className="hero-line">
             <strong>{headline}</strong>
             {!none && day <= today && total > 0 && left > 0 && (
-              <span>{t('{a} de {b} cumplidos', { a: doneCount, b: total })}</span>
+              <span>
+                {t('{a} de {b} cumplidos', { a: doneCount, b: total })} · {fmtPct(share)}
+              </span>
             )}
             {!none && total > 0 && left === 0 && doneCount === total && (
               <span>{tn(total, '{n} hábito cumplido', '{n} hábitos cumplidos')}</span>

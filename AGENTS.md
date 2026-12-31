@@ -4,7 +4,7 @@ Lee este archivo completo antes de trabajar. Es la fuente principal de contexto.
 
 ## Propósito y visión
 
-Surco es una PWA personal de hábitos, en español, local y sin cuentas. Ayuda a sostener hábitos durante años y a ver la evolución. Un hábito es un surco: se llena de dorado cada día cumplido y se hace más profundo con la constancia. Detalle en [docs/product/vision.md](docs/product/vision.md).
+Surco es una PWA personal de hábitos, en español, local y sin cuentas. Ayuda a sostener hábitos durante años y a ver la evolución. Cada hábito tiene un personaje en pixel art: duerme mientras falta, camina cuando cumples y sube de nivel con la constancia. Detalle en [docs/product/vision.md](docs/product/vision.md).
 
 ## Protocolo obligatorio
 
@@ -60,7 +60,7 @@ Node 22 o superior. Funcionan igual en Windows (PowerShell), macOS y Linux.
 
 ## Stack
 
-React 19, TypeScript estricto, Vite 8, Zustand 5, Dexie 4 (IndexedDB), lucide-react. Estilos, gráficas SVG, router, textos y service worker son propios. Pruebas: Vitest, happy-dom, Testing Library, fake-indexeddb, axe-core y Playwright. No añadas dependencias sin una razón escrita en una decisión.
+React 19, TypeScript estricto, Vite 8, Zustand 5, Dexie 4 (IndexedDB), lucide-react (solo categorías). Estilos, personajes, iconos, gráficas SVG, router, textos y service worker son propios. Pruebas: Vitest, happy-dom, Testing Library, fake-indexeddb, axe-core y Playwright. No añadas dependencias sin una razón escrita en una decisión.
 
 ## Estructura y capas
 
@@ -70,7 +70,7 @@ src/data/      puerto Repository e implementaciones (IndexedDB, memoria)
 src/state/     memoria en RAM, única puerta de escritura (commit) y acciones
 src/platform/  archivos, notificaciones, instalación, vibración
 src/i18n/      textos t()/tn() y formatos
-src/ui/        App, router, kit, charts, habit (piezas de hábito), screens, shell, styles
+src/ui/        App, router, kit, art (personajes y escena), charts, habit (piezas de hábito), screens, shell, styles
 src/sw/        plantilla del service worker
 src/demo/      escenarios ficticios y vista previa (nunca entra en producción)
 tests/ e2e/ scripts/ tools/layout/
@@ -106,6 +106,7 @@ Quién importa a quién (lo exige `npm run check:arch`): `domain` a nadie; `data
 - Color solo con variables de `tokens.css`. Todo par nuevo de texto y fondo se agrega a `scripts/check-contrast.mjs`.
 - El color nunca es la única señal: acompáñalo de forma, icono o texto.
 - Toque mínimo 44 px. Todo control tiene nombre accesible. Hojas con `Sheet`, que maneja foco y Esc.
+- Iconos de interfaz desde `ui/pixel.tsx`; personajes con `Sprite`. El arte se cambia en `scripts/arte` y se vuelve a generar, nunca a mano.
 - Comentarios: el porqué, no el qué.
 - Commits pequeños y en presente.
 
