@@ -91,7 +91,7 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
             <small>/{fmtAmount(habit.kind, g.target, g.unit)}</small>
           </p>
         )}
-        <svg className="field-art" viewBox="0 20 400 110" aria-hidden>
+        <svg className="field-art" width="400" height="110" viewBox="0 20 400 110" aria-hidden>
           <path d={curve.d} className="furrow" fill="none" strokeWidth="9" />
           {share > 0 && <path d={curve.d} className="furrow-on" fill="none" strokeWidth="9" strokeDasharray={`${curve.length * share} ${curve.length + 20}`} />}
         </svg>

@@ -22,7 +22,7 @@ export function progressLine(tl: Timeline, day: DayNum): string {
     const measure = 'measure' in g.schedule ? g.schedule.measure : 'days'
     return measure === 'total'
       ? t('{a} de {b} {p}', { a: fmtNumber(q.value), b: fmtAmount(habit.kind, q.target, g.unit), p: total })
-      : t('{a} de {b} días {p}', { a: q.value, b: q.target, p: total })
+      : t('{a} de {b} {p}', { a: q.value, b: q.target, p: total })
   }
   if (habit.kind === 'limit') {
     if (info.exceeded) return t('{a}, tu límite era {b}', { a: fmtAmount('limit', info.value, g.unit), b: fmtNumber(g.target) })
@@ -31,7 +31,7 @@ export function progressLine(tl: Timeline, day: DayNum): string {
     return info.state === 'norecord' ? stateName('norecord') : describeGoal('limit', g)
   }
   if (g.target > 1 || habit.kind !== 'check')
-    return t('{a} de {b}', { a: fmtNumber(info.value), b: fmtAmount(habit.kind, g.target, g.unit) })
+    return t('{a} de {b}', { a: habit.kind === 'duration' && g.target >= 60 ? fmtAmount('duration', info.value, 'min') : fmtNumber(info.value), b: fmtAmount(habit.kind, g.target, g.unit) })
   if (info.state === 'done' || info.state === 'extra') return stateName(info.state)
   return habit.cue || (habit.preferredTime ? fmtClock(habit.preferredTime) : '')
 }

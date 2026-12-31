@@ -2,6 +2,7 @@ import { ArrowDownUp, Bell, ChevronLeft, ChevronRight, Lightbulb, NotebookPen, P
 import { useMemo, useState } from 'react'
 import { daysOf, intensity, isPerfect } from '@/domain/analytics'
 import { startOfWeek, toDay, toISO, weekday } from '@/domain/dates'
+import { activePause } from '@/domain/habits'
 import { insightsOf } from '@/domain/insights'
 import { estimate, nearestMilestone } from '@/domain/milestones'
 import { dueReminders } from '@/domain/reminders'
@@ -345,6 +346,7 @@ function NextMilestones({ timelines }: { timelines: Timeline[] }) {
   const list = useMemo(
     () =>
       timelines
+        .filter((tl) => !activePause(tl.bundle, tl.today))
         .map((tl) => ({ tl, ...nearestMilestone(tl) }))
         .filter((x) => x.track.value > 0)
         .sort((a, b) => b.track.toNext - a.track.toNext)

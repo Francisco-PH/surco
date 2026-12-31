@@ -6,7 +6,7 @@ import { recapOf } from '@/domain/recap'
 import { dayInfo, timelineOf } from '@/domain/timeline'
 import { buildScenario } from '@/demo/scenarios'
 import { fromSnapshot } from '@/state/memory'
-import { bundle, D, span } from '../helpers'
+import { bundle, D } from '../helpers'
 
 const R = (from: string, to: string) => ({ from: D(from), to: D(to) })
 

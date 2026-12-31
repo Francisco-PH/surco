@@ -7,7 +7,7 @@ import type { BackupError } from '@/domain/backup'
 import type { DraftError } from '@/domain/habits'
 import type { Aim } from '@/domain/library'
 import { t, tn } from '.'
-import { fmtMinutes, fmtNumber, fmtPct, unitCount, unitName, WEEKDAYS } from './format'
+import { fmtCompact, fmtMinutes, fmtNumber, fmtPct, unitCount, unitName, WEEKDAYS } from './format'
 
 export type TrackInfo = Pick<Track, 'id' | 'unit'>
 
@@ -53,7 +53,7 @@ export function milestoneTitle(tr: TrackInfo, n: number, unit: string): string {
 }
 /** Texto corto dentro del sello. */
 export const sealLabel = (tr: TrackInfo, n: number) =>
-  tr.unit === 'minutes' ? `${fmtNumber(n / 60, 0)}h` : n >= 1000 ? `${fmtNumber(n / 1000, 1)}k` : fmtNumber(n, 1)
+  tr.unit === 'minutes' ? `${fmtNumber(n / 60, 0)} h` : n >= 10000 ? fmtCompact(n) : fmtNumber(n, 1)
 
 export function metricName(m: GoalMetric): string {
   return {

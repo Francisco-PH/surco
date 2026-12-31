@@ -73,7 +73,7 @@
 .year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; }
 .year-grid button { display: grid; gap: 7px; text-align: left; align-content: start; }
 .year-grid h3 { font-size: var(--t-sm); display: flex; justify-content: space-between; align-items: baseline; }
-.year-grid h3 span { font-family: var(--font); font-weight: 500; font-size: var(--t-xs); color: var(--ink-2); }
+.year-grid h3 span { white-space: nowrap; font-family: var(--font); font-weight: 500; font-size: var(--t-xs); color: var(--ink-2); }
 .year-grid.q { grid-template-columns: 1fr; }
 @media (min-width: 700px) { .year-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .year-grid.q { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .year-grid:not(.q) { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

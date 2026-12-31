@@ -133,9 +133,9 @@ export function buildScenario(name: Scenario, today: DayNum, seed = 20260101): S
     const g = (id: string, habitId: string, name: string, metric: 'amount' | 'sessions' | 'consistency', target: number, windowDays: number | null, description = '') =>
       snap.goals.push({ id, habitId, name, description, metric, target, windowDays, from: null, createdAt: now, updatedAt: now })
     const long = name === 'varios-anos'
-    g('demo-g1', read.id, long ? 'Leer 15,000 páginas' : 'Leer 1,000 páginas', 'amount', long ? 15000 : 1000, null)
-    g('demo-g2', gym.id, long ? 'Completar 400 entrenamientos' : 'Completar 25 entrenamientos', 'sessions', long ? 400 : 25, null)
-    g('demo-g3', med.id, 'Constancia de 90 % por tres meses', 'consistency', 90, 90, 'Que meditar sea lo normal, no la excepción.')
+    g('demo-g1', read.id, long ? 'Leer 20,000 páginas' : 'Leer 1,000 páginas', 'amount', long ? 20000 : 1000, null)
+    g('demo-g2', gym.id, long ? 'Completar 500 entrenamientos' : 'Completar 25 entrenamientos', 'sessions', long ? 500 : 25, null)
+    g('demo-g3', long ? read.id : med.id, 'Constancia de 90 % por tres meses', 'consistency', 90, 90, 'Que sea lo normal, no la excepción.')
     const note = (id: string, ago: number, text: string, kind: 'day' | 'entry' | 'break' = 'day', habitId: string | null = null) =>
       snap.notes.push({ id, kind, habitId, date: toISO(today - ago), ref: null, text, createdAt: now - ago * 864e5, updatedAt: now })
     note('demo-n1', 1, 'Día tranquilo. Dejar el libro en la almohada funcionó otra vez.')

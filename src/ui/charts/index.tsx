@@ -104,7 +104,7 @@ export function LineChart({
             <g key={g}>
               <line x1={PAD.l} x2={width - PAD.r} y1={y(g * max)} y2={y(g * max)} className="grid" />
               <text x={PAD.l - 7} y={y(g * max) + 4} textAnchor="end" className="axis">
-                {format(g * max).replace(' ', '')}
+                {format(g * max).replace(/\s/, '')}
               </text>
             </g>
           ))}
@@ -176,7 +176,7 @@ export function Columns({ items, label, format = fmtPct, max = 1 }: { items: Bar
     <ul className="columns" aria-label={label} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
       {items.map((b) => (
         <li key={b.key} className={b.highlight ? 'hi' : undefined}>
-          <span className="val num">{b.value === null ? '–' : format(b.value).replace(' %', '')}</span>
+          <span className="val num">{b.value === null ? '–' : format(b.value).replace(/\s%/, '')}</span>
           <span className="track" aria-hidden>
             <span className="fill" style={{ height: `${Math.min(100, ((b.value ?? 0) / (max || 1)) * 100)}%` }} />
           </span>

@@ -11,10 +11,10 @@ const MAX = 12
  * Campo del día: un surco por hábito. El tramo dorado es su avance y el grosor,
  * su racha. Con más de 12 hábitos se agrupan para que siga siendo legible.
  */
-export function FieldArt({ items, label }: { items: FurrowItem[]; label: string }) {
+export function FieldArt({ items, label, stretch }: { items: FurrowItem[]; label: string; stretch?: boolean }) {
   const list = items.length > MAX ? group(items) : items
   return (
-    <svg className="field-art" viewBox="0 0 400 150" role="img" aria-label={label}>
+    <svg className="field-art" width="400" height="150" viewBox="0 0 400 150" preserveAspectRatio={stretch ? 'none' : undefined} role="img" aria-label={label}>
       {list.map((it, i) => {
         const c = furrow(i, list.length)
         const w = furrowDepth(it.streak)

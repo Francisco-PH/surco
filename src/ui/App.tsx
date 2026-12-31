@@ -1,5 +1,6 @@
 import { CalendarDays, ChartNoAxesColumn, Layers, Plus, Settings as Gear, Sprout, Trophy } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { isISODate } from '@/domain/dates'
 import { t } from '@/i18n'
 import { notifyDue, updateBadge } from '@/platform/notifications'
@@ -196,7 +197,8 @@ function Toasts() {
   const toasts = useApp((s) => s.toasts)
   const update = useApp((s) => s.update)
   const [later, setLater] = useState(false)
-  return (
+  // Fuera de #app: una hoja abierta deja inerte la app, pero un error debe seguir anunciándose.
+  return createPortal(
     <div className="toasts" role="region" aria-label={t('Avisos')} aria-live="polite">
       {update && !later && (
         <div className="toast">
@@ -212,14 +214,18 @@ function Toasts() {
       {toasts.map((x) => (
         <ToastItem key={x.id} toast={x} />
       ))}
-    </div>
+    </div>,
+    document.body,
   )
 }
 function ToastItem({ toast }: { toast: Toast }) {
+  // La celebración oculta los avisos; su tiempo corre hasta que se cierra.
+  const waiting = useApp((s) => s.celebration !== null || s.completedDay !== null)
   useEffect(() => {
+    if (waiting) return
     const id = setTimeout(() => dismissToast(toast.id), toast.action ? 6500 : 4200)
     return () => clearTimeout(id)
-  }, [toast])
+  }, [toast, waiting])
   return (
     <div className={`toast ${toast.tone}`} role={toast.tone === 'error' ? 'alert' : undefined}>
       <span>{toast.text}</span>

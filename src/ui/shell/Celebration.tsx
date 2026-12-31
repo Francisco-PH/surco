@@ -73,6 +73,11 @@ export function Celebration() {
   useEffect(() => {
     if (event) haptic(event.weight === 3 ? 'major' : 'success')
   }, [event])
+  // El registro que lo desbloqueó ya no existe: no hay nada que celebrar.
+  const stale = event !== null && view === null
+  useEffect(() => {
+    if (stale) closeCelebration()
+  }, [stale])
   useEffect(() => {
     if (!event || !small) return
     const id = setTimeout(closeCelebration, 7000)

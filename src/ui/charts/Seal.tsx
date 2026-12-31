@@ -20,7 +20,7 @@ export const Seal = memo(function Seal({
   animate?: boolean
 }) {
   const text = label ?? fmtCompact(n)
-  const fs = text.length > 4 ? 17 : text.length > 3 ? 20 : text.length > 2 ? 24 : 29
+  const fs = text.length > 5 ? 12 : text.length > 4 ? 14 : text.length > 3 ? 18 : text.length > 2 ? 22 : 28
   return (
     <svg className={`seal${reached ? ' on' : ''}${animate ? ' animate' : ''}`} width={size} height={size} viewBox="-50 -50 100 100" aria-hidden>
       <circle r="47" className="seal-disc" />

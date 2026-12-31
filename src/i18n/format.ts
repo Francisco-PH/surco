@@ -26,7 +26,7 @@ export function percent(x: number): number {
   const p = x * 100
   return p >= 99.5 && p < 100 ? 99 : p > 0 && p < 1 ? 1 : Math.round(p)
 }
-export const fmtPct = (x: number | null) => (x === null ? '—' : `${percent(x)} %`)
+export const fmtPct = (x: number | null) => (x === null ? '—' : `${percent(x)}\u00a0%`)
 export const fmtPoints = (x: number) => {
   const p = Math.round(x * 100)
   return `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p)} pts`

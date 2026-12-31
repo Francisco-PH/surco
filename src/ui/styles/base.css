@@ -27,6 +27,9 @@ svg { display: block; flex: none; }
 .xs { font-size: var(--t-xs); }
 .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
+/* Columnas únicas que nunca se ensanchan por su contenido. */
+.screen, .stack, .stack-s, .section, .entry, .form, .field, .sheet-body, .split, .today-grid, .library, .goal-grid, .month, .journey, .chart, .lead, .split-bar, .next-list, .hbars, .ob-picks, .journal, .insights { grid-template-columns: minmax(0, 1fr); }
+
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes sheet-in { from { transform: translateY(100%); } }

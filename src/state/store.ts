@@ -87,10 +87,13 @@ export const newId = (): string =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 
 // ---------- Lecturas ----------
+// Constantes: un valor nuevo en cada lectura haría que React repintara sin fin.
+const NO_SETTINGS = defaultSettings(0)
+const NO_PROFILE = defaultProfile(0)
 export const settingsOf = (m: Memory): UserSettings =>
-  (m.meta.get('settings') as UserSettings | undefined) ?? defaultSettings(0)
+  (m.meta.get('settings') as UserSettings | undefined) ?? NO_SETTINGS
 export const profileOf = (m: Memory): UserProfile =>
-  (m.meta.get('profile') as UserProfile | undefined) ?? defaultProfile(0)
+  (m.meta.get('profile') as UserProfile | undefined) ?? NO_PROFILE
 export const timerOf = (m: Memory) => m.meta.get('timer') as TimerState | undefined
 export const backupMetaOf = (m: Memory) => m.meta.get('backup') as BackupMetadata | undefined
 
@@ -119,7 +122,8 @@ export function datasets(s: Pick<AppState, 'memory' | 'today'>): { all: Dataset;
 let toastId = 0
 export function toast(text: string, opts: Partial<Omit<Toast, 'id' | 'text'>> = {}) {
   const item: Toast = { id: ++toastId, text, tone: 'info', ...opts }
-  set((s) => ({ toasts: [...s.toasts.slice(-1), item] }))
+  // Un aviso repetido sustituye al anterior: "Deshacer" siempre se refiere al último cambio.
+  set((s) => ({ toasts: [...s.toasts.filter((x) => x.text !== text).slice(-1), item] }))
   return item.id
 }
 export const dismissToast = (id: number) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) }))

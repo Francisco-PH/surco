@@ -1,5 +1,5 @@
 import { Check, ChevronRight } from 'lucide-react'
-import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import type { ColorKey } from '@/domain/types'
 import { clamp } from '@/domain/dates'
 import { HabitIcon } from '../icons'
@@ -27,6 +27,12 @@ export function Segmented<T extends string | number>({
   scroll?: boolean
 }) {
   const root = useRef<HTMLDivElement>(null)
+  // La opción activa siempre queda a la vista cuando la fila se desplaza.
+  useEffect(() => {
+    const box = root.current
+    const on = scroll ? box?.querySelector<HTMLElement>('[aria-checked="true"]') : null
+    if (box && on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.clientWidth) / 2
+  }, [value, scroll])
   const key = (e: KeyboardEvent) => {
     const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (!dir) return

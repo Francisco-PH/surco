@@ -10,6 +10,7 @@ import {
   type Range,
 } from './analytics'
 import { startOfMonth, weekday } from './dates'
+import { activePause } from './habits'
 import { tracksOf } from './milestones'
 import { streaksOf } from './streaks'
 
@@ -36,19 +37,26 @@ export function insightsOf(ds: Dataset): Insight[] {
   const last30: Range = { from: t - 29, to: t }
   const s30 = summarize(ds, last30, null)
 
-  for (const tl of ds.timelines) {
+  // Lo que mira hacia adelante solo aplica a hábitos vigentes: ni archivados ni en pausa.
+  const live = ds.timelines.filter((tl) => !tl.bundle.habit.archivedOn && !activePause(tl.bundle, t))
+  const near: Extract<Insight, { id: 'near-milestone' }>[] = []
+  const records: Extract<Insight, { id: 'record' }>[] = []
+  for (const tl of live) {
     const s = streaksOf(tl)
     const id = tl.bundle.habit.id
     const before = s.runs.slice(0, -1).filter((r) => r.unit === s.unit)
     const prevBest = Math.max(0, ...before.map((r) => r.length))
-    if (prevBest >= 3 && s.current > prevBest) out.push({ id: 'record', tone: 'up', habitId: id, length: s.current })
+    if (prevBest >= 3 && s.current > prevBest) records.push({ id: 'record', tone: 'up', habitId: id, length: s.current })
     else if (s.best >= 5 && s.current > 0 && s.toRecord <= 3 && s.current < s.best)
       out.push({ id: 'near-record', tone: 'neutral', habitId: id, remaining: s.toRecord })
     const done = tracksOf(tl)[0]!
     const left = done.next.threshold - done.value
     if (done.value >= 3 && left <= Math.max(2, Math.round(done.next.threshold * 0.1)))
-      out.push({ id: 'near-milestone', tone: 'neutral', habitId: id, remaining: left, threshold: done.next.threshold })
+      near.push({ id: 'near-milestone', tone: 'neutral', habitId: id, remaining: left, threshold: done.next.threshold })
   }
+  // Uno de cada tipo: el récord más largo y el hito más cercano.
+  out.push(...records.sort((a, b) => b.length - a.length).slice(0, 1))
+  out.push(...near.sort((a, b) => a.remaining - b.remaining).slice(0, 1))
 
   // Cuatro semanas contra las cuatro anteriores.
   const now = sum(ds, { from: t - 27, to: t })
@@ -85,7 +93,7 @@ export function insightsOf(ds: Dataset): Insight[] {
   const month = summarize(ds, { from: startOfMonth(t), to: t }, null)
   if (month.minutes >= 60) out.push({ id: 'time', tone: 'neutral', minutes: month.minutes })
 
-  const weak = habitStats(ds, last30, null).filter((h) => h.tally.eligible >= 8)
+  const weak = habitStats({ today: t, timelines: live }, last30, null).filter((h) => h.tally.eligible >= 8)
   const low = weak.at(-1)
   if (low && low.rate !== null && low.rate < 0.5)
     out.push({ id: 'attention', tone: 'down', habitId: low.timeline.bundle.habit.id, rate: low.rate })

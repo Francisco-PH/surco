@@ -8,7 +8,7 @@ import { addMonths, civilToDay, isISODate, startOfMonth, toDay, toISO, weekday }
 import { dayInfo, quotaOn } from '@/domain/timeline'
 import type { DayNum } from '@/domain/types'
 import { t, tn } from '@/i18n'
-import { cap, fmtDate, fmtMinutes, fmtNumber, fmtPct, fmtPoints, fmtRange, monthName, monthShort, monthYear, WEEKDAY_LETTER, WEEKDAYS } from '@/i18n/format'
+import { cap, fmtDate, fmtMinutes, fmtNumber, fmtPct, fmtPoints, fmtRange, monthName, monthShort, monthYear, percent, WEEKDAY_LETTER, WEEKDAYS } from '@/i18n/format'
 import { stateName } from '@/i18n/progress'
 import { useApp } from '@/state/store'
 import { CalendarLegend, MonthCalendar, StateGlyph, useCells } from '../charts/calendar'
@@ -332,13 +332,13 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">{t('Del día')}</th>
+              <th scope="row">{t('% del día')}</th>
               {days.map((d) => {
                 const v = d <= today ? intensity(agg.get(d)) : null
                 return (
                   <td key={d}>
                     <button type="button" className="num foot-day" onClick={() => onPick(d)} aria-label={t('Ver {d}', { d: fmtDate(d, 'full') })}>
-                      {v === null ? '–' : fmtPct(v).replace(' ', '')}
+                      {v === null ? '–' : percent(v)}
                     </button>
                   </td>
                 )

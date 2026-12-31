@@ -85,7 +85,7 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
             </p>
           </div>
         </div>
-        <FieldArt items={[{ id, progress: s.best ? Math.min(1, s.current / s.best) : 0, streak: Math.max(s.current, 6) }]} label={t('Racha actual frente a tu mejor racha: {a} de {b}', { a: s.current, b: s.best })} />
+        <FieldArt stretch items={[{ id, progress: s.best ? Math.min(1, s.current / s.best) : 0, streak: Math.max(s.current, 6) }]} label={t('Racha actual frente a tu mejor racha: {a} de {b}', { a: s.current, b: s.best })} />
         <dl className="detail-figures">
           <div>
             <dt>{t('Racha actual')}</dt>
