@@ -5,7 +5,7 @@ import { t, tn } from '@/i18n'
 import { describeGoal, describeSchedule } from '@/i18n/format'
 import { addHabit, saveProfile, saveSettings } from '@/state/actions'
 import { now, useApp } from '@/state/store'
-import { type Look, type Who } from '../art/cast'
+import { CAST, type Who } from '../art/cast'
 import { Party, Scene } from '../art/Scene'
 import { Sprite } from '../art/Sprite'
 import { useSettings, useToday } from '../hooks'
@@ -14,16 +14,8 @@ import { go } from '../router'
 import { BRAND } from './Logo'
 import { ArrowLeft, Check } from '../pixel'
 
-/** Elenco de la portada, cada quien con su paleta original. */
-const TEAM: [Who, Look['color']][] = [
-  ['brio', 'barro'],
-  ['jarro', 'barro'],
-  ['folio', 'anil'],
-  ['cuerda', 'petroleo'],
-  ['morralla', 'maiz'],
-  ['quinque', 'bugambilia'],
-  ['penca', 'nopal'],
-]
+/** Elenco de la portada. */
+const TEAM: Who[] = ['brio', 'jarro', 'folio', 'cuerda', 'morralla', 'quinque', 'penca']
 const PICKS = ['agua', 'leer', 'meditar', 'ejercicio', 'caminar', 'dormir', 'gastos', 'diario', 'redes']
 
 /** Bienvenida en tres pasos. Todo se puede omitir y nada exige cuenta. */
@@ -52,9 +44,9 @@ export function Onboarding() {
         <Scene minutes={minutes}>
           <p className="ob-brand">{BRAND}</p>
           <Party
-            items={TEAM.map(([who, color], i) => ({
+            items={TEAM.map((who, i) => ({
               id: who,
-              look: { icon: who, color },
+              look: { icon: who, color: CAST[who].color },
               on: step !== 1 || i < demo,
             }))}
             label={t('Ilustración: {n} personajes de Surco en el desierto', { n: TEAM.length })}

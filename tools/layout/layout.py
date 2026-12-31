@@ -9,9 +9,11 @@ OUT = ROOT / ".layout"
 # WeasyPrint aplica mal min-height y flex dentro de <button>: para la foto se usa un elemento neutro.
 swap = lambda t: re.sub(r"(?<![\w.-])button(?![\w-]*=)(?![\w-])", "xbutton", t)
 fonts = "".join(
-    f"@font-face{{font-family:'{n} Variable';font-weight:400 700;src:url('{f.as_uri()}')}}"
-    for n, d in (("Instrument Sans", "instrument-sans"), ("Familjen Grotesk", "familjen-grotesk"))
-    for f in [ROOT / f"node_modules/@fontsource-variable/{d}/files/{d}-latin-wght-normal.woff2"]
+    f"@font-face{{font-family:'{n}';font-weight:{w};src:url('{(ROOT / 'node_modules' / f).as_uri()}')}}"
+    for n, w, f in (
+        ("Rubik Variable", "300 900", "@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2"),
+        ("Jersey 10", "400", "@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2"),
+    )
 )
 height = int(sys.argv[1]) if len(sys.argv) > 1 else 1800
 for page in sorted(OUT.glob("*.html")):

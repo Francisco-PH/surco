@@ -1,22 +1,22 @@
 import { COLORS } from '@/domain/habits'
-import type { Habit } from '@/domain/types'
+import type { ColorKey, Habit } from '@/domain/types'
 import { PALETAS } from './paletas'
 
 /**
  * El elenco. Cada personaje cuida un tipo de hábito. El orden es el de la lámina de sprites.
- * Los textos son claves de t(): se traducen al mostrarse.
+ * `color` es el que trae al elegirlo; después se puede cambiar. Los textos son claves de t().
  */
 export const CAST = {
-  brio: { name: 'Brío', what: 'Un cerillo que corre', job: 'Movimiento' },
-  jarro: { name: 'Jarro', what: 'Un jarrito de barro', job: 'Agua y comida' },
-  folio: { name: 'Folio', what: 'Una polilla con alas de libro', job: 'Leer y aprender' },
-  canto: { name: 'Canto', what: 'Tres piedras en equilibrio', job: 'Calma' },
-  cuerda: { name: 'Cuerda', what: 'Un juguete de hojalata', job: 'Orden y trabajo' },
-  morralla: { name: 'Morralla', what: 'Un monedero con cordón', job: 'Dinero' },
-  quinque: { name: 'Quinqué', what: 'Una lámpara de noche', job: 'Descanso y diario' },
-  candado: { name: 'Candado', what: 'Un guardián serio', job: 'Dejar o limitar' },
-  penca: { name: 'Penca', what: 'Un nopal joven', job: 'Todo lo demás' },
-} as const
+  brio: { name: 'Brío', what: 'Un cerillo que corre', job: 'Movimiento', color: 'barro' },
+  jarro: { name: 'Jarro', what: 'Un jarrito de barro', job: 'Agua y comida', color: 'barro' },
+  folio: { name: 'Folio', what: 'Una polilla con alas de libro', job: 'Leer y aprender', color: 'anil' },
+  canto: { name: 'Canto', what: 'Tres piedras en equilibrio', job: 'Calma', color: 'anil' },
+  cuerda: { name: 'Cuerda', what: 'Un juguete de hojalata', job: 'Orden y trabajo', color: 'petroleo' },
+  morralla: { name: 'Morralla', what: 'Un monedero con cordón', job: 'Dinero', color: 'maiz' },
+  quinque: { name: 'Quinqué', what: 'Una lámpara de noche', job: 'Descanso y diario', color: 'bugambilia' },
+  candado: { name: 'Candado', what: 'Un guardián serio', job: 'Dejar o limitar', color: 'anil' },
+  penca: { name: 'Penca', what: 'Un nopal joven', job: 'Todo lo demás', color: 'nopal' },
+} as const satisfies Record<string, { name: string; what: string; job: string; color: ColorKey }>
 export type Who = keyof typeof CAST
 export const WHO = Object.keys(CAST) as Who[]
 

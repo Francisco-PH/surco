@@ -29,15 +29,9 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
   const running = active.timelines.filter((tl) => !activePause(tl.bundle, today))
   const archived = all.timelines.filter((tl) => tl.bundle.habit.archivedOn)
   const list = { active: running, paused, archived }[tab]
-  const groups = [...cats.values()]
-    .sort((a, b) => a.order - b.order)
-    .map((c) => ({ id: c.id, name: c.name, items: list.filter((tl) => tl.bundle.habit.categoryId === c.id) }))
-    .concat({
-      id: 'none',
-      name: t('Sin categoría'),
-      items: list.filter((tl) => !cats.has(tl.bundle.habit.categoryId ?? '')),
-    })
-    .filter((g) => g.items.length)
+  // Por categoría y, dentro de ella, en el orden de Hoy.
+  const place = (tl: Timeline) => cats.get(tl.bundle.habit.categoryId ?? '')?.order ?? Infinity
+  const sorted = [...list].sort((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)))
 
   return (
     <div className="screen">
@@ -97,18 +91,16 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
       {!list.length && tab !== 'active' && (
         <p className="quiet-line">{tab === 'paused' ? t('Ningún hábito en pausa.') : t('Ningún hábito archivado.')}</p>
       )}
-      <div className="stack">
-        {groups.map((g) => (
-          <section key={g.id} className="section">
-            <h2>{g.name}</h2>
-            <ul className="team">
-              {g.items.map((tl) => (
-                <Item key={tl.bundle.habit.id} tl={tl} today={today} />
-              ))}
-            </ul>
-          </section>
+      <ul className="team">
+        {sorted.map((tl) => (
+          <Item
+            key={tl.bundle.habit.id}
+            tl={tl}
+            today={today}
+            category={cats.get(tl.bundle.habit.categoryId ?? '')?.name}
+          />
         ))}
-      </div>
+      </ul>
       {tab === 'active' && running.length > 1 && (
         <button type="button" className="note-line" onClick={() => setVacation(true)}>
           <Plane size={18} aria-hidden />
@@ -128,7 +120,7 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
   )
 }
 
-function Item({ tl, today }: { tl: Timeline; today: number }) {
+function Item({ tl, today, category }: { tl: Timeline; today: number; category?: string | undefined }) {
   const { habit } = tl.bundle
   const v = lastVersion(tl.bundle)
   const s = streaksOf(tl)
@@ -164,6 +156,7 @@ function Item({ tl, today }: { tl: Timeline; today: number }) {
           )}
         </span>
         <span className="hint">
+          {category && `${category} · `}
           {describeSchedule(v.schedule)}
           {goal && ` · ${goal}`}
         </span>

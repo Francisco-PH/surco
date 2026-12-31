@@ -11,7 +11,7 @@ import { toast, useApp } from '@/state/store'
 import { ReminderFields, type ReminderDraft } from '../habit/ReminderFields'
 import { ScheduleField, Stepper } from '../habit/ScheduleField'
 import { useSettings, useToday } from '../hooks'
-import { CAST, WHO, whoOf, type Look } from '../art/cast'
+import { CAST, WHO, whoOf, type Look, type Who } from '../art/cast'
 import { Sprite } from '../art/Sprite'
 import { COLOR_NAMES } from '../icons'
 import { Field, Segmented, Sheet, Switch } from '../kit'
@@ -116,7 +116,7 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
           submit()
         }}
       >
-        {!editing && <CastPicker look={d} onPick={(icon) => patch({ icon })} />}
+        {!editing && <CastPicker look={d} onPick={(icon) => patch({ icon, color: CAST[icon].color })} />}
         <div className="name-row" data-color={d.color}>
           <button
             type="button"
@@ -442,7 +442,7 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
             </button>
           }
         >
-          <CastPicker look={d} onPick={(icon) => patch({ icon })} />
+          <CastPicker look={d} onPick={(icon) => patch({ icon, color: CAST[icon].color })} />
           <div className="swatches" role="radiogroup" aria-label={t('Color')}>
             {COLORS.map((c) => (
               <button
@@ -463,7 +463,7 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
 }
 
 /** Los nueve personajes. El elegido se guarda como icono del hábito y se presenta debajo. */
-function CastPicker({ look, onPick }: { look: Look; onPick: (icon: string) => void }) {
+function CastPicker({ look, onPick }: { look: Look; onPick: (who: Who) => void }) {
   const mine = whoOf(look)
   const { name, what, job } = CAST[mine]
   return (
@@ -478,7 +478,10 @@ function CastPicker({ look, onPick }: { look: Look; onPick: (icon: string) => vo
             aria-label={t('{n}: {j}', { n: t(CAST[who].name), j: t(CAST[who].job) })}
             onClick={() => onPick(who)}
           >
-            <Sprite look={{ icon: who, color: look.color }} pose={who === mine ? 'reposo' : 'quieto'} />
+            <Sprite
+              look={who === mine ? look : { icon: who, color: CAST[who].color }}
+              pose={who === mine ? 'reposo' : 'quieto'}
+            />
           </button>
         ))}
       </div>
