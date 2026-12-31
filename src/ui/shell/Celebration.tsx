@@ -14,7 +14,7 @@ import { shareMilestone } from '../charts/shareCard'
 import { FieldArt } from '../charts/FieldArt'
 import { effortSentence } from '../habit/Journey'
 import { lastVersion, useDatasets } from '../hooks'
-import { Sheet } from '../kit'
+import { Sheet, useWorkSheetOpen } from '../kit'
 import { achSeed } from '../screens/Achievements'
 import { streaksOf } from '@/domain/streaks'
 import { dayInfo } from '@/domain/timeline'
@@ -86,24 +86,28 @@ export function Celebration() {
   const { all } = useDatasets()
   const view = event ? describeUnlock(event, all, memory) : null
   const small = event?.weight === 1
+  const busy = useWorkSheetOpen()
 
   useEffect(() => {
-    if (event) haptic(event.weight === 3 ? 'major' : 'success')
-  }, [event])
+    if (event && !busy) haptic(event.weight === 3 ? 'major' : 'success')
+  }, [event, busy])
   // El registro que lo desbloqueó ya no existe: no hay nada que celebrar.
   const stale = event !== null && view === null
   useEffect(() => {
     if (stale) closeCelebration()
   }, [stale])
   useEffect(() => {
-    if (!event || !small) return
+    if (!event || !small || busy) return
     const id = setTimeout(closeCelebration, 7000)
     return () => clearTimeout(id)
-  }, [event, small])
+  }, [event, small, busy])
 
+  // Nunca interrumpe un registro a medias: espera a que se cierre la hoja.
+  if (busy) return null
   if (event && view && !small)
     return (
       <Sheet
+        celebration
         title={<span className="sr">{t('Hito alcanzado')}</span>}
         onClose={closeCelebration}
         footer={
@@ -157,7 +161,7 @@ export function Celebration() {
         </div>
       </Sheet>
     )
-  if (full !== null && !(event && view)) return <FullDay day={full} ds={all} />
+  if (full !== null) return <FullDay day={full} ds={all} extra={event && view} />
   if (event && view)
     return (
       <div className="celebrate-strip" role="status">
@@ -174,13 +178,14 @@ export function Celebration() {
   return null
 }
 
-function FullDay({ day, ds }: { day: number; ds: Dataset }) {
-  const close = () => useApp.setState({ completedDay: null })
+function FullDay({ day, ds, extra }: { day: number; ds: Dataset; extra: View | null }) {
+  const close = () => useApp.setState({ completedDay: null, celebration: null })
   const items = ds.timelines.filter((tl) => ['done', 'extra'].includes(dayInfo(tl, day).state))
   const longest = items.reduce((m, tl) => Math.max(m, streaksOf(tl).unit === 'day' ? streaksOf(tl).current : 0), 0)
   useEffect(() => haptic('success'), [])
   return (
     <Sheet
+      celebration
       title={<span className="sr">{t('Día completo')}</span>}
       onClose={close}
       footer={
@@ -202,6 +207,15 @@ function FullDay({ day, ds }: { day: number; ds: Dataset }) {
         </p>
         {longest >= 3 && <p>{t('Tu racha más larga de hoy va en {n} días.', { n: longest })}</p>}
       </div>
+      {extra && (
+        <div className="full-extra">
+          <Seal n={extra.n} weight={1} reached animate size={54} label={extra.label} />
+          <span className="grow">
+            <b>{extra.title}</b>
+            <span>{extra.subject}</span>
+          </span>
+        </div>
+      )}
     </Sheet>
   )
 }

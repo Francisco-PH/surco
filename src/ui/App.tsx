@@ -6,6 +6,7 @@ import { t } from '@/i18n'
 import { notifyDue, updateBadge } from '@/platform/notifications'
 import { dismissToast, profileOf, settingsOf, start, tick, getRepository, useApp, type Toast } from '@/state/store'
 import { useMedia } from './hooks'
+import { useSheetOpen } from './kit'
 import { go, useRoute } from './router'
 import { Habits } from './screens/Habits'
 import { Today } from './screens/Today'
@@ -235,8 +236,8 @@ function Toasts() {
   )
 }
 function ToastItem({ toast }: { toast: Toast }) {
-  // La celebración oculta los avisos; su tiempo corre hasta que se cierra.
-  const waiting = useApp((s) => s.celebration !== null || s.completedDay !== null)
+  // Una hoja abierta oculta los avisos; su tiempo corre cuando se cierra.
+  const waiting = useSheetOpen() && toast.tone !== 'error'
   useEffect(() => {
     if (waiting) return
     const id = setTimeout(() => dismissToast(toast.id), toast.action ? 6500 : 4200)

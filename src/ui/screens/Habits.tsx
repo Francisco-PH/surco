@@ -7,7 +7,7 @@ import { streaksOf } from '@/domain/streaks'
 import type { Timeline } from '@/domain/timeline'
 import { t, tn } from '@/i18n'
 import { describeGoal, describeSchedule, fmtPct, unitCount } from '@/i18n/format'
-import { pauseHabits, resumeHabit } from '@/state/actions'
+import { pauseHabits, resumeHabits } from '@/state/actions'
 import { toast, useApp } from '@/state/store'
 import { lastVersion, useDatasets, useToday } from '../hooks'
 import { Badge, Empty, Field, Segmented, Sheet } from '../kit'
@@ -116,7 +116,7 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
         </button>
       )}
       {tab === 'paused' && paused.length > 1 && (
-        <button type="button" className="btn" onClick={() => paused.forEach((tl) => resumeHabit(tl.bundle.habit.id))}>
+        <button type="button" className="btn" onClick={() => resumeHabits(paused.map((tl) => tl.bundle.habit.id))}>
           {t('Reanudar todos')}
         </button>
       )}

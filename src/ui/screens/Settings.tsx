@@ -52,7 +52,7 @@ import {
 } from '@/state/actions'
 import { backupMetaOf, datasets, getRepository, now, profileOf, toast, useApp } from '@/state/store'
 import { useSettings, useToday } from '../hooks'
-import { HABIT_ICONS, HabitIcon } from '../icons'
+import { COLOR_NAMES, HABIT_ICONS, HabitIcon } from '../icons'
 import { Badge, Confirm, Field, LinkRow, Section, Segmented, Sheet, Switch } from '../kit'
 import { back, go } from '../router'
 
@@ -540,7 +540,7 @@ function CategorySheet({ cat, used, onClose }: { cat: HabitCategory | null; used
             role="radio"
             aria-checked={color === c}
             data-color={c}
-            aria-label={c}
+            aria-label={t(COLOR_NAMES[c])}
             onClick={() => setColor(c)}
           />
         ))}

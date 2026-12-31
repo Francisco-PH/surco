@@ -27,6 +27,8 @@ export interface Toast {
   text: string
   tone: 'info' | 'error'
   action?: { label: string; run: () => void }
+  /** El aviso ofrece revertir el último cambio. */
+  undo?: boolean
 }
 
 /** Hito o logro recién desbloqueado, pendiente de celebrar. */
@@ -121,8 +123,11 @@ export function datasets(s: Pick<AppState, 'memory' | 'today'>): { all: Dataset;
 let toastId = 0
 export function toast(text: string, opts: Partial<Omit<Toast, 'id' | 'text'>> = {}) {
   const item: Toast = { id: ++toastId, text, tone: 'info', ...opts }
-  // Un aviso repetido sustituye al anterior: "Deshacer" siempre se refiere al último cambio.
-  set((s) => ({ toasts: [...s.toasts.filter((x) => x.text !== text).slice(-1), item] }))
+  // Solo hay un "Deshacer" a la vista y siempre es el del último cambio: revertir uno
+  // anterior pisaría lo que se hizo después.
+  set((s) => ({
+    toasts: [...s.toasts.filter((x) => x.text !== text && !(x.undo && item.undo)).slice(-1), item],
+  }))
   return item.id
 }
 export const dismissToast = (id: number) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) }))
@@ -150,6 +155,7 @@ export function commit(ops: Op[], opts: CommitOptions = {}): Promise<void> {
   if (opts.undo) {
     const back = [...unlockOps.map((o) => ({ table: 'unlocks', del: o.put!.map((u) => u.id) }) as Op), ...inverse]
     toast(opts.undo, {
+      undo: true,
       action: {
         label: t('Deshacer'),
         run: () => {
@@ -237,7 +243,8 @@ export function checkFullDay() {
   } catch {
     /* sin localStorage se celebra igual */
   }
-  set({ completedDay: s.today })
+  // Un solo festejo a la vez: un hito notable vale por el día; uno pequeño se muestra dentro del día completo.
+  if ((get().celebration?.weight ?? 0) < 2) set({ completedDay: s.today })
 }
 
 // ---------- Preferencias y reloj ----------

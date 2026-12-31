@@ -12,20 +12,9 @@ import { toast, useApp } from '@/state/store'
 import { ReminderFields, type ReminderDraft } from '../habit/ReminderFields'
 import { ScheduleField, Stepper } from '../habit/ScheduleField'
 import { useSettings, useToday } from '../hooks'
-import { HABIT_ICONS, HabitIcon } from '../icons'
+import { COLOR_NAMES, HABIT_ICONS, HabitIcon } from '../icons'
 import { Badge, Field, Segmented, Sheet, Switch } from '../kit'
 import { back, go } from '../router'
-
-const COLOR_NAMES = {
-  petroleo: 'Petróleo',
-  barro: 'Barro',
-  anil: 'Añil',
-  maiz: 'Maíz',
-  nopal: 'Nopal',
-  jamaica: 'Jamaica',
-  bugambilia: 'Bugambilia',
-  grana: 'Grana',
-}
 
 export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | 'template'; id?: string | undefined }) {
   const today = useToday()

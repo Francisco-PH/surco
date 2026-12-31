@@ -37,7 +37,7 @@ import {
   WEEKDAY_SHORT,
 } from '@/i18n/format'
 import { milestoneTitle, stateName } from '@/i18n/progress'
-import { archiveHabit, deleteHabit, resumeHabit, unarchiveHabit } from '@/state/actions'
+import { archiveHabit, deleteHabit, resumeHabits, unarchiveHabit } from '@/state/actions'
 import { useApp } from '@/state/store'
 import { CalendarLegend, HeatStrip, MonthCalendar, useCells } from '../charts/calendar'
 import { Columns, LineChart } from '../charts'
@@ -155,7 +155,7 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
           <span className="grow">
             {pause.to ? t('En pausa hasta el {d}', { d: fmtDate(toDay(pause.to)) }) : t('En pausa')}
           </span>
-          <button type="button" className="btn sm" onClick={() => resumeHabit(id)}>
+          <button type="button" className="btn sm" onClick={() => resumeHabits([id])}>
             {t('Reanudar')}
           </button>
         </div>
@@ -206,7 +206,7 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
                 <Action
                   icon={<Play size={19} aria-hidden />}
                   label={t('Reanudar')}
-                  onClick={act(() => resumeHabit(id))}
+                  onClick={act(() => resumeHabits([id]))}
                 />
               ) : (
                 <Action

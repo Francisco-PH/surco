@@ -109,3 +109,15 @@ export function HabitIcon({ name, size = 20 }: { name: string; size?: number }) 
   const Icon = HABIT_ICONS[name]?.[0] ?? Sprout
   return <Icon size={size} strokeWidth={1.9} aria-hidden />
 }
+
+/** Nombres de los colores de hábito, para lectores de pantalla. */
+export const COLOR_NAMES = {
+  petroleo: 'Petróleo',
+  barro: 'Barro',
+  anil: 'Añil',
+  maiz: 'Maíz',
+  nopal: 'Nopal',
+  jamaica: 'Jamaica',
+  bugambilia: 'Bugambilia',
+  grana: 'Grana',
+}

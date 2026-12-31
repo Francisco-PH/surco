@@ -1148,6 +1148,20 @@
   display: grid;
   gap: 7px;
 }
+.full-extra {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-top: 14px;
+}
+.full-extra b,
+.full-extra span span {
+  display: block;
+}
+.full-extra span span {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
 .full-day h3 {
   font-size: var(--t-2xl);
 }

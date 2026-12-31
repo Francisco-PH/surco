@@ -1,11 +1,23 @@
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '@/i18n'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]'
-let open = 0
+/** Hojas abiertas, de abajo hacia arriba. Las celebraciones esperan a que se cierren las demás. */
+let stack: { id: string; celebration: boolean }[] = []
+const listeners = new Set<() => void>()
+const setStack = (next: typeof stack) => {
+  stack = next
+  listeners.forEach((f) => f())
+}
+const subscribe = (f: () => void) => {
+  listeners.add(f)
+  return () => listeners.delete(f)
+}
+export const useSheetOpen = () => useSyncExternalStore(subscribe, () => stack.length > 0)
+export const useWorkSheetOpen = () => useSyncExternalStore(subscribe, () => stack.some((s) => !s.celebration))
 
 /** Hoja inferior en móvil y diálogo centrado en escritorio. Se cierra con Esc, fondo, botón o arrastre. */
 export function Sheet({
@@ -15,6 +27,7 @@ export function Sheet({
   footer,
   wide,
   alert,
+  celebration = false,
 }: {
   title: ReactNode
   onClose: () => void
@@ -22,6 +35,7 @@ export function Sheet({
   footer?: ReactNode
   wide?: boolean
   alert?: boolean
+  celebration?: boolean
 }) {
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
@@ -34,11 +48,12 @@ export function Sheet({
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     const app = document.getElementById('app')
-    open++
+    setStack([...stack, { id, celebration }])
     app?.setAttribute('inert', '')
     document.documentElement.classList.add('locked')
     panel.current?.focus()
     const key = (e: KeyboardEvent) => {
+      if (stack.at(-1)?.id !== id) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         close.current()
@@ -49,7 +64,11 @@ export function Sheet({
       const last = items.at(-1)
       if (!first || !last) return
       const at = document.activeElement
-      if (e.shiftKey && (at === first || at === panel.current)) {
+      if (!panel.current.contains(at)) {
+        // El botón que tenía el foco desapareció: el foco regresa a la hoja.
+        e.preventDefault()
+        first.focus()
+      } else if (e.shiftKey && (at === first || at === panel.current)) {
         e.preventDefault()
         last.focus()
       } else if (!e.shiftKey && at === last) {
@@ -57,17 +76,17 @@ export function Sheet({
         first.focus()
       }
     }
-    const node = panel.current
-    node?.addEventListener('keydown', key)
+    document.addEventListener('keydown', key)
     return () => {
-      node?.removeEventListener('keydown', key)
-      if (--open === 0) {
+      document.removeEventListener('keydown', key)
+      setStack(stack.filter((s) => s.id !== id))
+      if (!stack.length) {
         app?.removeAttribute('inert')
         document.documentElement.classList.remove('locked')
       }
       before?.focus?.({ preventScroll: true })
     }
-  }, [])
+  }, [id, celebration])
 
   const move = (e: PointerEvent) => {
     if (drag.current === null || !panel.current) return

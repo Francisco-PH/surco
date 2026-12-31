@@ -4,7 +4,7 @@ import type { ColorKey } from '@/domain/types'
 import { clamp } from '@/domain/dates'
 import { HabitIcon } from '../icons'
 
-export { Sheet, Confirm } from './Sheet'
+export { Sheet, Confirm, useSheetOpen, useWorkSheetOpen } from './Sheet'
 
 export interface Option<T extends string | number> {
   value: T

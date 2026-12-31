@@ -20,6 +20,7 @@ import type {
   HabitCategory,
   HabitEntry,
   HabitNote,
+  HabitPause,
   Reminder,
   TimerState,
   UserProfile,
@@ -168,13 +169,19 @@ export function pauseHabits(ids: string[], from: string, to: string | null, reas
     milestones: 'skip',
   })
 }
-export function resumeHabit(id: string) {
-  const b = bundle(id)
-  const p = b && activePause(b, S().today)
-  if (!p) return
-  const next = resumePause(p, S().today, now())
-  void commit([next ? { table: 'pauses', put: [next] } : { table: 'pauses', del: [p.id] }], {
-    undo: t('Hábito reanudado'),
+export function resumeHabits(ids: string[]) {
+  const put: HabitPause[] = []
+  const del: string[] = []
+  for (const id of ids) {
+    const b = bundle(id)
+    const p = b && activePause(b, S().today)
+    if (!p) continue
+    const next = resumePause(p, S().today, now())
+    if (next) put.push(next)
+    else del.push(p.id)
+  }
+  void commit([{ table: 'pauses', put, del }], {
+    undo: ids.length === 1 ? t('Hábito reanudado') : t('Hábitos reanudados'),
     milestones: 'skip',
   })
 }

@@ -65,7 +65,8 @@ export function EntrySheet({
     <Sheet title={habit.name} onClose={close}>
       <div className="entry" data-color={habit.color}>
         <p className="muted small">
-          {fmtDate(day, 'full')} · {stateName(info.state, info.exceeded)}
+          {fmtDate(day, 'full')} ·{' '}
+          {info.state === 'pending' && info.value > 0 ? t('En curso') : stateName(info.state, info.exceeded)}
         </p>
         {counted && (
           <div className="entry-amount">
