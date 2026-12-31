@@ -1,4 +1,4 @@
-import { createBackup, mergeSnapshots, type BackupFile } from '@/domain/backup'
+import { createBackup, emptySnapshot, mergeSnapshots, type BackupFile } from '@/domain/backup'
 import { toISO } from '@/domain/dates'
 import { addValue, entryId, setRest, setValue, type EntryContext } from '@/domain/entries'
 import {
@@ -323,7 +323,6 @@ export async function restoreSafety(copy: SafetyCopy) {
 }
 export async function resetAll() {
   await safety('before-reset')
-  const { emptySnapshot } = await import('@/domain/backup')
   await replaceData(emptySnapshot())
   try {
     localStorage.removeItem('surco:ultimo-dia-completo')
