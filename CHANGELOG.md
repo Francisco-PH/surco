@@ -21,4 +21,7 @@ Primera versión completa.
 - La lista de archivos sin conexión quedaba vacía en `sw.js` por un marcador repetido en un comentario. Lo detectó `check:build`.
 - Ciclo infinito de pintado cuando faltaban los ajustes, por crear un objeto nuevo en cada lectura.
 - "Deshacer" de un aviso viejo podía pisar un cambio posterior. Ahora solo se ofrece para el último.
+- Cerrar la app milisegundos después de un toque podía perder ese cambio. Ahora se anota de forma síncrona y se recupera al abrir.
+- Sin conexión, la app abría en blanco en servidores que envían `Vary: Origin`.
+- El aviso de hito tapaba los botones del encabezado en teléfonos y un tono del calendario tenía poco contraste.
 - Los festejos ya no interrumpen un registro a medias ni se encadenan.

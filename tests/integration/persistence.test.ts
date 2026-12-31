@@ -78,6 +78,35 @@ describe('persistencia en IndexedDB', () => {
     expect(tl(id).bundle.entries.get('2026-03-10')!.value).toBe(7.5)
   })
 
+  it('un cambio hecho justo antes de cerrar la app se recupera al abrir', async () => {
+    const name = freshName()
+    const repo = new DexieRepository(name)
+    await boot('2026-03-10', repo)
+    const id = A.addHabit(draft({ start: '2026-03-01', name: 'Leer' }))
+    await flush()
+    const pending = () => Object.keys(localStorage).filter((k) => k.startsWith('surco:pendiente:'))
+    expect(pending()).toEqual([])
+
+    // La app se cierra antes de que la base llegue a escribir: apply nunca termina.
+    vi.spyOn(repo, 'apply').mockReturnValue(new Promise(() => undefined))
+    A.toggleDone(id, toDay('2026-03-10'))
+    expect(pending()).toHaveLength(1)
+
+    await start(new DexieRepository(name))
+    expect(snapshotNow().entries).toHaveLength(1)
+    expect(pending()).toEqual([])
+  })
+
+  it('una anotación pendiente dañada no impide abrir', async () => {
+    localStorage.setItem('surco:pendiente:x', '{mal')
+    localStorage.setItem('surco:pendiente:y', '[{"table":"otra","put":[]}]')
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await boot('2026-03-10')
+    expect(S().status).toBe('ready')
+    expect(localStorage.getItem('surco:pendiente:x')).toBeNull()
+    expect(localStorage.getItem('surco:pendiente:y')).toBeNull()
+  })
+
   it('registrar dos veces el mismo día actualiza el registro, no lo duplica', async () => {
     const repo = await boot('2026-03-10')
     const id = A.addHabit(draft())

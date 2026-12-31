@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { achievementsOf } from '@/domain/achievements'
 import { dataset, daysOf, type Dataset } from '@/domain/analytics'
 import { habitDay, localTime, resolveZone, toDay, toISO } from '@/domain/dates'
+import { note, recover } from './journal'
 import { defaultCategories, defaultProfile, defaultSettings } from '@/domain/defaults'
 import { goalProgress, tracksOf } from '@/domain/milestones'
 import { timelineOf } from '@/domain/timeline'
@@ -170,7 +171,8 @@ export function commit(ops: Op[], opts: CommitOptions = {}): Promise<void> {
 }
 
 function persist(ops: Op[]): Promise<void> {
-  const task = queue.then(() => repo.apply(ops))
+  const saved = repo.kind === 'indexeddb' ? note(ops) : () => undefined
+  const task = queue.then(() => repo.apply(ops)).finally(saved)
   queue = task.catch(() => undefined)
   return task.then(
     () => channel?.postMessage('changed'),
@@ -271,6 +273,7 @@ export async function start(repository: Repository): Promise<void> {
   dsMemo = null
   set({ ...boot(), persistence: repository.kind })
   try {
+    if (repository.kind === 'indexeddb') await recover(repository)
     const snap = await repository.load()
     if (!snap.meta.some((m) => m.id === 'settings')) await seed(snap)
     const memory = fromSnapshot(snap)

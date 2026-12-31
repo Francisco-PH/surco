@@ -90,7 +90,7 @@ Quién importa a quién (lo exige `npm run check:arch`): `domain` a nadie; `data
 
 **Escritura.** Todo cambio pasa por `commit()` en `src/state/store.ts`, desde una función de `actions.ts`. Es optimista, atómico y ofrece deshacer. Los componentes no escriben en el repositorio.
 
-**Persistencia.** Nunca edites una versión publicada de `SCHEMAS`: añade otra con su `upgrade` y una prueba. El id de un registro es `${habitId}:${fecha}`, por eso no se duplica. `localStorage` solo guarda preferencias mínimas (`surco:*`).
+**Persistencia.** Nunca edites una versión publicada de `SCHEMAS`: añade otra con su `upgrade` y una prueba. El id de un registro es `${habitId}:${fecha}`, por eso no se duplica. `localStorage` solo guarda preferencias mínimas (`surco:*`) y, por milisegundos, los cambios que la base aún no confirma (`src/state/journal.ts`).
 
 **Convivencia.** Base `surco-habitos`, canal `surco`, cachés `surco:<ruta>:`. El service worker solo borra las suyas: otras apps pueden compartir dominio.
 

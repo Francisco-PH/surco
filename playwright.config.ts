@@ -13,14 +13,15 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['line'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}/`,
+    // La misma subcarpeta que en GitHub Pages.
+    baseURL: `http://localhost:${PORT}/surco/`,
     locale: 'es-MX',
     timezoneId: 'America/Mexico_City',
     trace: 'retain-on-failure',
     actionTimeout: 10000,
     navigationTimeout: 15000,
   },
-  webServer: { command: 'npm run preview', port: PORT, reuseExistingServer: !process.env.CI },
+  webServer: { command: 'npm run preview -- --base /surco/', port: PORT, reuseExistingServer: !process.env.CI },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] }, testIgnore: /pantallas/ },
     { name: 'iphone', use: { ...devices['iPhone 14'] }, testIgnore: /pantallas/ },
