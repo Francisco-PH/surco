@@ -1,7 +1,7 @@
-import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '@/i18n'
+import { X } from '../pixel'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]'

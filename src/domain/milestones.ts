@@ -209,6 +209,9 @@ export function tracksOf(t: Timeline): Track[] {
 }
 
 /** Hito más cercano entre los recorridos principales, para Hoy y el detalle. */
+/** Nivel de un hábito: cuántos hitos de cumplimiento lleva. Nunca baja por fallar un día. */
+export const levelOf = (t: Timeline): number => tracksOf(t)[0]!.milestones.filter((m) => m.reachedOn !== null).length
+
 export function nearestMilestone(t: Timeline): { track: Track; milestone: Milestone } {
   const tracks = tracksOf(t)
   const best = tracks.reduce((a, b) => (b.toNext > a.toNext ? b : a))

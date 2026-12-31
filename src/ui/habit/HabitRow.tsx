@@ -1,4 +1,3 @@
-import { CirclePause, Coffee, Star } from 'lucide-react'
 import { memo } from 'react'
 import { streaksOf } from '@/domain/streaks'
 import { dayInfo, quotaOn, type Timeline } from '@/domain/timeline'
@@ -7,8 +6,9 @@ import { t, tn } from '@/i18n'
 import { describeGoal, fmtAmount, fmtClock, fmtNumber, unitCount } from '@/i18n/format'
 import { stateName } from '@/i18n/progress'
 import { goalOf } from '../hooks'
-import { Badge } from '../kit'
+import { Sprite, type Pose } from '../art/Sprite'
 import { LogControl } from './LogControl'
+import { Flame, Moon, Pause, Star } from '../pixel'
 
 /** Línea de contexto: avance del día o cuota, según el tipo de hábito. */
 export function progressLine(tl: Timeline, day: DayNum): string {
@@ -41,6 +41,14 @@ export function progressLine(tl: Timeline, day: DayNum): string {
   return habit.cue || (habit.preferredTime ? fmtClock(habit.preferredTime) : '')
 }
 
+/** Cómo está el personaje: dormido si falta, despierto a medio camino y contento al cumplir. */
+export function poseOf(tl: Timeline, day: DayNum): Pose {
+  const info = dayInfo(tl, day)
+  if (info.state === 'done' || info.state === 'extra') return 'listo'
+  if (tl.bundle.habit.kind === 'limit' && info.state === 'pending') return 'quieto'
+  return info.value > 0 && info.state !== 'missed' ? 'quieto' : 'duerme'
+}
+
 export const HabitRow = memo(function HabitRow({
   tl,
   day,
@@ -67,22 +75,23 @@ export const HabitRow = memo(function HabitRow({
         onClick={open}
         aria-label={t('Abrir registro de {name}. {line}', { name: habit.name, line })}
       >
-        <Badge icon={habit.icon} color={habit.color} />
+        <Sprite look={habit} pose={poseOf(tl, day)} />
         <span className="grow">
           <span className="habit-name">
             {habit.name}
-            {habit.priority === 1 && <Star size={13} fill="currentColor" aria-label={t('Prioridad alta')} />}
+            {habit.priority === 1 && <Star size={13} aria-label={t('Prioridad alta')} />}
           </span>
           {line && (
             <span className="habit-line">
-              {info.state === 'paused' && <CirclePause size={14} aria-hidden />}
-              {info.state === 'rest' && <Coffee size={14} aria-hidden />}
+              {info.state === 'paused' && <Pause size={14} aria-hidden />}
+              {info.state === 'rest' && <Moon size={14} aria-hidden />}
               <span className="clip">{line}</span>
             </span>
           )}
         </span>
         {s.current >= 2 && (
           <span className={`streak num${almost ? ' at-stake' : ''}`} title={t('Racha actual')}>
+            <Flame size={12} />
             {s.current}
             <span aria-hidden>{s.unit === 'day' ? ' d' : s.unit === 'week' ? ' sem' : ' mes'}</span>
             <span className="sr">

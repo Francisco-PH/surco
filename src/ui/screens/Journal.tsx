@@ -1,4 +1,3 @@
-import { ArrowLeft, Pencil, Search, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toDay } from '@/domain/dates'
 import type { HabitNote } from '@/domain/types'
@@ -10,6 +9,7 @@ import { useToday } from '../hooks'
 import { Chip, Empty, Sheet } from '../kit'
 import { back } from '../router'
 import { DayNote } from './Today'
+import { ArrowLeft, Pencil, Search, Trash2 } from '../pixel'
 
 type Kind = 'all' | 'day' | 'habit' | 'review' | 'break'
 /** Diario: todas las notas en un solo lugar, con búsqueda. */

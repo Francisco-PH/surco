@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   buckets,
@@ -40,10 +39,11 @@ import { Columns, LineChart, Stacked } from '../charts'
 import { EntrySheet } from '../habit/EntrySheet'
 import { HabitRow } from '../habit/HabitRow'
 import { useDatasets, useSettings, useToday } from '../hooks'
-import { HabitIcon } from '../icons'
+import { Sprite } from '../art/Sprite'
 import { Chip, Empty, Field, Section, Segmented, Sheet, Stat } from '../kit'
 import { go } from '../router'
 import { DayNote } from './Today'
+import { ChevronLeft, ChevronRight, Settings } from '../pixel'
 
 export const VIEW_SLUG: Record<CalendarView, string> = {
   day: 'dia',
@@ -199,7 +199,7 @@ export function FilterButton({ filter, onOpen }: { filter: Filter; onOpen: () =>
       : null
   return (
     <button type="button" className="btn sm filter-btn" onClick={onOpen}>
-      <SlidersHorizontal size={16} aria-hidden />
+      <Settings size={16} aria-hidden />
       <span className="clip">{name ?? t('Todos los hábitos')}</span>
     </button>
   )
@@ -254,7 +254,7 @@ export function FilterSheet({
               onClick={() => pick({ habitId: h.id, categoryId: null })}
             >
               <span className="tint">
-                <HabitIcon name={h.icon} size={16} />
+                <Sprite look={h} k={1} />
               </span>
               {h.name}
               {h.archivedOn && <span className="muted">{t('(archivado)')}</span>}
@@ -413,7 +413,7 @@ function WeekView({ ds, range, today, onPick }: ViewProps) {
                   <th scope="row">
                     <button type="button" onClick={() => go(`habito/${h.id}`)}>
                       <span className="tint">
-                        <HabitIcon name={h.icon} size={17} />
+                        <Sprite look={h} k={1} />
                       </span>
                       <span className="clip">{h.name}</span>
                     </button>

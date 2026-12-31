@@ -1,17 +1,29 @@
-import { ArrowLeft, Check } from 'lucide-react'
 import { useState } from 'react'
 import { draftFromTemplate, LIBRARY } from '@/domain/library'
 import type { ThemePref } from '@/domain/types'
 import { t, tn } from '@/i18n'
 import { describeGoal, describeSchedule } from '@/i18n/format'
 import { addHabit, saveProfile, saveSettings } from '@/state/actions'
-import { now } from '@/state/store'
-import { FieldArt } from '../charts/FieldArt'
+import { now, useApp } from '@/state/store'
+import { type Look, type Who } from '../art/cast'
+import { Party, Scene } from '../art/Scene'
+import { Sprite } from '../art/Sprite'
 import { useSettings, useToday } from '../hooks'
-import { Badge, Field, Segmented } from '../kit'
+import { Field, Segmented } from '../kit'
 import { go } from '../router'
-import { BRAND, Logo } from './Logo'
+import { BRAND } from './Logo'
+import { ArrowLeft, Check } from '../pixel'
 
+/** Elenco de la portada, cada quien con su paleta original. */
+const TEAM: [Who, Look['color']][] = [
+  ['brio', 'barro'],
+  ['jarro', 'barro'],
+  ['folio', 'anil'],
+  ['cuerda', 'petroleo'],
+  ['morralla', 'maiz'],
+  ['quinque', 'bugambilia'],
+  ['penca', 'nopal'],
+]
 const PICKS = ['agua', 'leer', 'meditar', 'ejercicio', 'caminar', 'dormir', 'gastos', 'diario', 'redes']
 
 /** Bienvenida en tres pasos. Todo se puede omitir y nada exige cuenta. */
@@ -22,6 +34,7 @@ export function Onboarding() {
   const [name, setName] = useState('')
   const [picked, setPicked] = useState<string[]>([])
   const [demo, setDemo] = useState(0)
+  const minutes = useApp((s) => s.minutes)
 
   const finish = (route: string) => {
     for (const id of picked) {
@@ -35,18 +48,18 @@ export function Onboarding() {
 
   return (
     <div className="onboarding">
-      <section className="ob-art on-field">
-        <div className="ob-brand">
-          <Logo size={34} /> {BRAND}
-        </div>
-        <FieldArt
-          items={Array.from({ length: 7 }, (_, i) => ({
-            id: String(i),
-            progress: step === 1 ? (i < demo ? 1 : 0) : [1, 1, 0.85, 1, 0.6, 1, 0.35][i]!,
-            streak: 3 + i * 6,
-          }))}
-          label={t('Ilustración: surcos que se llenan con cada día cumplido')}
-        />
+      <section className="ob-art">
+        <Scene minutes={minutes}>
+          <p className="ob-brand">{BRAND}</p>
+          <Party
+            items={TEAM.map(([who, color], i) => ({
+              id: who,
+              look: { icon: who, color },
+              on: step !== 1 || i < demo,
+            }))}
+            label={t('Ilustración: {n} personajes de Surco en el desierto', { n: TEAM.length })}
+          />
+        </Scene>
       </section>
       <section className="ob-panel">
         <div className="ob-steps" aria-label={t('Paso {n} de 3', { n: step + 1 })} role="img">
@@ -92,16 +105,16 @@ export function Onboarding() {
           <>
             <h1>{t('Un toque y queda registrado')}</h1>
             <p className="lead-text">
-              {t('Cada hábito es un surco. Al cumplirlo se llena de dorado; con la constancia se hace más profundo.')}
+              {t('Cada hábito tiene un personaje. Duerme mientras falta y se pone en camino cuando cumples.')}
             </p>
             <button type="button" className="ob-try" onClick={() => setDemo((d) => (d >= 7 ? 0 : d + 1))}>
               <span className={`log${demo >= 7 ? ' done' : ''}`} data-color="petroleo">
-                {demo >= 7 ? <Check size={22} strokeWidth={3} aria-hidden /> : <span className="num">{demo}</span>}
+                {demo >= 7 ? <Check size={24} aria-hidden /> : <span className="num">{demo}</span>}
               </span>
               <span className="grow">
                 {demo >= 7
                   ? t('Siete de siete. Así se ve una semana completa.')
-                  : t('Pruébalo: toca para llenar un surco')}
+                  : t('Pruébalo: toca para despertar a uno')}
               </span>
             </button>
             <ul className="ob-points">
@@ -123,7 +136,7 @@ export function Onboarding() {
                 return (
                   <li key={id}>
                     <button type="button" aria-pressed={on} onClick={() => toggle(id)}>
-                      <Badge icon={x.icon} color={x.color} size={36} done={on} />
+                      <Sprite look={x} pose={on ? 'listo' : 'duerme'} />
                       <span className="grow">
                         <b>{x.name}</b>
                         <span className="hint">

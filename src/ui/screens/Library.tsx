@@ -1,12 +1,13 @@
-import { ArrowLeft, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { AIMS, draftFromTemplate, LIBRARY, type Aim } from '@/domain/library'
 import { t } from '@/i18n'
 import { describeGoal, describeSchedule } from '@/i18n/format'
 import { aimName } from '@/i18n/progress'
 import { useSettings, useToday } from '../hooks'
-import { Badge, Chip } from '../kit'
+import { Sprite } from '../art/Sprite'
+import { Chip } from '../kit'
 import { back, go } from '../router'
+import { ArrowLeft, Plus, Search } from '../pixel'
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
@@ -69,7 +70,7 @@ export function Library() {
                   return (
                     <li key={x.id}>
                       <button type="button" className="link-row" onClick={() => go(`plantilla/${x.id}`)}>
-                        <Badge icon={x.icon} color={x.color} />
+                        <Sprite look={x} />
                         <span className="grow">
                           <span className="title">{x.name}</span>
                           <span className="hint">

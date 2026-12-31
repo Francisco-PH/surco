@@ -1,5 +1,4 @@
-import { ChevronDown, Share2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { toISO } from '@/domain/dates'
 import { estimate, tracksOf, type Milestone, type Track, type TrackId } from '@/domain/milestones'
 import { streaksOf } from '@/domain/streaks'
@@ -10,20 +9,23 @@ import { milestoneTitle, sealLabel, trackAmount, trackHelp, trackName } from '@/
 import { shareCard } from '../charts/shareCard'
 import { saveNote } from '@/state/actions'
 import { useApp } from '@/state/store'
-import { wind } from '../charts/geometry'
+import { step } from '../art/pixels'
+import { Sprite } from '../art/Sprite'
 import { Seal } from '../charts/Seal'
 import { lastVersion } from '../hooks'
 import { Segmented, Sheet } from '../kit'
+import { ChevronDown, Share } from '../pixel'
 
 const W = 320
-const ROW = 104
+const ROW = 118
+const TILES = 9
 const LEFT = 62
 const RIGHT = W - 62
 const xOf = (i: number) => (i % 2 ? RIGHT : LEFT)
 
 /**
- * Recorrido: un surco que serpentea hito a hito. Lo andado es continuo y dorado;
- * el punto marca dónde estás hoy y lo que falta queda punteado.
+ * Mapa de niveles: un camino de casillas que cruza de lado a lado, hito a hito. Lo andado queda
+ * pintado y el personaje del hábito está parado donde vas hoy.
  */
 export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
   const tracks = tracksOf(tl)
@@ -39,10 +41,9 @@ export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
   const nextAt = list.indexOf(tr.next)
   const height = list.length * ROW + 20
   const yOf = (i: number) => i * ROW + 52
-  const segments = useMemo(
-    () => list.slice(1).map((_, i) => wind(xOf(i + hidden), yOf(i), xOf(i + 1 + hidden), yOf(i + 1))),
-    [list.length, hidden], // eslint-disable-line react-hooks/exhaustive-deps
-  )
+  const at = (i: number, k: number) => step(xOf(i + hidden), yOf(i), xOf(i + 1 + hidden), yOf(i + 1), k)
+  // Entre el último hito alcanzado y el siguiente. Antes del primero todavía no hay camino andado.
+  const me = nextAt > 0 ? at(nextAt - 1, 0.38 + tr.toNext * 0.24) : null
   const left = Math.max(0, Math.round((tr.next.threshold - tr.value) * 100) / 100)
   const est = estimate(tl, tr.id, left)
 
@@ -74,14 +75,21 @@ export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
       )}
       <div className="path" style={{ height }}>
         <svg width={W} height={height} viewBox={`0 0 ${W} ${height}`} fill="none" aria-hidden>
-          {segments.map((s, i) => {
+          {list.slice(1).flatMap((m, i) => {
             const p = i + 1 < nextAt ? 1 : i + 1 === nextAt ? tr.toNext : 0
-            return (
-              <g key={i}>
-                <path d={s.d} className="path-track" />
-                {p > 0 && <path d={s.d} className="path-on" strokeDasharray={`${s.length * p} ${s.length + 20}`} />}
-              </g>
-            )
+            return Array.from({ length: TILES }, (_, k) => {
+              const [x, y] = at(i, (k + 0.5) / TILES)
+              return (
+                <rect
+                  key={`${m.key}${k}`}
+                  className={k < Math.round(p * TILES) ? 'tile on' : 'tile'}
+                  x={x - 4}
+                  y={y - 4}
+                  width="8"
+                  height="8"
+                />
+              )
+            })
           })}
         </svg>
         <ol>
@@ -117,6 +125,11 @@ export function Journey({ tl, initial }: { tl: Timeline; initial?: TrackId }) {
             )
           })}
         </ol>
+        {me && (
+          <span className="path-me" style={{ left: me[0] - 24, top: me[1] - 34 }}>
+            <Sprite look={habit} pose="camina" />
+          </span>
+        )}
       </div>
       {open && <MilestoneSheet tl={tl} track={tr} m={open} onClose={() => setOpen(null)} />}
     </div>
@@ -169,7 +182,7 @@ export function MilestoneSheet({
             className="btn primary"
             onClick={() => void share(tl, title, m, sealLabel(track, m.threshold))}
           >
-            <Share2 size={18} aria-hidden /> {t('Compartir tarjeta')}
+            <Share size={18} aria-hidden /> {t('Compartir tarjeta')}
           </button>
         ) : undefined
       }
@@ -237,5 +250,6 @@ export async function share(tl: Timeline, title: string, m: Milestone, label: st
     n: m.threshold,
     weight: m.weight,
     label,
+    look: tl.bundle.habit,
   })
 }

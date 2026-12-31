@@ -1,21 +1,3 @@
-import {
-  Archive,
-  ArrowLeft,
-  Bell,
-  BookOpen,
-  CalendarPlus,
-  ChartNoAxesColumn,
-  Database,
-  Download,
-  Info,
-  NotebookPen,
-  Palette,
-  Shapes,
-  Share,
-  Smartphone,
-  Trash2,
-  Upload,
-} from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { parseBackup, toCSV, type BackupFile } from '@/domain/backup'
 import { localTime, resolveZone, toDay, toISO } from '@/domain/dates'
@@ -55,6 +37,24 @@ import { useSettings, useToday } from '../hooks'
 import { COLOR_NAMES, HABIT_ICONS, HabitIcon } from '../icons'
 import { Badge, Confirm, Field, LinkRow, Section, Segmented, Sheet, Switch } from '../kit'
 import { back, go } from '../router'
+import {
+  Archive,
+  ArrowLeft,
+  Bell,
+  BookOpen,
+  CalendarPlus,
+  ChartNoAxesColumn,
+  Database,
+  Download,
+  Info,
+  Palette,
+  Pencil,
+  Shapes,
+  Share,
+  Smartphone,
+  Trash2,
+  Upload,
+} from '../pixel'
 
 export function Settings({ section }: { section?: string | undefined }) {
   switch (section) {
@@ -153,7 +153,7 @@ function Home() {
         </div>
         <div className="list">
           <LinkRow
-            icon={ic(NotebookPen)}
+            icon={ic(Pencil)}
             title={t('Diario')}
             note={tn(memory.notes.size, '{n} nota', '{n} notas')}
             onClick={() => go('diario')}

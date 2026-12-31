@@ -1,17 +1,15 @@
 /* Solo el subconjunto latino: cubre el español y evita precargar archivos que nadie usa. */
 @font-face {
-  font-family: 'Instrument Sans Variable';
+  font-family: 'Rubik Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 400 700;
-  src: url('@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2')
-    format('woff2-variations');
+  font-weight: 300 900;
+  src: url('@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2') format('woff2-variations');
 }
 @font-face {
-  font-family: 'Familjen Grotesk Variable';
+  font-family: 'Jersey 10';
   font-style: normal;
   font-display: swap;
-  font-weight: 400 700;
-  src: url('@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2')
-    format('woff2-variations');
+  font-weight: 400;
+  src: url('@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2') format('woff2');
 }

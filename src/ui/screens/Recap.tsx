@@ -1,4 +1,3 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { rate, series } from '@/domain/analytics'
 import { isISODate, toDay, toISO, weekday } from '@/domain/dates'
@@ -19,16 +18,20 @@ import { milestoneTitle, sealLabel } from '@/i18n/progress'
 import { saveNote } from '@/state/actions'
 import { toast, useApp } from '@/state/store'
 import { Columns } from '../charts'
-import { FieldArt } from '../charts/FieldArt'
+import { Party, Scene } from '../art/Scene'
 import { shareCard } from '../charts/shareCard'
 import { Seal } from '../charts/Seal'
 import { lastVersion, useDatasets, useSettings, useToday } from '../hooks'
 import { Empty, Section, Segmented, Stat } from '../kit'
 import { back, go } from '../router'
 import { Delta } from './Calendar'
+import { ArrowLeft, ChevronLeft, ChevronRight, Share } from '../pixel'
 
 const SLUG: Record<string, RecapKind> = { semana: 'week', mes: 'month', ano: 'year' }
 const TO: Record<RecapKind, string> = { week: 'semana', month: 'mes', year: 'ano' }
+
+/** Desde aquí un personaje sale a caminar en el resumen. */
+const HALF = 0.5
 
 /** Cierre de semana, mes o año: qué pasó, qué destacó y una reflexión breve. */
 export function RecapScreen({ kind: raw, date }: { kind?: string | undefined; date?: string | undefined }) {
@@ -36,6 +39,7 @@ export function RecapScreen({ kind: raw, date }: { kind?: string | undefined; da
   const today = useToday()
   const { weekStart } = useSettings()
   const notes = useApp((s) => s.memory.notes)
+  const minutes = useApp((s) => s.minutes)
   const kind = SLUG[raw ?? ''] ?? 'week'
   const day = date && isISODate(date) ? toDay(date) : today
   const r = useMemo(() => recapOf(all, kind, day, weekStart), [all, kind, day, weekStart])
@@ -47,6 +51,7 @@ export function RecapScreen({ kind: raw, date }: { kind?: string | undefined; da
     [all, r.range, kind, weekStart],
   )
   const top = Math.max(...bars.map((b) => b.rate ?? -1))
+  const rated = s.habits.filter((h) => h.rate !== null)
   const nav = (k: RecapKind, d: number) => go(`resumen/${TO[k]}/${toISO(d)}`, { replace: true })
   const title =
     kind === 'week'
@@ -87,7 +92,7 @@ export function RecapScreen({ kind: raw, date }: { kind?: string | undefined; da
               })
             }
           >
-            <Share2 size={20} aria-hidden />
+            <Share size={20} aria-hidden />
           </button>
         )}
       </header>
@@ -125,19 +130,29 @@ export function RecapScreen({ kind: raw, date }: { kind?: string | undefined; da
         <Empty title={t('Sin actividad en este periodo')} body={t('No había hábitos activos todavía.')} />
       ) : (
         <div className="stack view" key={ref}>
-          <div className="recap-hero on-field">
+          <div className="recap-hero">
             <p className="display num recap-pct">{fmtPct(s.rate)}</p>
             <h3>{heading}</h3>
             <p>
               {t('{a} de {b} objetivos cumplidos', { a: s.tally.done, b: s.tally.eligible })}{' '}
               {s.delta !== null && <Delta x={s.delta} />}
             </p>
-            <FieldArt
-              items={s.habits
-                .filter((h) => h.rate !== null)
-                .map((h) => ({ id: h.timeline.bundle.habit.id, progress: h.rate!, streak: h.tally.done }))}
-              label={t('Un surco por hábito, lleno según su cumplimiento')}
-            />
+            <Scene minutes={minutes}>
+              <Party
+                items={rated.map((h) => ({
+                  id: h.timeline.bundle.habit.id,
+                  look: h.timeline.bundle.habit,
+                  on: h.rate! >= HALF,
+                }))}
+                label={t(
+                  'Personajes que caminan, los de hábitos cumplidos al menos la mitad de las veces: {a} de {b}',
+                  {
+                    a: rated.filter((h) => h.rate! >= HALF).length,
+                    b: rated.length,
+                  },
+                )}
+              />
+            </Scene>
           </div>
           <dl className="stats panel">
             <Stat label={t('Días completos')} value={s.perfectDays} />

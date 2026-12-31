@@ -1,14 +1,3 @@
-import {
-  ArrowDownUp,
-  Bell,
-  ChevronLeft,
-  ChevronRight,
-  Lightbulb,
-  NotebookPen,
-  Play,
-  Plus,
-  Settings,
-} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { daysOf, intensity, isPerfect } from '@/domain/analytics'
 import { startOfWeek, toDay, toISO, weekday } from '@/domain/dates'
@@ -16,15 +5,14 @@ import { activePause } from '@/domain/habits'
 import { insightsOf } from '@/domain/insights'
 import { estimate, nearestMilestone } from '@/domain/milestones'
 import { dueReminders } from '@/domain/reminders'
-import { streaksOf } from '@/domain/streaks'
 import { dayInfo, quotaOn, type Timeline } from '@/domain/timeline'
 import type { DayNum, Moment } from '@/domain/types'
 import { t, tn } from '@/i18n'
-import { cap, fmtClock, fmtDate, fmtNumber, fmtPct, fmtRelative, percent, WEEKDAY_LETTER } from '@/i18n/format'
+import { cap, fmtClock, fmtDate, fmtNumber, fmtPct, fmtRelative, WEEKDAY_LETTER } from '@/i18n/format'
 import { insightText, milestoneTitle, momentName, sealLabel, trackAmount } from '@/i18n/progress'
 import { dismissTip, saveNote } from '@/state/actions'
 import { profileOf, timerOf, useApp } from '@/state/store'
-import { FieldArt } from '../charts/FieldArt'
+import { Party, Scene } from '../art/Scene'
 import { Seal } from '../charts/Seal'
 import { EntrySheet } from '../habit/EntrySheet'
 import { HabitRow } from '../habit/HabitRow'
@@ -32,6 +20,7 @@ import { goalOf, useDatasets, useSettings, useToday } from '../hooks'
 import { Chip, Empty, Section, Sheet } from '../kit'
 import { go } from '../router'
 import { ReorderSheet } from './ReorderSheet'
+import { ArrowDownUp, Bell, ChevronLeft, ChevronRight, Lightbulb, Pencil, Play, Plus, Settings } from '../pixel'
 
 const MOMENTS: Moment[] = ['morning', 'afternoon', 'evening', 'any']
 type Filter = 'all' | 'pending' | Moment | `cat:${string}`
@@ -96,7 +85,7 @@ export function Today({ date }: { date?: string | undefined }) {
   const none = active.timelines.length === 0
 
   const headline = none
-    ? t('Tu campo está listo')
+    ? t('Equipo vacío')
     : day > today
       ? tn(due.length, '{n} hábito programado', '{n} hábitos programados')
       : total === 0
@@ -115,56 +104,40 @@ export function Today({ date }: { date?: string | undefined }) {
 
   return (
     <div className="screen today">
-      <header className="hero on-field">
-        <div className="hero-top">
-          <div className="grow">
-            <h1>{day === today ? (name ? `${hello}, ${name}` : hello) : cap(fmtRelative(day, today))}</h1>
-            <p>{cap(fmtDate(day, 'full'))}</p>
+      <header className="hero">
+        <Scene minutes={day === today ? minutes : 720}>
+          <div className="hero-top">
+            <div className="grow">
+              <h1>{day === today ? (name ? `${hello}, ${name}` : hello) : cap(fmtRelative(day, today))}</h1>
+              <p>{cap(fmtDate(day, 'full'))}</p>
+            </div>
+            <button
+              type="button"
+              className="icon-btn only-mobile"
+              onClick={() => go('ajustes')}
+              aria-label={t('Ajustes')}
+            >
+              <Settings size={24} aria-hidden />
+            </button>
           </div>
-          <button
-            type="button"
-            className="icon-btn only-mobile"
-            onClick={() => go('ajustes')}
-            aria-label={t('Ajustes')}
-          >
-            <Settings size={21} aria-hidden />
-          </button>
-        </div>
-        <div className="hero-main">
-          <div className="hero-figure">
-            {!none && day <= today && total > 0 && (
-              <p className="hero-pct display num" aria-label={t('{p} de avance', { p: fmtPct(share) })}>
-                {percent(share)}
-                <span>%</span>
-              </p>
+          <p className="hero-line">
+            <strong>{headline}</strong>
+            {!none && day <= today && total > 0 && left > 0 && (
+              <span>{t('{a} de {b} cumplidos', { a: doneCount, b: total })}</span>
             )}
-            <p className="hero-line">
-              <strong>{headline}</strong>
-              {!none && day <= today && total > 0 && left > 0 && (
-                <span>{t('{a} de {b} cumplidos', { a: doneCount, b: total })}</span>
-              )}
-              {!none && total > 0 && left === 0 && doneCount === total && (
-                <span>{tn(total, '{n} hábito cumplido', '{n} hábitos cumplidos')}</span>
-              )}
-            </p>
-          </div>
-          <FieldArt
-            items={(items.length ? items : [1, 2, 3, 4, 5]).map((tl, i) =>
-              typeof tl === 'number'
-                ? { id: String(i), progress: 0, streak: 1 }
-                : {
-                    id: tl.bundle.habit.id,
-                    progress: isDone(tl, day) ? 1 : dayInfo(tl, day).progress,
-                    streak: streaksOf(tl).current,
-                  },
+            {!none && total > 0 && left === 0 && doneCount === total && (
+              <span>{tn(total, '{n} hábito cumplido', '{n} hábitos cumplidos')}</span>
             )}
+          </p>
+          <Party
+            items={items.map((tl) => ({ id: tl.bundle.habit.id, look: tl.bundle.habit, on: isDone(tl, day) }))}
             label={
-              none
-                ? t('Campo vacío, listo para tu primer hábito')
-                : t('Un surco por hábito: {a} de {b} completos', { a: doneCount, b: total })
+              total && day <= today
+                ? t('{p} de avance: {a} de {b} personajes en camino', { p: fmtPct(share), a: doneCount, b: total })
+                : t('El camino está vacío')
             }
           />
-        </div>
+        </Scene>
         {settings.homeWeek && <WeekStrip day={day} today={today} onPick={setDay} weekStart={settings.weekStart} />}
       </header>
 
@@ -247,7 +220,7 @@ export function Today({ date }: { date?: string | undefined }) {
             )}
             {yesterdayOpen.length > 0 && (
               <button type="button" className="notice" onClick={() => setDay(today - 1)}>
-                <NotebookPen size={18} aria-hidden />
+                <Pencil size={18} aria-hidden />
                 <span className="grow">
                   {tn(
                     yesterdayOpen.length,
@@ -323,7 +296,7 @@ export function Today({ date }: { date?: string | undefined }) {
             )}
             {day <= today && (
               <button type="button" className="note-line" onClick={() => setNoting(true)}>
-                <NotebookPen size={18} aria-hidden />
+                <Pencil size={18} aria-hidden />
                 <span className={dayNote ? 'grow' : 'grow muted'}>
                   {dayNote?.text ?? t('Escribe una línea sobre este día')}
                 </span>
@@ -338,7 +311,7 @@ export function Today({ date }: { date?: string | undefined }) {
               <div className="tip-card">
                 <p>
                   {t(
-                    'Cada línea del campo es un hábito. Se llena de dorado con tu avance de hoy y se hace más gruesa mientras tu racha crece.',
+                    'Cada personaje es un hábito. Duerme mientras falta y sale a caminar cuando cumples. Su nivel sube con tus hitos y nunca baja.',
                   )}
                 </p>
                 <button type="button" className="btn sm" onClick={() => dismissTip('surco')}>
@@ -451,7 +424,7 @@ function NextMilestones({ timelines }: { timelines: Timeline[] }) {
                   n={milestone.threshold}
                   weight={milestone.weight}
                   reached={false}
-                  size={54}
+                  size={60}
                   label={sealLabel(track, milestone.threshold)}
                 />
                 <span className="grow">

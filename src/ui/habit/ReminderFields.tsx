@@ -1,8 +1,8 @@
-import { Plus, Trash2 } from 'lucide-react'
 import type { Reminder } from '@/domain/types'
 import { t } from '@/i18n'
 import { fmtClock, WEEKDAY_LETTER, WEEKDAYS } from '@/i18n/format'
 import { newId } from '@/state/store'
+import { Plus, Trash2 } from '../pixel'
 
 export type ReminderDraft = Omit<Reminder, 'updatedAt' | 'habitId'>
 

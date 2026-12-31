@@ -12,7 +12,7 @@
   text-align: center;
   font-size: var(--t-xs);
   color: var(--ink-3);
-  font-weight: 600;
+  font-weight: 500;
 }
 .cell {
   position: relative;
@@ -22,11 +22,9 @@
   justify-content: center;
   gap: 2px;
   height: 48px;
-  border-radius: 11px;
-  font-size: var(--t-sm);
-  font-weight: 550;
+  font: 400 1.375rem/1 var(--display);
   text-align: center;
-  border: 1.5px solid transparent;
+  border: 2px solid transparent;
 }
 .cell.void {
   visibility: hidden;
@@ -37,7 +35,6 @@
 .month.mini .cell {
   height: 0;
   padding-bottom: 88%;
-  border-radius: 3px;
   border-width: 1px;
 }
 @media (min-width: 900px) {
@@ -60,18 +57,11 @@
 }
 .i3 {
   background: var(--i3);
-  color: #ffffff;
+  color: var(--i-ink-high);
 }
 .i4 {
   background: var(--i4);
   color: var(--i-ink-high);
-}
-:root[data-theme='dark'] .i2,
-:root[data-theme='dark'] .i1 {
-  color: #ffffff;
-}
-:root[data-theme='dark'] .i3 {
-  color: #06201f;
 }
 
 .st-done,
@@ -130,7 +120,7 @@
   opacity: 0.6;
 }
 .cell.now {
-  outline: 2px solid var(--gold-fill);
+  outline: 3px solid var(--ink);
   outline-offset: 1px;
 }
 .mini .cell.now {
@@ -147,8 +137,7 @@
   width: 14px;
   height: 3px;
   margin-left: -7px;
-  border-radius: 2px;
-  background: var(--furrow-on);
+  background: var(--i-ink-high);
 }
 .mark-milestone {
   position: absolute;
@@ -158,8 +147,6 @@
   height: 8px;
   background: var(--gold-fill);
   border: 1.5px solid var(--surface);
-  transform: rotate(45deg);
-  border-radius: 1.5px;
 }
 .cal-legend {
   margin-top: 10px;
@@ -173,7 +160,6 @@
 .key-cell {
   width: 24px;
   height: 24px;
-  border-radius: 7px;
 }
 .key-cell .mark-perfect {
   bottom: 3px;
@@ -257,7 +243,7 @@
 .matrix th,
 .matrix td {
   padding: 5px 2px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 2px solid var(--sunken);
   text-align: center;
   vertical-align: middle;
 }
@@ -272,8 +258,7 @@
 .matrix thead th b {
   display: block;
   color: var(--ink);
-  font-size: var(--t-md);
-  font-weight: 600;
+  font: 400 1.375rem/1 var(--display);
 }
 .matrix th[scope='row'],
 .matrix thead th:first-child {
@@ -286,25 +271,24 @@
   gap: 8px;
   width: 100%;
   min-height: 44px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .matrix .cell {
   width: 100%;
   max-width: 44px;
   height: 38px;
   margin-inline: auto;
-  border-radius: 9px;
 }
 .matrix tfoot td,
 .matrix tfoot th {
   font-size: var(--t-xs);
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   border: 0;
   padding-top: 10px;
 }
 .matrix .now-col {
-  color: var(--gold);
+  color: var(--brand);
 }
 
 .period {
@@ -314,7 +298,7 @@
 }
 .period h2 {
   flex: 1;
-  font-size: var(--t-xl);
+  font-size: 2rem;
   text-align: center;
 }
 .filters {

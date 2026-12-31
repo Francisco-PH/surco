@@ -1,4 +1,3 @@
-import { Check, Pause, Play, SkipForward, X } from 'lucide-react'
 import { useState } from 'react'
 import { dayInfo, type Timeline } from '@/domain/timeline'
 import type { Moment } from '@/domain/types'
@@ -8,10 +7,11 @@ import { momentName } from '@/i18n/progress'
 import { discardTimer, elapsedMs, finishTimer, logAdd, logValue, pauseTimer, startTimer } from '@/state/actions'
 import { now, timerOf, toast, useApp } from '@/state/store'
 import { goalOf, quickStep, useDatasets, useSecond, useToday } from '../hooks'
-import { HabitIcon } from '../icons'
 import { Confirm } from '../kit'
 import { back } from '../router'
-import { furrow } from '../charts/geometry'
+import { Scene } from '../art/Scene'
+import { Sprite } from '../art/Sprite'
+import { Check, Pause, Play, SkipForward, X } from '../pixel'
 
 const MOMENTS: Moment[] = ['morning', 'afternoon', 'evening', 'any']
 
@@ -35,7 +35,7 @@ export function Focus({ id, moment }: { id?: string | undefined; moment?: string
   const next = () => setAt((i) => i + 1)
   if (!tl)
     return (
-      <div className="focus on-field">
+      <Scene minutes={0} className="focus">
         <div className="focus-center">
           <h1>{queue.length ? t('Secuencia terminada') : t('No hay nada pendiente aquí')}</h1>
           <p>
@@ -47,7 +47,10 @@ export function Focus({ id, moment }: { id?: string | undefined; moment?: string
             {t('Volver a Hoy')}
           </button>
         </div>
-      </div>
+        <div className="focus-ground">
+          <Sprite row={0} k={5} pose={queue.length ? 'festeja' : 'duerme'} />
+        </div>
+      </Scene>
     )
   return (
     <Step
@@ -88,9 +91,8 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
     onNext()
   }
   const step = quickStep(g.target)
-  const curve = furrow(0, 1)
   return (
-    <div className="focus on-field">
+    <Scene minutes={0} className="focus">
       <header className="hero-top">
         <span className="grow">{title}</span>
         <button
@@ -103,7 +105,6 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
         </button>
       </header>
       <div className="focus-center">
-        <HabitIcon name={habit.icon} size={34} />
         <h1>{habit.name}</h1>
         {habit.cue && <p>{habit.cue}</p>}
         {timed ? (
@@ -116,18 +117,9 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
             <small>/{fmtAmount(habit.kind, g.target, g.unit)}</small>
           </p>
         )}
-        <svg className="field-art" width="400" height="110" viewBox="0 20 400 110" aria-hidden>
-          <path d={curve.d} className="furrow" fill="none" strokeWidth="9" />
-          {share > 0 && (
-            <path
-              d={curve.d}
-              className="furrow-on"
-              fill="none"
-              strokeWidth="9"
-              strokeDasharray={`${curve.length * share} ${curve.length + 20}`}
-            />
-          )}
-        </svg>
+        <span className="bar" aria-hidden>
+          <span style={{ width: `${share * 100}%` }} />
+        </span>
         {timed && (
           <p className="focus-note">
             {left > 0
@@ -135,6 +127,9 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
               : t('Meta alcanzada. Puedes seguir o terminar.')}
           </p>
         )}
+      </div>
+      <div className="focus-ground">
+        <Sprite look={habit} k={5} pose={done || (timed && left === 0) ? 'festeja' : running ? 'camina' : 'reposo'} />
       </div>
       <div className="focus-actions">
         {done && !mine ? (
@@ -203,6 +198,6 @@ function Step({ tl, title, onNext, routine }: { tl: Timeline; title: string; onN
           }
         />
       )}
-    </div>
+    </Scene>
   )
 }

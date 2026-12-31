@@ -1,4 +1,3 @@
-import { Check, Pause, Play, Plus } from 'lucide-react'
 import { dayInfo, type Timeline } from '@/domain/timeline'
 import type { DayNum } from '@/domain/types'
 import { t } from '@/i18n'
@@ -6,7 +5,8 @@ import { fmtAmount } from '@/i18n/format'
 import { logAdd, pauseTimer, startTimer, toggleDone } from '@/state/actions'
 import { timerOf, useApp } from '@/state/store'
 import { goalOf, quickStep } from '../hooks'
-import { Ring } from '../kit'
+import { Fill } from '../kit'
+import { Check, Pause, Play, Plus } from '../pixel'
 
 /** Control principal de un hábito en un día: un toque registra. */
 export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onOpen: () => void }) {
@@ -27,8 +27,8 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
         aria-label={t('Pausar temporizador de {name}', { name: habit.name })}
         onClick={pauseTimer}
       >
-        <Ring value={info.progress} />
-        <Pause size={18} aria-hidden />
+        <Fill value={info.progress} />
+        <Pause size={24} aria-hidden />
       </button>
     )
   if (info.state === 'paused')
@@ -46,7 +46,7 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
         aria-label={t('{name}: cumplido. Quitar registro', { name: habit.name })}
         onClick={() => toggleDone(habit.id, day)}
       >
-        <Check size={22} strokeWidth={3} aria-hidden />
+        <Check size={24} aria-hidden />
       </button>
     )
   if (habit.kind === 'duration' && day === today)
@@ -58,8 +58,8 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
         aria-label={t('Iniciar temporizador de {name}', { name: habit.name })}
         onClick={() => startTimer(habit.id)}
       >
-        <Ring value={info.progress} />
-        <Play size={17} fill="currentColor" aria-hidden />
+        <Fill value={info.progress} />
+        <Play size={24} aria-hidden />
       </button>
     )
   // Cantidades: suma un paso. Límites con máximo: suma un consumo; cerrar el día está en la hoja.
@@ -78,8 +78,8 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
         aria-label={t('Sumar {x} a {name}', { x: fmtAmount(habit.kind, step, g.unit), name: habit.name })}
         onClick={() => (habit.kind === 'duration' ? onOpen() : logAdd(habit.id, day, step))}
       >
-        <Ring value={habit.kind === 'limit' ? Math.min(1, info.value / g.target) : info.progress} />
-        <Plus size={20} strokeWidth={2.4} aria-hidden />
+        <Fill value={habit.kind === 'limit' ? Math.min(1, info.value / g.target) : info.progress} />
+        <Plus size={24} aria-hidden />
       </button>
     )
   return (
@@ -90,8 +90,6 @@ export function LogControl({ tl, day, onOpen }: { tl: Timeline; day: DayNum; onO
       aria-pressed="false"
       aria-label={t('Marcar {name} como cumplido', { name: habit.name })}
       onClick={() => toggleDone(habit.id, day)}
-    >
-      <Ring value={0} />
-    </button>
+    />
   )
 }

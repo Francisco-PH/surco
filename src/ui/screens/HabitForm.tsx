@@ -1,4 +1,3 @@
-import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { COLORS, draftOf, emptyDraft, validateDraft, type HabitDraft } from '@/domain/habits'
 import { draftFromTemplate, LIBRARY } from '@/domain/library'
@@ -12,9 +11,12 @@ import { toast, useApp } from '@/state/store'
 import { ReminderFields, type ReminderDraft } from '../habit/ReminderFields'
 import { ScheduleField, Stepper } from '../habit/ScheduleField'
 import { useSettings, useToday } from '../hooks'
-import { COLOR_NAMES, HABIT_ICONS, HabitIcon } from '../icons'
-import { Badge, Field, Segmented, Sheet, Switch } from '../kit'
+import { CAST, WHO, whoOf, type Look } from '../art/cast'
+import { Sprite } from '../art/Sprite'
+import { COLOR_NAMES } from '../icons'
+import { Field, Segmented, Sheet, Switch } from '../kit'
 import { back, go } from '../router'
+import { ArrowLeft, ChevronDown } from '../pixel'
 
 export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | 'template'; id?: string | undefined }) {
   const today = useToday()
@@ -114,14 +116,15 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
           submit()
         }}
       >
+        {!editing && <CastPicker look={d} onPick={(icon) => patch({ icon })} />}
         <div className="name-row" data-color={d.color}>
           <button
             type="button"
-            className="icon-pick"
+            className="face"
             onClick={() => setPicker(true)}
-            aria-label={t('Cambiar icono y color')}
+            aria-label={t('Cambiar personaje y color')}
           >
-            <Badge icon={d.icon} color={d.color} size={56} />
+            <Sprite look={d} k={2} pose="reposo" />
           </button>
           <div className="grow">
             <Field label={t('Nombre')} error={err('name')}>
@@ -430,7 +433,16 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
         </div>
       </form>
       {picker && (
-        <Sheet title={t('Icono y color')} onClose={() => setPicker(false)}>
+        <Sheet
+          title={t('Personaje y color')}
+          onClose={() => setPicker(false)}
+          footer={
+            <button type="button" className="btn primary" onClick={() => setPicker(false)}>
+              {t('Listo')}
+            </button>
+          }
+        >
+          <CastPicker look={d} onPick={(icon) => patch({ icon })} />
           <div className="swatches" role="radiogroup" aria-label={t('Color')}>
             {COLORS.map((c) => (
               <button
@@ -444,22 +456,35 @@ export function HabitForm({ mode, id }: { mode: 'new' | 'edit' | 'duplicate' | '
               />
             ))}
           </div>
-          <div className="icons" role="radiogroup" aria-label={t('Icono')} data-color={d.color}>
-            {Object.entries(HABIT_ICONS).map(([k, [, label]]) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={d.icon === k}
-                aria-label={t(label)}
-                onClick={() => patch({ icon: k })}
-              >
-                <HabitIcon name={k} size={22} />
-              </button>
-            ))}
-          </div>
         </Sheet>
       )}
+    </div>
+  )
+}
+
+/** Los nueve personajes. El elegido se guarda como icono del hábito y se presenta debajo. */
+function CastPicker({ look, onPick }: { look: Look; onPick: (icon: string) => void }) {
+  const mine = whoOf(look)
+  const { name, what, job } = CAST[mine]
+  return (
+    <div className="field" data-color={look.color}>
+      <div className="cast" role="radiogroup" aria-label={t('Personaje')}>
+        {WHO.map((who) => (
+          <button
+            key={who}
+            type="button"
+            role="radio"
+            aria-checked={who === mine}
+            aria-label={t('{n}: {j}', { n: t(CAST[who].name), j: t(CAST[who].job) })}
+            onClick={() => onPick(who)}
+          >
+            <Sprite look={{ icon: who, color: look.color }} pose={who === mine ? 'reposo' : 'quieto'} />
+          </button>
+        ))}
+      </div>
+      <p className="bio">
+        <b>{t(name)}</b> {t('{w}. Cuida: {j}.', { w: t(what), j: t(job).toLowerCase() })}
+      </p>
     </div>
   )
 }

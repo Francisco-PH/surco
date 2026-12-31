@@ -1,22 +1,8 @@
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  EllipsisVertical,
-  Pause,
-  Pencil,
-  Play,
-  Plus,
-  Trash2,
-} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { byWeekday, cumulative, rate, series, summarize, tallyHabit, type Range } from '@/domain/analytics'
 import { addMonths, startOfMonth, toDay } from '@/domain/dates'
 import { activePause } from '@/domain/habits'
-import { nearestMilestone } from '@/domain/milestones'
+import { levelOf, nearestMilestone } from '@/domain/milestones'
 import { streaksOf } from '@/domain/streaks'
 import { dayInfo, type Timeline } from '@/domain/timeline'
 import type { DayNum, HabitNote } from '@/domain/types'
@@ -37,22 +23,37 @@ import {
   WEEKDAY_SHORT,
 } from '@/i18n/format'
 import { milestoneTitle, stateName } from '@/i18n/progress'
+import { speak } from '@/i18n/voice'
 import { archiveHabit, deleteHabit, resumeHabits, unarchiveHabit } from '@/state/actions'
 import { useApp } from '@/state/store'
 import { CalendarLegend, HeatStrip, MonthCalendar, useCells } from '../charts/calendar'
 import { Columns, LineChart } from '../charts'
-import { FieldArt } from '../charts/FieldArt'
+import { CAST, whoOf } from '../art/cast'
+import { Sprite } from '../art/Sprite'
 import { EntrySheet } from '../habit/EntrySheet'
 import { GoalCard, GoalSheet } from '../habit/GoalSheet'
 import { progressLine } from '../habit/HabitRow'
 import { Journey } from '../habit/Journey'
 import { LogControl } from '../habit/LogControl'
 import { goalOf, lastVersion, useDatasets, useMedia, useSettings, useToday } from '../hooks'
-import { HabitIcon } from '../icons'
-import { Confirm, Empty, Section, Segmented, Sheet, Stat } from '../kit'
+import { Bar, Confirm, Empty, Section, Segmented, Sheet, Stat } from '../kit'
 import { back, go } from '../router'
 import { VacationSheet } from './Habits'
 import { DayNote } from './Today'
+import {
+  Archive,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  EllipsisVertical,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  Trash2,
+  Upload,
+} from '../pixel'
 
 type Tab = 'resumen' | 'recorrido' | 'calendario' | 'historial'
 const TABS: Tab[] = ['resumen', 'recorrido', 'calendario', 'historial']
@@ -83,47 +84,49 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
   const pause = activePause(tl.bundle, today)
   const started = toDay(habit.startDate)
   const goal = describeGoal(habit.kind, goalOf(tl.bundle, today))
+  const now = dayInfo(tl, today).state
+  const doneToday = now === 'done' || now === 'extra'
+  const resting = !!habit.archivedOn || !!pause
   const act = (f: () => void) => () => {
     setMenu(false)
     f()
   }
   return (
     <div className="screen detail" data-color={habit.color}>
-      <header className="hero on-field compact">
-        <div className="hero-top">
-          <button type="button" className="icon-btn" onClick={() => back('habitos')} aria-label={t('Volver')}>
-            <ArrowLeft size={21} aria-hidden />
-          </button>
-          <span className="grow" />
-          <button type="button" className="icon-btn" onClick={() => go(`editar/${id}`)} aria-label={t('Editar hábito')}>
-            <Pencil size={19} aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setMenu(true)}
-            aria-label={t('Más acciones')}
-            aria-haspopup="dialog"
-          >
-            <EllipsisVertical size={20} aria-hidden />
-          </button>
-        </div>
-        <div className="detail-id">
-          <HabitIcon name={habit.icon} size={30} />
-          <div className="grow">
-            <h1>{habit.name}</h1>
-            <p>
-              {describeSchedule(v.schedule)}
-              {goal && ` · ${goal}`}
-              {habit.preferredTime && ` · ${fmtClock(habit.preferredTime)}`}
-            </p>
+      <header className="ficha">
+        <div className="ficha-stage">
+          <div className="ficha-top">
+            <button type="button" className="icon-btn" onClick={() => back('habitos')} aria-label={t('Volver')}>
+              <ArrowLeft size={21} aria-hidden />
+            </button>
+            <span className="grow" />
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => go(`editar/${id}`)}
+              aria-label={t('Editar hábito')}
+            >
+              <Pencil size={19} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setMenu(true)}
+              aria-label={t('Más acciones')}
+              aria-haspopup="dialog"
+            >
+              <EllipsisVertical size={20} aria-hidden />
+            </button>
           </div>
+          <Sprite look={habit} k={6} pose={resting ? 'duerme' : doneToday ? 'festeja' : 'reposo'} />
         </div>
-        <FieldArt
-          stretch
-          items={[{ id, progress: s.best ? Math.min(1, s.current / s.best) : 0, streak: Math.max(s.current, 6) }]}
-          label={t('Racha actual frente a tu mejor racha: {a} de {b}', { a: s.current, b: s.best })}
-        />
+        <h1>{habit.name}</h1>
+        <p className="muted small">
+          {t('{who}, nivel {n}', { who: t(CAST[whoOf(habit)].name), n: levelOf(tl) })} · {describeSchedule(v.schedule)}
+          {goal && ` · ${goal}`}
+          {habit.preferredTime && ` · ${fmtClock(habit.preferredTime)}`}
+        </p>
+        <p className="says">{speak(tl)}</p>
         <dl className="detail-figures">
           <div>
             <dt>{t('Racha actual')}</dt>
@@ -138,6 +141,11 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
             <dd className="display num">{fmtPct(total)}</dd>
           </div>
         </dl>
+        <Bar
+          gold
+          value={s.best ? s.current / s.best : 0}
+          label={t('Racha actual frente a tu mejor racha: {a} de {b}', { a: s.current, b: s.best })}
+        />
       </header>
 
       {habit.archivedOn ? (
@@ -219,7 +227,7 @@ export function HabitDetail({ id, tab: raw }: { id: string; tab?: string | undef
               ))}
             {habit.archivedOn ? (
               <Action
-                icon={<ArchiveRestore size={19} aria-hidden />}
+                icon={<Upload size={19} aria-hidden />}
                 label={t('Restaurar')}
                 onClick={act(() => unarchiveHabit(id))}
               />
@@ -321,6 +329,7 @@ function Overview({ tl, today, started }: { tl: Timeline; today: DayNum; started
       <>
         {habit.motivation && <blockquote className="motive">{habit.motivation}</blockquote>}
         <Empty
+          look={habit}
           title={t('Todo empieza con el primero')}
           body={
             habit.cue ? t('Tu señal: {c}.', { c: habit.cue }) : t('En cuanto registres, aquí verás cómo evoluciona.')

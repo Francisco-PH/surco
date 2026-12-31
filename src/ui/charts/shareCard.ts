@@ -1,7 +1,10 @@
-import { furrow, rosette, sealLayers } from './geometry'
 import { t } from '@/i18n'
 import { deliver, type Delivery } from '@/platform/files'
 import { toast } from '@/state/store'
+import { rowOf, type Look } from '../art/cast'
+import sheet from '../art/personajes.png'
+import { LAND, pattern, RIDGES, STARS } from '../art/pixels'
+import { labelSize } from './Seal'
 
 export interface CardData {
   habit: string
@@ -10,9 +13,11 @@ export interface CardData {
   n: number
   weight: 1 | 2 | 3
   label: string
+  /** Hábito cuyo personaje sale en la tarjeta. Sin él, sale Brío. */
+  look?: Look
 }
-const INK = '#f4f7f2'
-const GOLD = '#f0b93a'
+const INK = '#1b1836'
+const LABEL = { 1: ['#dfe6ff', '#2743d9'], 2: ['#ffe3cc', '#c24600'], 3: ['#fff0b8', '#8a5a00'] } as const
 
 /** Ajusta el texto en líneas dentro del ancho disponible. */
 function lines(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
@@ -28,6 +33,13 @@ function lines(ctx: CanvasRenderingContext2D, text: string, max: number): string
   out.push(line)
   return out.slice(0, 3)
 }
+const load = (src: string) =>
+  new Promise<HTMLImageElement | null>((done) => {
+    const img = new Image()
+    img.onload = () => done(img)
+    img.onerror = () => done(null)
+    img.src = src
+  })
 
 /** Dibuja en el dispositivo una tarjeta de 1080 × 1350. No se envía nada a ningún servidor. */
 async function draw(c: CardData): Promise<Blob | null> {
@@ -37,52 +49,60 @@ async function draw(c: CardData): Promise<Blob | null> {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   await document.fonts?.ready
-  ctx.fillStyle = '#0b4144'
-  ctx.fillRect(0, 0, 1080, 1350)
+  const hero = await load(sheet)
+  ctx.imageSmoothingEnabled = false
+  const box = (x: number, y: number, w: number, h: number, color: string) => {
+    ctx.fillStyle = color
+    ctx.fillRect(x, y, w, h)
+  }
+  box(0, 0, 1080, 1350, '#221e55')
+  // Paisaje nocturno: el mismo de la app, a 9 pixeles por punto.
+  const S = 9
+  for (const [x, y] of STARS) box(((x * 37) % 120) * S, (4 + ((y * 5) % 74)) * S, S, S, '#fff6cf')
   ctx.save()
-  ctx.translate(0, 930)
-  ctx.scale(2.7, 2.7)
-  for (let i = 0; i < 9; i++) {
-    const p = new Path2D(furrow(i, 9).d)
-    ctx.lineWidth = 3 + i * 0.5
-    ctx.strokeStyle = i < 5 ? '#2f6d6e' : GOLD
-    ctx.stroke(p)
+  ctx.translate(540 - (LAND.w / 2) * S, 1350 - (LAND.h + 14) * S)
+  ctx.scale(S, S)
+  for (const [d, color] of [
+    [RIDGES.far, '#352f78'],
+    [RIDGES.mid, '#463c8c'],
+    [RIDGES.cacti, '#1d3a52'],
+    [RIDGES.near, '#6a5bb0'],
+  ] as const) {
+    ctx.fillStyle = color
+    ctx.fill(new Path2D(d))
   }
   ctx.restore()
+  box(0, 1350 - 15 * S, 1080, 15 * S, '#6a5bb0')
+  // Cartucho del logro.
+  const [paper, tone] = LABEL[c.weight]
   ctx.save()
-  ctx.translate(540, 400)
-  ctx.scale(5, 5)
-  ctx.fillStyle = '#0f5256'
-  ctx.beginPath()
-  ctx.arc(0, 0, 48, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.strokeStyle = GOLD
-  ctx.lineWidth = 0.8
-  ctx.stroke()
-  for (let i = 0; i < sealLayers(c.weight); i++) ctx.stroke(new Path2D(rosette(c.n, i, 47)))
-  ctx.beginPath()
-  ctx.arc(0, 0, 21, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = GOLD
+  ctx.translate(330, 90)
+  ctx.scale(4.2, 4.2)
+  ctx.fillStyle = '#a7a4c6'
+  ctx.fill(new Path2D('M8 6h3v-3h78v3h3v80h-10v11h-64v-11h-10z'))
+  box(17, 12, 66, 64, paper)
+  for (const [x, y] of pattern(c.n)) box(17 + x * 6, 14 + y * 6, 6, 6, tone)
+  ctx.fillStyle = INK
   ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = `600 ${c.label.length > 3 ? 15 : 22}px "Familjen Grotesk Variable", sans-serif`
-  ctx.fillText(c.label, 0, 1)
+  ctx.font = `400 ${labelSize(c.label)}px "Jersey 10", sans-serif`
+  ctx.fillText(c.label, 50, 71)
   ctx.restore()
   ctx.textAlign = 'center'
-  ctx.fillStyle = INK
-  ctx.font = '600 76px "Familjen Grotesk Variable", sans-serif'
-  let y = 770
-  for (const l of lines(ctx, c.title, 920)) {
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '400 116px "Jersey 10", sans-serif'
+  let y = 640
+  for (const l of lines(ctx, c.title, 960)) {
     ctx.fillText(l, 540, y)
-    y += 84
+    y += 98
   }
-  ctx.fillStyle = '#b9d2cd'
-  ctx.font = '500 40px "Instrument Sans Variable", sans-serif'
-  ctx.fillText(lines(ctx, `${c.habit} · ${c.date}`, 940)[0]!, 540, y + 4)
+  ctx.fillStyle = '#cfcbf2'
+  ctx.font = '500 38px "Rubik Variable", sans-serif'
+  ctx.fillText(lines(ctx, `${c.habit} · ${c.date}`, 960)[0]!, 540, y - 24)
+  // Personaje festejando: cuadro 7 de su fila.
+  if (hero) ctx.drawImage(hero, 6 * 24, (c.look ? rowOf(c.look) : 0) * 29, 24, 29, 396, 1350 - 13 * S - 348, 288, 348)
   ctx.fillStyle = INK
-  ctx.font = '600 40px "Familjen Grotesk Variable", sans-serif'
-  ctx.fillText('Surco', 540, 1296)
+  ctx.font = '400 64px "Jersey 10", sans-serif'
+  ctx.fillText('Surco', 540, 1318)
   return new Promise((r) => canvas.toBlob(r, 'image/png'))
 }
 

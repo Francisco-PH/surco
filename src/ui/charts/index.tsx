@@ -49,6 +49,11 @@ export interface LinePoint {
 const H = 190
 const PAD = { l: 38, r: 10, t: 12, b: 26 }
 
+/** Punto cuadrado: el mismo pixel que el resto de la interfaz. */
+const Dot = ({ x, y, r, className }: { x: number; y: number; r: number; className: string }) => (
+  <rect x={x - r} y={y - r} width={r * 2} height={r * 2} className={className} />
+)
+
 /** Evolución 0–100 % (o valores absolutos con `format`). Línea fina = dato; gruesa = media móvil. */
 export function LineChart({
   points,
@@ -139,11 +144,11 @@ export function LineChart({
           {(lone || points.length <= 14) &&
             points.map((p, i) =>
               p.value === null ? null : (
-                <circle
+                <Dot
                   key={i}
-                  cx={x(i)}
-                  cy={y(p.value)}
-                  r={averageName ? 2.5 : 4}
+                  x={x(i)}
+                  y={y(p.value)}
+                  r={averageName ? 2 : 4}
                   className={averageName ? 'dot-raw' : 'dot'}
                 />
               ),
@@ -162,7 +167,7 @@ export function LineChart({
           {at !== null && cur && (
             <>
               <line x1={x(at)} x2={x(at)} y1={PAD.t} y2={PAD.t + ih} className="cross" />
-              {cur.value !== null && <circle cx={x(at)} cy={y(cur.value)} r="5" className="dot" />}
+              {cur.value !== null && <Dot x={x(at)} y={y(cur.value)} r={5} className="dot" />}
             </>
           )}
         </svg>

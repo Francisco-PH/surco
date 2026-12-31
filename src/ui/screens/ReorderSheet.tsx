@@ -1,8 +1,9 @@
-import { ArrowDown, ArrowUp } from 'lucide-react'
 import { t } from '@/i18n'
 import { moveHabit } from '@/state/actions'
 import { useDatasets } from '../hooks'
-import { Badge, Sheet } from '../kit'
+import { Sprite } from '../art/Sprite'
+import { Sheet } from '../kit'
+import { ArrowDown, ArrowUp } from '../pixel'
 
 export function ReorderSheet({ onClose }: { onClose: () => void }) {
   const { active } = useDatasets()
@@ -21,7 +22,7 @@ export function ReorderSheet({ onClose }: { onClose: () => void }) {
       <ol className="list">
         {list.map((h, i) => (
           <li key={h.id} className="row-setting">
-            <Badge icon={h.icon} color={h.color} size={34} />
+            <Sprite look={h} />
             <span className="grow clip">{h.name}</span>
             <button
               type="button"

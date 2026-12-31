@@ -1,8 +1,11 @@
 import { memo } from 'react'
 import { fmtCompact } from '@/i18n/format'
-import { rosette, sealLayers } from './geometry'
+import { pattern } from '../art/pixels'
 
-/** Sello grabado de un hito. Vacío si todavía no se alcanza. */
+/** Tamaño de letra para que el número quepa en la etiqueta del cartucho. */
+export const labelSize = (text: string) => Math.min(38, Math.floor(62 / (0.44 * Math.max(1, text.length))))
+
+/** Cartucho de un hito. Su dibujo sale del número: siempre el mismo. Vacío si todavía no se alcanza. */
 export const Seal = memo(function Seal({
   n,
   weight,
@@ -15,30 +18,27 @@ export const Seal = memo(function Seal({
   weight: 1 | 2 | 3
   reached: boolean
   size?: number
-  /** Texto central; por defecto, el umbral. */
+  /** Texto de la etiqueta; por defecto, el umbral. */
   label?: string
   animate?: boolean
 }) {
   const text = label ?? fmtCompact(n)
-  const fs = text.length > 5 ? 12 : text.length > 4 ? 14 : text.length > 3 ? 18 : text.length > 2 ? 22 : 28
   return (
     <svg
-      className={`seal${reached ? ' on' : ''}${animate ? ' animate' : ''}`}
+      className={`seal w${weight}${reached ? ' on' : ''}${animate ? ' animate' : ''}`}
       width={size}
       height={size}
-      viewBox="-50 -50 100 100"
+      viewBox="0 0 100 100"
+      shapeRendering="crispEdges"
       aria-hidden
     >
-      <circle r="47" className="seal-disc" />
-      {reached && (
-        <g className="seal-lines">
-          {Array.from({ length: sealLayers(weight) }, (_, i) => (
-            <path key={i} d={rosette(n, i, 47)} />
-          ))}
-        </g>
-      )}
-      <circle r="21" className="seal-core" />
-      <text className="seal-text" textAnchor="middle" y={fs * 0.35} fontSize={fs}>
+      <path className="cart" d="M8 6h3v-3h78v3h3v80h-10v11h-64v-11h-10z" />
+      <path className="cart-label" d="M17 12h66v64h-66z" />
+      {reached &&
+        pattern(n).map(([x, y]) => (
+          <rect key={`${x}-${y}`} className="cart-art" x={17 + x * 6} y={14 + y * 6} width="6" height="6" />
+        ))}
+      <text className="seal-text" x="50" y={reached ? 71 : 57} textAnchor="middle" fontSize={labelSize(text)}>
         {text}
       </text>
     </svg>

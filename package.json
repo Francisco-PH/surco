@@ -1,6 +1,6 @@
 {
   "name": "surco",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Surco: PWA de hábitos en español, local y sin conexión.",
@@ -30,8 +30,8 @@
     "layout": "node scripts/layout-preview.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/familjen-grotesk": "^6.0.2",
-    "@fontsource-variable/instrument-sans": "^6.0.1",
+    "@fontsource-variable/rubik": "^6.0.1",
+    "@fontsource/jersey-10": "^6.0.1",
     "dexie": "^4.4.7",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",

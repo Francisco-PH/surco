@@ -82,7 +82,7 @@ export function StateGlyph({ state }: { state: DayState }) {
     fill: 'none',
     stroke: 'currentColor',
     strokeWidth: 2,
-    strokeLinecap: 'round',
+    strokeLinecap: 'square',
     'aria-hidden': true,
   } as const
   switch (state) {
@@ -247,14 +247,15 @@ export function HeatStrip({
                 const c = cells(d)
                 return (
                   <g key={d} className={`hc ${c.cls}`}>
-                    <rect data-d={d} y={18 + y * (S + G)} width={S} height={S} rx="3.5">
+                    <rect data-d={d} y={18 + y * (S + G)} width={S} height={S}>
                       <title>{c.label}</title>
                     </rect>
                     {c.milestone && (
-                      <circle
-                        cx={S / 2}
-                        cy={18 + y * (S + G) + S / 2}
-                        r="2.4"
+                      <rect
+                        x={S / 2 - 2}
+                        y={18 + y * (S + G) + S / 2 - 2}
+                        width="4"
+                        height="4"
                         className="hc-mark"
                         pointerEvents="none"
                       />

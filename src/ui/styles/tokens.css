@@ -1,146 +1,151 @@
 /* Tokens de diseño. Ver docs/design/design-system.md. Contraste comprobado en scripts/check-contrast.mjs. */
 :root {
-  --font: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'Familjen Grotesk Variable', 'Instrument Sans Variable', system-ui, sans-serif;
+  --font: 'Rubik Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Jersey 10', 'Rubik Variable', system-ui, sans-serif;
 
   --t-xs: 0.8125rem;
-  --t-sm: 0.875rem;
+  --t-sm: 0.9375rem;
   --t-md: 1rem;
-  --t-lg: 1.125rem;
-  --t-xl: 1.375rem;
-  --t-2xl: 1.75rem;
-  --t-3xl: 2.25rem;
-  --t-4xl: 4.5rem;
+  --t-lg: 1.0625rem;
+  /* Jersey 10 es angosta: a partir de aquí los tamaños son para ella. */
+  --t-xl: 1.75rem;
+  --t-2xl: 2.75rem;
+  --t-3xl: 3rem;
+  --t-4xl: 7rem;
 
-  --s1: 4px;
-  --s2: 8px;
   --s3: 12px;
   --s4: 16px;
   --s5: 20px;
   --s6: 24px;
-  --s8: 32px;
-  --s10: 40px;
-  --s12: 56px;
 
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-full: 999px;
+  /* Lado de un pixel de la interfaz: bordes y esquinas se miden en él. */
+  --px: 3px;
+  --notch: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  --frame:
+    0 calc(-1 * var(--px)) 0 var(--edge, var(--ink)), 0 var(--px) 0 var(--edge, var(--ink)),
+    calc(-1 * var(--px)) 0 0 var(--edge, var(--ink)), var(--px) 0 0 var(--edge, var(--ink));
 
-  --fast: 140ms;
-  --base: 240ms;
-  --slow: 620ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --fast: 100ms;
+  --base: 180ms;
+  --slow: 480ms;
+  --ease: steps(4);
 
-  --nav-h: 64px;
+  --nav-h: 66px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 
   color-scheme: light;
-  --bg: #f2f5f3;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --sunken: #e6ebe8;
-  --ink: #11201d;
-  --ink-2: #45554f;
-  --ink-3: #5c6b66;
-  --line: #d6deda;
-  --line-strong: #8a9893;
-  --brand: #0d5a5c;
+  --sunken: #eff1fb;
+  --ink: #1b1836;
+  --ink-2: #514f70;
+  --ink-3: #5f5d7e;
+  --line: #d3d7ee;
+  --line-strong: #7f7da3;
+  --brand: #2743d9;
   --brand-ink: #ffffff;
-  --brand-soft: #d9e9e6;
-  --field: #0b4144;
-  --field-2: #0f5256;
-  --field-ink: #f4f7f2;
-  --field-ink-2: #b9d2cd;
-  --furrow: #2f6d6e;
-  --furrow-on: #f0b93a;
-  --gold: #8a5a00;
-  --gold-fill: #e2a52a;
-  --gold-soft: #fbeecb;
-  --bad: #a83228;
-  --bad-soft: #f9e4e0;
-  --shadow: 0 10px 34px rgba(12, 40, 38, 0.16);
+  --brand-soft: #e4e8f8;
+  --gold: #a63c00;
+  --gold-fill: #e85d00;
+  --gold-soft: #ffeadb;
+  --bad: #b3212b;
+  --bad-soft: #ffe3e2;
+  --veil: rgba(27, 24, 54, 0.55);
+
+  /* Escena. */
+  --field: #221e55;
+  --field-2: #352f78;
+  --field-ink: #ffffff;
+  --field-ink-2: #cfcbf2;
+  --furrow-on: #ffd23f;
 
   /* Rampa secuencial de intensidad (calendarios). */
-  --i0: #dde4e1;
-  --i1: #b5d3ce;
-  --i2: #79b0aa;
-  --i3: #357b7a;
-  --i4: #0d5a5c;
-  --i-ink-low: #11201d;
+  --i0: #e4e8f8;
+  --i1: #bcc8f8;
+  --i2: #8b9ff2;
+  --i3: #4c66e4;
+  --i4: #1f38c4;
+  --i-ink-low: #1b1836;
   --i-ink-high: #ffffff;
 
-  --c-anil: #1f6fd1;
-  --c-barro: #d9601f;
-  --c-petroleo: #0b8f86;
-  --c-maiz: #b67d00;
-  --c-jamaica: #c2408c;
-  --c-nopal: #3f7f1f;
-  --c-bugambilia: #6b52c8;
-  --c-grana: #c93a3a;
-  --s-anil: #e0ebf9;
-  --s-barro: #fbe7dc;
-  --s-petroleo: #d8eeeb;
-  --s-maiz: #faf0d6;
-  --s-jamaica: #f8e1ee;
-  --s-nopal: #e2eed9;
-  --s-bugambilia: #e8e3f8;
-  --s-grana: #f9e0df;
+  --c-anil: #2f62d9;
+  --c-barro: #cf4f0d;
+  --c-petroleo: #08847a;
+  --c-maiz: #9c6a00;
+  --c-jamaica: #c92f7d;
+  --c-nopal: #35791f;
+  --c-bugambilia: #7443d1;
+  --c-grana: #c92d34;
+  --s-anil: #e0e8ff;
+  --s-barro: #ffe6d8;
+  --s-petroleo: #d8f5ef;
+  --s-maiz: #fff0c9;
+  --s-jamaica: #ffe1ee;
+  --s-nopal: #e0f5dd;
+  --s-bugambilia: #f0e4fd;
+  --s-grana: #ffe0df;
   --on-color: #ffffff;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d1413;
-  --surface: #15201f;
-  --sunken: #0a100f;
-  --ink: #e9f0ed;
-  --ink-2: #b0beb9;
-  --ink-3: #93a29d;
-  --line: #283634;
-  --line-strong: #64736f;
-  --brand: #74c8bf;
-  --brand-ink: #06201f;
-  --brand-soft: #18393a;
-  --field: #0a2b2d;
-  --field-2: #0f3a3c;
-  --field-ink: #f0f5f1;
-  --field-ink-2: #a3c2bc;
-  --furrow: #255152;
-  --furrow-on: #f0b93a;
-  --gold: #efc263;
-  --gold-fill: #e2a52a;
-  --gold-soft: #35290f;
-  --bad: #f2998f;
-  --bad-soft: #3c201d;
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+  --bg: #14122b;
+  --surface: #14122b;
+  --sunken: #211e42;
+  --ink: #f3f2ff;
+  --ink-2: #b9b6d8;
+  --ink-3: #a5a2c8;
+  --line: #3d3969;
+  --line-strong: #8380b0;
+  --brand: #93a5ff;
+  --brand-ink: #14122b;
+  --brand-soft: #2a2750;
+  --gold: #ffb27a;
+  --gold-fill: #ff9a4d;
+  --gold-soft: #4a2a1f;
+  --bad: #ff9d9d;
+  --bad-soft: #4a1f30;
+  --veil: rgba(5, 4, 16, 0.7);
 
-  --i0: #223130;
-  --i1: #1c4a4a;
-  --i2: #28706e;
-  --i3: #449b95;
-  --i4: #7fd3ca;
-  --i-ink-low: #e9f0ed;
-  --i-ink-high: #06201f;
+  --i0: #2a2750;
+  --i1: #38438c;
+  --i2: #5264c4;
+  --i3: #7d90f0;
+  --i4: #b3c0ff;
+  --i-ink-low: #ffffff;
+  --i-ink-high: #14122b;
 
-  --c-anil: #4a94ea;
-  --c-barro: #e0743a;
-  --c-petroleo: #1aa99c;
-  --c-maiz: #c08c22;
-  --c-jamaica: #dc62a6;
-  --c-nopal: #6aa63a;
-  --c-bugambilia: #9a86ea;
-  --c-grana: #e36a64;
-  --s-anil: #172c46;
-  --s-barro: #3d2417;
-  --s-petroleo: #0f3431;
-  --s-maiz: #362a10;
-  --s-jamaica: #3c1f30;
-  --s-nopal: #212f17;
-  --s-bugambilia: #2a2645;
-  --s-grana: #3e2120;
-  --on-color: #0b1211;
+  --c-anil: #7ba4ff;
+  --c-barro: #f58a4d;
+  --c-petroleo: #38c7b5;
+  --c-maiz: #dcab3a;
+  --c-jamaica: #f27db8;
+  --c-nopal: #7fc45c;
+  --c-bugambilia: #b398f7;
+  --c-grana: #f58682;
+  --s-anil: #20306b;
+  --s-barro: #4a2a1f;
+  --s-petroleo: #123f4a;
+  --s-maiz: #463119;
+  --s-jamaica: #4a1f45;
+  --s-nopal: #173f38;
+  --s-bugambilia: #38245a;
+  --s-grana: #4a1f30;
+  --on-color: #14122b;
 }
 
 [data-color='anil'] {

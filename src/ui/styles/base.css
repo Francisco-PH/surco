@@ -12,7 +12,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 400 var(--t-md)/1.45 var(--font);
-  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
   overscroll-behavior-y: none;
 }
 h1,
@@ -39,9 +39,9 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.012em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 button,
@@ -73,11 +73,9 @@ svg {
 :focus-visible {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
-  border-radius: var(--r-sm);
 }
-.on-field :focus-visible,
-.on-field:focus-visible {
-  outline-color: var(--furrow-on);
+.scene :focus-visible {
+  outline-color: currentColor;
 }
 [hidden] {
   display: none !important;
@@ -95,8 +93,7 @@ svg {
 }
 .display {
   font-family: var(--display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 400;
   line-height: 1;
 }
 .muted {
@@ -144,7 +141,7 @@ svg {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
 }
 @keyframes fade {
@@ -154,34 +151,65 @@ svg {
 }
 @keyframes sheet-in {
   from {
-    transform: translateY(100%);
+    transform: translateY(40px);
   }
 }
 @keyframes pop {
-  0% {
-    transform: scale(0.6);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes spin-in {
-  from {
-    transform: rotate(-70deg) scale(0.5);
-    opacity: 0;
+  50% {
+    transform: translateY(-5px);
   }
 }
 
 :root[data-motion='reduced'] *,
 :root[data-motion='reduced'] *::before,
 :root[data-motion='reduced'] *::after {
-  animation-duration: 0.01ms !important;
-  animation-delay: 0ms !important;
+  animation: none !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Lámina de personajes: cuadros de 24 × 29, ocho por fila, tres filas (paletas) por personaje. */
+.sprite {
+  --w: calc(24px * var(--k));
+  --x: 0;
+  display: block;
+  flex: none;
+  width: var(--w);
+  height: calc(29px * var(--k));
+  background: url('../art/personajes.png') no-repeat;
+  background-size: calc(var(--w) * 8) auto;
+  background-position: calc(var(--w) * -1 * var(--x)) calc(-29px * var(--k) * var(--row));
+  image-rendering: pixelated;
+}
+.p-duerme {
+  --x: 2;
+}
+.p-camina {
+  --x: 4;
+  animation: camina 560ms step-end infinite;
+}
+.p-festeja {
+  --x: 6;
+  animation: festeja 400ms step-end infinite;
+}
+.p-listo {
+  --x: 6;
+}
+.p-reposo {
+  animation: reposo 1200ms step-end infinite;
+}
+@keyframes reposo {
+  50% {
+    background-position-x: calc(var(--w) * -1);
+  }
+}
+@keyframes camina {
+  50% {
+    background-position-x: calc(var(--w) * -5);
+  }
+}
+@keyframes festeja {
+  50% {
+    background-position-x: calc(var(--w) * -7);
+  }
 }

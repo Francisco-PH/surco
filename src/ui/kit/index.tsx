@@ -1,8 +1,10 @@
-import { Check, ChevronRight } from 'lucide-react'
 import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import type { ColorKey } from '@/domain/types'
 import { clamp } from '@/domain/dates'
+import { rowOf, type Look } from '../art/cast'
+import { Sprite } from '../art/Sprite'
 import { HabitIcon } from '../icons'
+import { ChevronRight } from '../pixel'
 
 export { Sheet, Confirm, useSheetOpen, useWorkSheetOpen } from './Sheet'
 
@@ -173,84 +175,46 @@ export function Bar({ value, label, gold }: { value: number; label: string; gold
   )
 }
 
-/** Anillo de avance alrededor de un control. */
-export function Ring({ value, size = 44, stroke = 3 }: { value: number; size?: number; stroke?: number }) {
-  const r = (size - stroke) / 2
-  const c = size / 2
-  const len = 2 * Math.PI * r
-  return (
-    <svg className="ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-      <circle cx={c} cy={c} r={r} fill="none" strokeWidth={stroke} className="ring-track" />
-      {value > 0 && (
-        <circle
-          cx={c}
-          cy={c}
-          r={r}
-          fill="none"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          className="ring-fill"
-          strokeDasharray={`${len * clamp(value, 0, 1)} ${len}`}
-          transform={`rotate(-90 ${c} ${c})`}
-        />
-      )}
-    </svg>
-  )
+/** Avance dentro de un control cuadrado: sube como el nivel de un tanque, en ocho pasos. */
+export function Fill({ value }: { value: number }) {
+  const v = clamp(value, 0, 1)
+  return v > 0 ? (
+    <span className="fill-level" style={{ height: `${Math.max(1, Math.round(v * 8)) * 12.5}%` }} aria-hidden />
+  ) : null
 }
 
-export function Badge({
-  icon,
-  color,
-  size = 40,
-  done,
-}: {
-  icon: string
-  color: ColorKey
-  size?: number
-  done?: boolean
-}) {
+/** Insignia de una categoría. Los hábitos usan su personaje: ver art/Sprite. */
+export function Badge({ icon, color, size = 40 }: { icon: string; color: ColorKey; size?: number }) {
   return (
-    <span
-      className={`badge${done ? ' done' : ''}`}
-      data-color={color}
-      style={{ '--size': `${size}px` } as CSSProperties}
-    >
+    <span className="badge" data-color={color} style={{ '--size': `${size}px` } as CSSProperties}>
       <HabitIcon name={icon} size={Math.round(size * 0.5)} />
-      {done && (
-        <i>
-          <Check size={11} strokeWidth={3.4} aria-hidden />
-        </i>
-      )}
     </span>
   )
 }
 
-export function Empty({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
+/** Pantalla sin datos: un personaje dormido y qué hacer para despertarlo. */
+export function Empty({
+  title,
+  body,
+  children,
+  look = { icon: 'penca', color: 'nopal' },
+}: {
+  title: string
+  body: string
+  children?: ReactNode
+  look?: Look
+}) {
   return (
     <div className="empty">
-      <EmptyField />
+      <span className="empty-art">
+        <Sprite row={rowOf(look)} k={4} pose="duerme" />
+      </span>
       <h2>{title}</h2>
       <p>{body}</p>
       {children && <div className="actions">{children}</div>}
     </div>
   )
 }
-/** Surcos sin sembrar: motivo de los estados vacíos. */
-function EmptyField() {
-  return (
-    <svg width="200" height="76" viewBox="0 0 200 76" fill="none" aria-hidden className="empty-art">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <path
-          key={i}
-          d={`M4 ${18 + i * 12}C50 ${4 + i * 12} 96 ${30 + i * 13} 196 ${10 + i * 14}`}
-          strokeWidth={1.5 + i * 0.6}
-          strokeDasharray={i === 2 ? undefined : '2 7'}
-        />
-      ))}
-    </svg>
-  )
-}
-
 export function Section({
   title,
   action,

@@ -1,8 +1,8 @@
-import { Archive, ArrowDownUp, BookOpen, Plane, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { rate, tallyHabit } from '@/domain/analytics'
 import { toISO } from '@/domain/dates'
 import { activePause } from '@/domain/habits'
+import { levelOf } from '@/domain/milestones'
 import { streaksOf } from '@/domain/streaks'
 import type { Timeline } from '@/domain/timeline'
 import { t, tn } from '@/i18n'
@@ -10,9 +10,11 @@ import { describeGoal, describeSchedule, fmtPct, unitCount } from '@/i18n/format
 import { pauseHabits, resumeHabits } from '@/state/actions'
 import { toast, useApp } from '@/state/store'
 import { lastVersion, useDatasets, useToday } from '../hooks'
-import { Badge, Empty, Field, Segmented, Sheet } from '../kit'
+import { Sprite } from '../art/Sprite'
+import { Empty, Field, Segmented, Sheet } from '../kit'
 import { go } from '../router'
 import { ReorderSheet } from './ReorderSheet'
+import { Archive, ArrowDownUp, BookOpen, Crown, Flag, Flame, Plane, Plus, Star } from '../pixel'
 
 type Tab = 'active' | 'paused' | 'archived'
 
@@ -95,11 +97,11 @@ export function Habits({ tab: initial }: { tab?: string | undefined }) {
       {!list.length && tab !== 'active' && (
         <p className="quiet-line">{tab === 'paused' ? t('Ningún hábito en pausa.') : t('Ningún hábito archivado.')}</p>
       )}
-      <div className="library">
+      <div className="stack">
         {groups.map((g) => (
           <section key={g.id} className="section">
             <h2>{g.name}</h2>
-            <ul className="list">
+            <ul className="team">
               {g.items.map((tl) => (
                 <Item key={tl.bundle.habit.id} tl={tl} today={today} />
               ))}
@@ -132,27 +134,39 @@ function Item({ tl, today }: { tl: Timeline; today: number }) {
   const s = streaksOf(tl)
   const r = rate(tallyHabit(tl, { from: today - 29, to: today }))
   const goal = describeGoal(habit.kind, v.goal)
+  const resting = !!habit.archivedOn || !!activePause(tl.bundle, today)
+  const days = tl.successDays.length
+  const rank =
+    days >= 365 ? (
+      <Crown size={18} aria-label={t('Un año cumplido')} />
+    ) : days >= 100 ? (
+      <Star size={18} aria-label={t('100 días cumplidos')} />
+    ) : days >= 30 ? (
+      <Flag size={18} aria-label={t('30 días cumplidos')} />
+    ) : null
   return (
-    <li>
-      <button type="button" className="link-row" onClick={() => go(`habito/${habit.id}`)}>
-        <Badge icon={habit.icon} color={habit.color} />
-        <span className="grow">
-          <span className="title">{habit.name}</span>
-          <span className="hint">
-            {describeSchedule(v.schedule)}
-            {goal && ` · ${goal}`}
-          </span>
+    <li data-color={habit.color}>
+      <button type="button" className="card" onClick={() => go(`habito/${habit.id}`)}>
+        <span className="stage">
+          <Sprite look={habit} k={3} pose={resting ? 'duerme' : 'reposo'} />
+          {rank && <span className="rank">{rank}</span>}
         </span>
-        {habit.archivedOn ? (
-          <Archive size={18} aria-label={t('Archivado')} className="chev" />
-        ) : (
-          <span className="item-end num">
-            <b>{fmtPct(r)}</b>
-            <span className="hint">
-              {s.current > 0 ? t('racha {x}', { x: unitCount(s.unit, s.current) }) : t('30 días')}
+        <span className="title">
+          {habit.name} {habit.archivedOn && <Archive size={12} aria-label={t('Archivado')} />}
+        </span>
+        <span className="card-line num">
+          {t('Nivel {n}', { n: levelOf(tl) })}
+          {!habit.archivedOn && ` · ${fmtPct(r)}`}
+          {!habit.archivedOn && s.current > 1 && (
+            <span className="streak">
+              <Flame size={12} /> <span className="sr">{t('racha')}</span> {unitCount(s.unit, s.current)}
             </span>
-          </span>
-        )}
+          )}
+        </span>
+        <span className="hint">
+          {describeSchedule(v.schedule)}
+          {goal && ` · ${goal}`}
+        </span>
       </button>
     </li>
   )

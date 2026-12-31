@@ -1,4 +1,3 @@
-import { Check, ChevronRight, Coffee, Minus, Play, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { localTime, resolveZone, toISO } from '@/domain/dates'
 import { dayInfo, timelineOf } from '@/domain/timeline'
@@ -8,10 +7,14 @@ import { fmtAmount, fmtDate, fmtInstant, fmtNumber, fmtRelative, unitName } from
 import { stateName } from '@/i18n/progress'
 import { clearEntry, logAdd, logValue, saveNote, startTimer, toggleRest } from '@/state/actions'
 import { useApp } from '@/state/store'
+import { speak } from '@/i18n/voice'
+import { Sprite } from '../art/Sprite'
 import { goalOf, quickStep } from '../hooks'
+import { poseOf } from './HabitRow'
 import { Bar, Sheet } from '../kit'
 import { go } from '../router'
 import { isPeriod } from '@/domain/scheduling'
+import { Check, ChevronRight, Minus, Moon, Play, Plus, RotateCcw } from '../pixel'
 
 /** Registro completo de un hábito en un día: cantidad exacta, notas, descanso e historial. */
 export function EntrySheet({
@@ -64,6 +67,12 @@ export function EntrySheet({
   return (
     <Sheet title={habit.name} onClose={close}>
       <div className="entry" data-color={habit.color}>
+        <div className="speech">
+          <span className="face">
+            <Sprite look={habit} pose={done ? 'festeja' : poseOf(tl, day)} />
+          </span>
+          <p className="says">{future ? t('Aquí te espero.') : speak(tl, day)}</p>
+        </div>
         <p className="muted small">
           {fmtDate(day, 'full')} ·{' '}
           {info.state === 'pending' && info.value > 0 ? t('En curso') : stateName(info.state, info.exceeded)}
@@ -161,7 +170,7 @@ export function EntrySheet({
           )}
           {!isPeriod(g.schedule) && !done && info.state !== 'paused' && info.state !== 'outside' && (
             <button type="button" className="btn" aria-pressed={!!entry?.rest} onClick={() => toggleRest(habitId, day)}>
-              <Coffee size={17} aria-hidden /> {entry?.rest ? t('Quitar descanso') : t('Descanso planificado')}
+              <Moon size={17} aria-hidden /> {entry?.rest ? t('Quitar descanso') : t('Descanso planificado')}
             </button>
           )}
         </div>

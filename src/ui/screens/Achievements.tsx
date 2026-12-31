@@ -1,4 +1,3 @@
-import { ChevronRight, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { achievementsOf, type Achievement } from '@/domain/achievements'
 import { nearestMilestone, tracksOf, type Milestone, type Track } from '@/domain/milestones'
@@ -12,8 +11,10 @@ import { shareCard } from '../charts/shareCard'
 import { GoalCard, GoalSheet } from '../habit/GoalSheet'
 import { MilestoneSheet } from '../habit/Journey'
 import { lastVersion, useDatasets, useSettings } from '../hooks'
-import { Badge, Bar, Empty, Segmented, Section, Sheet } from '../kit'
+import { Sprite } from '../art/Sprite'
+import { Bar, Empty, Segmented, Section, Sheet } from '../kit'
 import { go } from '../router'
+import { ChevronRight, Plus } from '../pixel'
 
 type Tab = 'habitos' | 'metas' | 'generales'
 
@@ -105,7 +106,7 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
                   return (
                     <li key={h.id} data-color={h.color}>
                       <button type="button" className="link-row" onClick={() => go(`habito/${h.id}/recorrido`)}>
-                        <Badge icon={h.icon} color={h.color} />
+                        <Sprite look={h} />
                         <span className="grow">
                           <span className="title">{h.name}</span>
                           <span className="hint">
@@ -227,7 +228,7 @@ export function Achievements({ tab: raw }: { tab?: string | undefined }) {
             {active.timelines.map(({ bundle: { habit: h } }) => (
               <li key={h.id}>
                 <button type="button" className="link-row" onClick={() => setGoal({ habit: h.id })}>
-                  <Badge icon={h.icon} color={h.color} size={34} />
+                  <Sprite look={h} />
                   <span className="grow title">{h.name}</span>
                 </button>
               </li>

@@ -1,4 +1,3 @@
-import { Share2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { achievementsOf, type AchievementId } from '@/domain/achievements'
 import { goalProgress, tracksOf } from '@/domain/milestones'
@@ -11,13 +10,16 @@ import { closeCelebration, settingsOf, useApp, type Celebration as Event } from 
 import type { Memory } from '@/state/memory'
 import { Seal } from '../charts/Seal'
 import { shareCard } from '../charts/shareCard'
-import { FieldArt } from '../charts/FieldArt'
+import type { Look } from '../art/cast'
+import { Party, Scene } from '../art/Scene'
+import { Sprite } from '../art/Sprite'
 import { effortSentence } from '../habit/Journey'
 import { lastVersion, useDatasets } from '../hooks'
 import { Sheet, useWorkSheetOpen } from '../kit'
 import { achSeed } from '../screens/Achievements'
 import { streaksOf } from '@/domain/streaks'
 import { dayInfo } from '@/domain/timeline'
+import { Share } from '../pixel'
 
 interface View {
   title: string
@@ -26,6 +28,8 @@ interface View {
   next: string | null
   n: number
   label: string
+  /** Personaje que festeja. Los logros generales no tienen uno propio. */
+  look?: Look
 }
 
 /** Resuelve la clave del desbloqueo a lo que se muestra. null si ya no aplica. */
@@ -54,6 +58,7 @@ export function describeUnlock(e: Event, ds: Dataset, m: Memory): View | null {
       next: t('¿Cuál será tu siguiente meta?'),
       n: g.target,
       label: fmtNumber(g.metric === 'amount' && tl.bundle.habit.kind === 'duration' ? g.target / 60 : g.target, 0),
+      look: tl.bundle.habit,
     }
   }
   for (const tl of ds.timelines) {
@@ -72,6 +77,7 @@ export function describeUnlock(e: Event, ds: Dataset, m: Memory): View | null {
         }),
         n: ms.threshold,
         label: sealLabel(tr, ms.threshold),
+        look: tl.bundle.habit,
       }
     }
   }
@@ -123,10 +129,11 @@ export function Celebration() {
                   n: view.n,
                   weight: event.weight,
                   label: view.label,
+                  ...(view.look && { look: view.look }),
                 })
               }
             >
-              <Share2 size={18} aria-hidden /> {t('Compartir')}
+              <Share size={18} aria-hidden /> {t('Compartir')}
             </button>
             <button type="button" className="btn primary" onClick={closeCelebration}>
               {t('Seguir')}
@@ -135,12 +142,14 @@ export function Celebration() {
         }
       >
         <div className={`celebrate w${event.weight}`}>
+          <Confetti />
+          <Sprite {...(view.look ? { look: view.look } : { row: 0 })} k={event.weight === 3 ? 4 : 3} pose="festeja" />
           <Seal
             n={view.n}
             weight={event.weight}
             reached
             animate
-            size={event.weight === 3 ? 220 : 176}
+            size={event.weight === 3 ? 176 : 144}
             label={view.label}
           />
           <h3>{view.title}</h3>
@@ -178,8 +187,18 @@ export function Celebration() {
   return null
 }
 
+/** Lluvia de pixeles. Decorativa; se apaga con el movimiento reducido. */
+const Confetti = () => (
+  <span className="confetti" aria-hidden>
+    {Array.from({ length: 18 }, (_, i) => (
+      <i key={i} style={{ left: `${(i * 37 + 4) % 100}%`, animationDelay: `${-((i * 7) % 18) / 10}s` }} />
+    ))}
+  </span>
+)
+
 function FullDay({ day, ds, extra }: { day: number; ds: Dataset; extra: View | null }) {
   const close = () => useApp.setState({ completedDay: null, celebration: null })
+  const minutes = useApp((s) => s.minutes)
   const items = ds.timelines.filter((tl) => ['done', 'extra'].includes(dayInfo(tl, day).state))
   const longest = items.reduce((m, tl) => Math.max(m, streaksOf(tl).unit === 'day' ? streaksOf(tl).current : 0), 0)
   useEffect(() => haptic('success'), [])
@@ -194,12 +213,16 @@ function FullDay({ day, ds, extra }: { day: number; ds: Dataset; extra: View | n
         </button>
       }
     >
-      <div className="full-day on-field">
-        <FieldArt
-          items={items.map((tl) => ({ id: tl.bundle.habit.id, progress: 1, streak: streaksOf(tl).current }))}
-          label={t('Todos los surcos de hoy están llenos')}
-        />
-        <h3>{t('Campo lleno')}</h3>
+      <div className="full-day">
+        <Scene minutes={minutes}>
+          <Confetti />
+          <Party
+            cheer
+            items={items.map((tl) => ({ id: tl.bundle.habit.id, look: tl.bundle.habit, on: true }))}
+            label={t('Todo el equipo festeja')}
+          />
+        </Scene>
+        <h3>{t('Equipo completo')}</h3>
         <p>
           {tn(items.length, 'Cumpliste {n} hábito este {d}.', 'Cumpliste {n} hábitos este {d}.', {
             d: fmtDate(day, 'full'),

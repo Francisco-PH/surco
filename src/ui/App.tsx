@@ -1,4 +1,3 @@
-import { CalendarDays, ChartNoAxesColumn, Layers, Plus, Settings as Gear, Sprout, Trophy } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { isISODate } from '@/domain/dates'
@@ -12,6 +11,7 @@ import { Habits } from './screens/Habits'
 import { Today } from './screens/Today'
 import { ErrorBoundary } from './shell/ErrorBoundary'
 import { BRAND, Logo } from './shell/Logo'
+import { CalendarDays, ChartNoAxesColumn, Layers, Plus, Settings as Gear, Sprout, Trophy } from './pixel'
 
 const Celebration = lazy(() => import('./shell/Celebration').then((m) => ({ default: m.Celebration })))
 const Onboarding = lazy(() => import('./shell/Onboarding').then((m) => ({ default: m.Onboarding })))
@@ -56,7 +56,7 @@ export function App() {
     root.dataset.motion = settings.motion === 'reduced' || (settings.motion === 'system' && calm) ? 'reduced' : 'full'
     document
       .querySelectorAll('meta[name="theme-color"]')
-      .forEach((m) => m.setAttribute('content', theme === 'dark' ? '#0a2b2d' : '#0b4144'))
+      .forEach((m) => m.setAttribute('content', theme === 'dark' ? '#14122b' : '#ffffff'))
     try {
       localStorage.setItem('surco:tema', settings.theme)
     } catch {
@@ -174,7 +174,7 @@ function Nav({ current }: { current: string }) {
   return (
     <nav className="nav" aria-label={t('Principal')}>
       <p className="nav-brand">
-        <Logo size={30} /> <span>{BRAND}</span>
+        <Logo /> <span>{BRAND}</span>
       </p>
       <ul>
         {NAV.map(({ to, icon: Icon, label, match }) => (
@@ -187,7 +187,7 @@ function Nav({ current }: { current: string }) {
                 go(to)
               }}
             >
-              <Icon size={22} strokeWidth={1.9} aria-hidden />
+              <Icon size={22} aria-hidden />
               <span>{t(label)}</span>
             </a>
           </li>
@@ -201,7 +201,7 @@ function Nav({ current }: { current: string }) {
               go('ajustes')
             }}
           >
-            <Gear size={22} strokeWidth={1.9} aria-hidden />
+            <Gear size={22} aria-hidden />
             <span>{t('Ajustes')}</span>
           </a>
         </li>
@@ -262,8 +262,8 @@ function ToastItem({ toast }: { toast: Toast }) {
 }
 
 const Splash = () => (
-  <div className="splash on-field" role="status" aria-label={t('Cargando Surco')}>
-    <Logo size={72} />
+  <div className="splash" role="status" aria-label={t('Cargando Surco')}>
+    <Logo k={4} pose="camina" />
   </div>
 )
 function Failed() {

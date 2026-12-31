@@ -70,7 +70,7 @@ test('desbloquear un hito con historial controlado', async ({ page }) => {
   await omitirBienvenida(page)
   await crearHabito(page, 'Leer')
   await page.getByRole('button', { name: 'Marcar Leer como cumplido' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Campo lleno')
+  await expect(page.getByRole('dialog')).toContainText('Equipo completo')
   await page.getByRole('button', { name: 'Cerrar el día' }).click()
   await ir(page, 'logros/generales')
   await expect(page.getByText('Primer', { exact: false }).first()).toBeVisible()

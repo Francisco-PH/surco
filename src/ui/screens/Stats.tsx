@@ -1,4 +1,3 @@
-import { CalendarRange, Lightbulb } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   bucketFor,
@@ -41,10 +40,11 @@ import { useApp } from '@/state/store'
 import { Columns, LineChart, Rows, Stacked } from '../charts'
 import { useCells, HeatStrip } from '../charts/calendar'
 import { useDatasets, useSettings, useToday } from '../hooks'
-import { HabitIcon } from '../icons'
+import { Sprite } from '../art/Sprite'
 import { Chip, Empty, Field, Section, Sheet, Stat } from '../kit'
 import { go } from '../router'
 import { applyFilter, DaySheet, Delta, FilterButton, FilterSheet, type Filter } from './Calendar'
+import { CalendarDays, Lightbulb } from '../pixel'
 
 export const presetName = (p: RangePreset) =>
   ({
@@ -129,7 +129,7 @@ export function Stats() {
       </header>
       <div className="filter-row">
         <button type="button" className="btn sm" onClick={() => setSheet('range')}>
-          <CalendarRange size={17} aria-hidden /> {presetName(sel.preset)}
+          <CalendarDays size={17} aria-hidden /> {presetName(sel.preset)}
         </button>
         <FilterButton filter={filter} onOpen={() => setSheet('filter')} />
       </div>
@@ -320,7 +320,7 @@ function Habits({ ds, range, prev }: { ds: Dataset; range: Range; prev: Range | 
               value: h.rate,
               label: (
                 <>
-                  <HabitIcon name={x.icon} size={17} />
+                  <Sprite look={x} k={1} />
                   <span className="clip">{x.name}</span>
                 </>
               ),
