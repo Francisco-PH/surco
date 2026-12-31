@@ -22,6 +22,7 @@
     "test:watch": "vitest",
     "check:arch": "node scripts/check-architecture.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
     "check:build": "node scripts/check-build.mjs",
     "e2e": "playwright test",
     "e2e:install": "playwright install --with-deps chromium webkit",

@@ -16,7 +16,7 @@ const LAYERS = {
   state: ['domain', 'data', 'i18n', 'platform'],
   platform: ['domain', 'i18n', 'state'],
   ui: ['domain', 'i18n', 'state', 'platform', 'data'],
-  demo: ['domain', 'data', 'state', 'ui'],
+  demo: ['domain', 'data', 'state', 'platform', 'ui'],
   sw: [],
 }
 /** Patrones que solo pueden aparecer en ciertos lugares. */

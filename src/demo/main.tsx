@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import { deviceTimeZone, habitDay } from '@/domain/dates'
 import { MemoryRepository } from '@/data/memoryRepository'
-import { start } from '@/state/store'
+import { blockDelivery } from '@/platform/files'
+import { start, toast } from '@/state/store'
 import { App } from '@/ui/App'
 import { setupRouter } from '@/ui/router'
 import { buildScenario, type Scenario } from './scenarios'
@@ -44,6 +45,7 @@ function Bar() {
   )
 }
 
+blockDelivery(() => toast('La vista previa no puede descargar ni compartir archivos. La app instalada sí.'))
 setupRouter('memory')
 createRoot(document.getElementById('barra')!).render(<Bar />)
 createRoot(document.getElementById('app')!).render(<App />)

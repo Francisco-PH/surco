@@ -17,7 +17,10 @@ function singleFile(): Plugin {
       let page = String(html.source)
       for (const [name, item] of Object.entries(bundle)) {
         if (item.type === 'chunk') {
-          const code = item.code.replaceAll('</script', '<\\/script')
+          const code = item.code
+            // Sin archivos sueltos no hay nada que precargar.
+            .replace(/__VITE_PRELOAD__\w*/g, 'void 0')
+            .replaceAll('</script', '<\\/script')
           page = page
             .replace(/<script type="module"[^>]*><\/script>/, '')
             .replace('</body>', () => `<script type="module">${code}</script></body>`)

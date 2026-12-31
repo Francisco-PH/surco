@@ -34,6 +34,7 @@ const results = await Promise.all([
   run('Formato', 'format:check'),
   run('Arquitectura', 'check:arch'),
   run('Contraste', 'check:contrast'),
+  run('Documentación', 'check:docs'),
 ])
 results.push(await run('Pruebas', 'test'))
 const built = await run('Compilación', 'build')

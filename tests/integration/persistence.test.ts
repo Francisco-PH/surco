@@ -234,6 +234,17 @@ describe('coherencia entre registros, rachas, hitos y estadísticas', () => {
     expect(tl(id).bundle.entries.get('2026-03-07')!.value).toBe(2)
   })
 
+  it('una meta que ya estaba cumplida al crearla no se festeja después', async () => {
+    await boot('2026-03-07')
+    const id = A.addHabit(draft({ start: '2026-03-01' }))
+    logDays(id, span('2026-03-01', '2026-03-05'))
+    useApp.setState({ celebration: null })
+    A.saveGoal({ habitId: id, name: 'Dos', description: '', metric: 'done', target: 2, windowDays: null, from: null })
+    expect(S().celebration).toBeNull()
+    A.toggleDone(id, toDay('2026-03-06'))
+    expect(S().celebration).toBeNull()
+  })
+
   it('el día completo se celebra una sola vez', async () => {
     await boot('2026-03-07')
     const id = A.addHabit(draft())

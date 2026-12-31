@@ -151,6 +151,7 @@ export function commit(ops: Op[], opts: CommitOptions = {}): Promise<void> {
   const { memory, inverse, touched } = reduce(before.memory, real)
   set({ memory })
   if (real.some((o) => o.table === 'meta')) applyPreferences(memory)
+  for (const o of real) if (o.table === 'goals') o.put?.forEach((g) => touched.add(g.habitId))
   const unlockOps = opts.milestones === 'skip' ? [] : unlock(touched, opts.milestones ?? 'show')
   if (opts.undo) {
     const back = [...unlockOps.map((o) => ({ table: 'unlocks', del: o.put!.map((u) => u.id) }) as Op), ...inverse]

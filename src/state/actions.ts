@@ -261,7 +261,7 @@ export function saveGoal(g: Omit<CustomGoal, 'id' | 'updatedAt' | 'createdAt'> &
   const prev = g.id ? S().memory.goals.get(g.id) : undefined
   const id = g.id ?? newId()
   const doc: CustomGoal = { ...g, id, createdAt: prev?.createdAt ?? now(), updatedAt: now() }
-  void commit([{ table: 'goals', put: [doc] }], { undo: t('Meta guardada'), milestones: 'skip' })
+  void commit([{ table: 'goals', put: [doc] }], { undo: t('Meta guardada'), milestones: 'silent' })
 }
 export const deleteGoal = (id: string) =>
   void commit(

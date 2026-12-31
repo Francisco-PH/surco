@@ -1,0 +1,80 @@
+# Memoria del proyecto
+
+Estado vivo. Actualízala al terminar cada sesión: corrige lo que cambió, no acumules diario. Las reglas están en [AGENTS.md](AGENTS.md).
+
+## Estado actual
+
+- **Versión 1.0.0, 31 de diciembre de 2026.** Funcionalidad completa. Sin publicar y sin remoto de git.
+- `npm run validate` pasa completo: 155 pruebas en 15 archivos, tipos, reglas, formato, arquitectura, contraste, documentos y compilación.
+- **No se ha abierto en un navegador ni en un teléfono reales.** El entorno de construcción no tenía navegador. Es el pendiente principal.
+
+## Próximos pasos
+
+1. [Verificar en navegador y dispositivos](docs/plans/active/verificacion-en-dispositivos.md). Requiere publicar o usar una computadora con navegador.
+2. Publicar si la persona dueña lo aprueba: [deployment](docs/development/deployment.md). No publicar, crear repositorio ni subir código sin su autorización.
+3. Con uso real, revisar los umbrales de festejos y observaciones.
+
+## Implementado
+
+Todo lo de [features](docs/product/features.md): Hoy, cuatro tipos de hábito, seis frecuencias, rachas, hitos, metas, logros, calendario de siete temporalidades, estadísticas, observaciones, temporizador, rutinas, resúmenes, diario, biblioteca, recordatorios, respaldos, PWA, modo claro y oscuro.
+
+## Pendiente o fuera de alcance
+
+Sincronización, avisos push, otros idiomas (la base existe: `registerCatalog`), respaldo cifrado, cuotas para límites, cambiar el tipo de un hábito, orden de categorías.
+
+## Decisiones
+
+Las grandes tienen archivo en [decisions](docs/architecture/decisions/). Otras:
+
+- El español es la clave de los textos: no hay archivo de traducciones que mantener mientras exista un solo idioma.
+- Un parcial cuenta como no cumplido en el porcentaje; su avance se muestra aparte. Contarlo a medias volvía las cifras imposibles de verificar.
+- Los días extra suman a hitos, no al porcentaje: así nunca pasa de 100 %.
+- Hitos menores a un mes no abren ventana. Un solo festejo por acción.
+- Solo se puede deshacer el último cambio.
+- El tipo de un hábito no se edita: cambiaría el sentido de sus registros.
+- Borrar todo exige escribir BORRAR y aun así guarda una copia automática.
+
+## Problemas resueltos que enseñan algo
+
+| Problema | Lección |
+| --- | --- |
+| `sw.js` quedaba con la lista de archivos sin sustituir porque el marcador aparecía antes en un comentario | La compilación se revisa con `check:build`; los marcadores se buscan con su contexto (`= __FILES__`) |
+| La vista previa en un archivo fallaba al abrir por un marcador de precarga de Vite | `tests/pwa/build.test.ts` arranca las dos compilaciones |
+| Ciclo infinito de pintado | Los selectores de Zustand devuelven referencias estables |
+| Deshacer un aviso viejo pisaba cambios nuevos | Un solo aviso con Deshacer |
+| El festejo aparecía encima de la hoja de registro | Las celebraciones esperan a que se cierren las demás hojas |
+| Una meta ya cumplida al crearla se festejaba al siguiente registro | Guardar una meta anota en silencio lo ya alcanzado |
+| Pruebas inestables con pantallas diferidas | `settle()` espera a que desaparezca el esqueleto |
+
+## Problemas abiertos
+
+Ninguno conocido que impida el uso. Riesgos sin comprobar en un dispositivo: gesto de arrastre de las hojas, teclado del iPhone sobre las hojas, y compartir la tarjeta de imagen (Safari exige que ocurra poco después del toque).
+
+## Dependencias
+
+Producción: react, react-dom, zustand, dexie, lucide-react y dos fuentes de Fontsource. `npm install` informó 0 vulnerabilidades el 31 de diciembre de 2026. ESLint se mantiene en la 9 por `eslint-plugin-jsx-a11y`.
+
+## Deuda técnica
+
+- `ui/screens/Settings.tsx` y `Calendar.tsx` son archivos largos; dividirlos por página si crecen.
+- `Reminders` avisa cuotas aunque ya estén cumplidas en el calendario `.ics`, por límite del formato.
+- La estructura `changes` solo se escribe; nadie la lee todavía. Existe para una futura sincronización.
+
+## Últimas mediciones
+
+31 de diciembre de 2026, Node 22 en Linux con 4 núcleos y happy-dom, no en un teléfono. 30 hábitos, cinco años, 36 mil registros:
+
+- Calcular todo el historial: 190 a 215 ms. Tras un registro: 4 a 11 ms.
+- Abrir la base y calcular: 290 a 330 ms. Registrar y repintar Hoy: 58 a 67 ms.
+- Peso con gzip: 143.5 kB de arranque, 198 kB todo el JS, 10 kB de CSS, 47 kB de fuentes.
+- Lighthouse, LCP, CLS e INP: sin medir.
+
+## Suposiciones
+
+Una sola persona por dispositivo. Español de México, formato 1,234.5. Semana desde el lunes, cambiable. El calendario del teléfono puede abrir archivos `.ics`.
+
+## Contexto para continuar
+
+- El código se entrega como paquete git (`surco.bundle`) y como carpeta. `scripts/persist.sh` los genera.
+- Puede convivir en `usuario.github.io` con otra app de la misma persona. No toques nada de ella: nombres de base, cachés y claves son exclusivos.
+- `npm run layout` sirvió para revisar maquetación sin navegador. WeasyPrint alinea mal algunos textos centrados y no recorta filas con desplazamiento: no son fallas de la app.

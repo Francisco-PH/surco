@@ -1,10 +1,20 @@
 export type Delivery = 'shared' | 'downloaded' | 'cancelled'
 
+let blocked: (() => void) | null = null
+/** La vista previa incrustada no puede descargar ni compartir: avisa en vez de fingir. */
+export const blockDelivery = (notice: () => void) => {
+  blocked = notice
+}
+
 /**
  * Entrega un archivo. En móviles abre la hoja de compartir (en iPhone permite
  * "Guardar en Archivos"); en escritorio lo descarga.
  */
 export async function deliver(blob: Blob, name: string, preferShare = isTouch()): Promise<Delivery> {
+  if (blocked) {
+    blocked()
+    return 'cancelled'
+  }
   const file = new File([blob], name, { type: blob.type })
   if (preferShare && navigator.canShare?.({ files: [file] })) {
     try {
